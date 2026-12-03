@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PokéRecreo D&amp;D</title>
 <style>
-:root{--bg:#f4f1ea;--tx:#222;--card:#fff;--ac:#3b7ddd;--bd:#ccc}
+:root{--fondo-recreo:linear-gradient(#9ed8ff 55%,#7ec850 55%);--fondo-mar:#4aa8e0;--bg:#f4f1ea;--tx:#222;--card:#fff;--ac:#3b7ddd;--bd:#ccc}
 @media(prefers-color-scheme:dark){:root{--bg:#1d2127;--tx:#eee;--card:#2a3038;--bd:#445}}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
@@ -14,15 +14,18 @@ main{max-width:600px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
 button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:4px 2px}
 input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;margin:4px 0}
-.scene{position:relative;height:260px;border-radius:12px;overflow:hidden;background:linear-gradient(#9ed8ff 55%,#7ec850 55%);display:flex;align-items:flex-end;justify-content:center}
+.scene{position:relative;height:260px;border-radius:12px;overflow:hidden;background:var(--fondo-recreo);display:flex;align-items:flex-end;justify-content:center}
 .scene img{height:110px;image-rendering:pixelated;margin-bottom:30px;cursor:pointer}
 .bar{height:14px;background:var(--bd);border-radius:7px;overflow:hidden;margin:4px 0 10px}
 .bar i{display:block;height:100%;transition:width .4s}
 .heart{position:absolute;font-size:26px;animation:up 1s forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-80px);opacity:0}}
-.sea{position:relative;height:340px;border-radius:12px;background:#4aa8e0;overflow:hidden}
+.sea{position:relative;height:340px;border-radius:12px;background:var(--fondo-mar);overflow:hidden}
 .isle{position:absolute;left:5%;top:12%;width:90%;height:76%;border-radius:50%;background:radial-gradient(#8fd35a 55%,#e8d28a 75%);box-shadow:0 14px 0 #b99a5a}
-.mon{position:absolute;height:64px;transition:left 3s linear,top 3s linear;image-rendering:pixelated;transform:translate(-50%,-100%)}
+.mon{position:absolute;transition:left 3s linear,top 3s linear}
+#sp{display:inline-block;margin-bottom:30px;touch-action:none;cursor:grab;user-select:none}
+.hap{animation:wig .3s}@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.hop{animation:hop .5s infinite alternate ease-in-out}@keyframes hop{to{transform:translateY(-6px)}}
 small{opacity:.7}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main>
@@ -35,6 +38,10 @@ let D=rd('p5dm',{players:{}});
 const gif=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${i}.gif`;
 const png=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i}.png`;
 const im=(i,c='')=>`<img class="${c}" src="${gif(i)}" onerror="this.onerror=null;this.src='${png(i)}'">`;
+const NAMES="Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect,Chespin,Quilladin,Chesnaught,Fennekin,Braixen,Delphox,Froakie,Frogadier,Greninja,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon,Litleo,Pyroar,Flabébé,Floette,Florges,Skiddo,Gogoat,Pancham,Pangoro,Furfrou,Espurr,Meowstic,Honedge,Doublade,Aegislash,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar,Binacle,Barbaracle,Skrelp,Dragalge,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha,Dedenne,Carbink,Goomy,Sliggoo,Goodra,Klefki,Phantump,Trevenant,Pumpkaboo,Gourgeist,Bergmite,Avalugg,Noibat,Noivern,Xerneas,Yveltal,Zygarde,Diancie,Hoopa,Volcanion,Rowlet,Dartrix,Decidueye,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable,Oricorio,Cutiefly,Ribombee,Rockruff,Lycanroc,Wishiwashi,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally,Minior,Komala,Turtonator,Togedemaru,Mimikyu,Bruxish,Drampa,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma,Magearna,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora,Meltan,Melmetal,Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie,Falinks,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue,Indeedee,Morpeko,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian,Zamazenta,Eternatus,Kubfu,Urshifu,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex,Wyrdeer,Kleavor,Ursaluna,Basculegion,Sneasler,Overqwil,Enamorus,Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri,Annihilape,Clodsire,Farigiraf,Dudunsparce,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur,Gimmighoul,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos,Pecharunt".split(',');
+const nm=p=>NAMES[p.i-1]||p.n;
+const SHEET='https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png';
+const ic=(i,z=1,c='',st='')=>`<span class="${c}" style="display:inline-block;width:${40*z}px;height:${30*z}px;${st}"><span style="display:block;width:40px;height:30px;transform:scale(${z});transform-origin:0 0;image-rendering:pixelated;background:url(${SHEET}) -${i%12*40}px -${Math.floor(i/12)*30}px"></span></span>`;
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
 let tmr=null;
@@ -47,19 +54,20 @@ function stat(u){let s=S.st[u]||(S.st[u]={h:60,l:30,t:Date.now()});
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const p=S.roster.find(x=>x.u==S.buddy)||S.roster[0];S.buddy=p.u;
- $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${S.roster.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${x.n}${x.k?' ('+x.k+')':''}</option>`).join('')}</select>
- <div class="scene" id="sc">${im(p.i)}</div>
- <div class="card"><b>${p.k||p.n}</b> <small>Nv. ${p.l||1}</small><br>Hambre<div class="bar"><i id="bh" style="background:#e8a33b"></i></div>Cariño<div class="bar"><i id="bl" style="background:#e85a8f"></i></div>
- <button class="b" id="mi">🤚 Mimar</button><button class="b" id="fe">🍓 Dar baya</button></div>`;
- const draw=()=>{const s=stat(p.u);$('#bh').style.width=s.h+'%';$('#bl').style.width=s.l+'%';wr('p5d',S)};
- const heart=()=>{const h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(40+Math.random()*20)+'%';h.style.top='45%';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
- const pet=()=>{const s=stat(p.u);s.l=Math.min(100,s.l+5);heart();draw()};
- $('#sc img').onclick=pet;$('#mi').onclick=pet;
- $('#fe').onclick=()=>{const s=stat(p.u);s.h=Math.min(100,s.h+25);s.l=Math.min(100,s.l+3);heart();draw()};
+ $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${S.roster.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${esc(x.k||nm(x))}</option>`).join('')}</select>
+ <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
+ <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${p.l||1}</small><br>Cariño<div class="bar"><i id="bl" style="background:#e85a8f"></i></div><small>Pasa el dedo o el ratón por encima para acariciarlo.</small></div>`;
+ const draw=()=>{const s=stat(p.u);$('#bl').style.width=s.l+'%';wr('p5d',S)};
+ const heart=(x,y)=>{const r=$('#sc').getBoundingClientRect(),h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(x-r.left-12)+'px';h.style.top=(y-r.top-20)+'px';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
+ const sp=$('#sp');let lx=null,ly=0,acc=0;
+ sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
+  acc+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;
+  if(acc>50){acc=0;const s=stat(p.u);s.l=Math.min(100,s.l+2);heart(e.clientX,e.clientY);sp.classList.add('hap');setTimeout(()=>sp.classList.remove('hap'),300);draw()}};
+ sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
  draw();tmr=setInterval(draw,10000);}
 function caj(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon.</div>';return}
- $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${S.roster.map((p,k)=>`<img class="mon" id="m${k}" src="${gif(p.i)}" onerror="this.onerror=null;this.src='${png(p.i)}'">`).join('')}</div><small>Tus Pokémon pasean por la isla.</small>`;
+ $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${S.roster.map((p,k)=>`<div class="mon" id="m${k}">${ic(p.i,2,'hop','animation-delay:'+(k*.15)+'s')}</div>`).join('')}</div><small>Tus Pokémon pasean por la isla.</small>`;
  const px=[];
  const mv=()=>S.roster.forEach((p,k)=>{const e=$('#m'+k);if(!e)return;const x=18+Math.random()*64,y=35+Math.random()*40;
   const old=px[k]||50;e.style.left=x+'%';e.style.top=y+'%';e.style.zIndex=Math.round(y);
@@ -84,29 +92,16 @@ function dm(){
   return}
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
  ${pls().map((n,i)=>`<div class="card"><b>${esc(n)}</b> <button class="b" style="background:#c44" onclick="dpl(${i})">Borrar</button>
- ${D.players[n].map((p,k)=>`<div>${im(p.i)} ${esc(p.n)}${p.k?' ('+esc(p.k)+')':''} Nv.${p.l} <button onclick="drm(${i},${k})">✖</button></div>`).join('')}
- <input id="a_${i}" placeholder="Pokémon (nombre en inglés o número)"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
+ ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${p.l} <button onclick="drm(${i},${k})">✖</button></div>`).join('')}
+ <input id="a_${i}" placeholder="Nº de Pokédex (ej. 25)" inputmode="numeric"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
  <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div></div>`).join('')}`;
  $('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];wr('p5dm',D);dm()}}}
 function dpl(i){delete D.players[pls()[i]];wr('p5dm',D);dm()}
 function drm(i,k){D.players[pls()[i]].splice(k,1);wr('p5dm',D);dm()}
-async function dad(i){
- const n=pls()[i],o=g('o_'+i),raw=g('a_'+i).value.trim().toLowerCase();
- if(!raw){o.textContent='Escribe un nombre o un número.';return}
- o.textContent='Buscando…';
- let res=null;
- try{
-  const q=raw.replace(/^#/,'').replace(/♀/g,'-f').replace(/♂/g,'-m').replace(/[ .']+/g,'-');
-  const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+encodeURIComponent(q));
-  if(r.status==404){o.textContent='No existe ningún Pokémon «'+raw+'». Prueba con el nombre en inglés o el número.';return}
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const j=await r.json();res={i:j.id,n:j.name};
- }catch(e){
-  const m=raw.match(/^#?(\d+)$/);
-  if(m)res={i:+m[1],n:'#'+m[1]};
-  else{o.textContent='No se pudo consultar PokeAPI ('+e.message+'). Usa el número de la Pokédex.';return}
- }
- D.players[n].push({u:Math.random().toString(36).slice(2,9),i:res.i,n:res.n,k:g('k_'+i).value.trim(),l:+g('l_'+i).value||1});
+function dad(i){
+ const n=pls()[i],o=g('o_'+i),num=parseInt(g('a_'+i).value.replace('#',''),10);
+ if(!(num>=1&&num<=NAMES.length)){o.textContent='Escribe el número de la Pokédex (de 1 a '+NAMES.length+').';return}
+ D.players[n].push({u:Math.random().toString(36).slice(2,9),i:num,n:NAMES[num-1],k:g('k_'+i).value.trim(),l:+g('l_'+i).value||1});
  wr('p5dm',D);dm();}
 function dco(i){const n=pls()[i],c=enc({p:n,r:D.players[n]});
  g('o_'+i).innerHTML=`<small>Copia y manda este código a ${esc(n)}:</small><textarea rows="4" readonly onclick="this.select()">${c}</textarea>`}
