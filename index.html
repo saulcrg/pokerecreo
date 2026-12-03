@@ -82,12 +82,11 @@ const g=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pls=()=>Object.keys(D.players);
 function dm(){
- const pw=rd('p5pw',null);
+ const pw='SaulDM1234';
  if(!pw||!window.dmOk){
-  $('#v').innerHTML=`<div class="card"><b>${pw?'Contraseña de DM':'Crea una contraseña de DM'}</b><input id="pp" type="password"><button class="b" id="po">Entrar</button><div id="pe"></div></div>`;
+  $('#v').innerHTML=`<div class="card"><b>Contraseña de DM</b><input id="pp" type="password"><button class="b" id="po">Entrar</button><div id="pe"></div></div>`;
   $('#po').onclick=()=>{const v=$('#pp').value;
-   if(!pw){if(!v)return;wr('p5pw',v);window.dmOk=1;dm()}
-   else if(v===pw){window.dmOk=1;dm()}
+   if(v===pw){window.dmOk=1;dm()}
    else $('#pe').textContent='Contraseña incorrecta.'};
   return}
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
