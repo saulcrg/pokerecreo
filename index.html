@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PokéRecreo D&amp;D</title>
+<style>
+:root{--bg:#f4f1ea;--tx:#222;--card:#fff;--ac:#3b7ddd;--bd:#ccc}
+@media(prefers-color-scheme:dark){:root{--bg:#1d2127;--tx:#eee;--card:#2a3038;--bd:#445}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);z-index:99}
+nav button{flex:1;padding:14px 4px;border:0;background:none;color:var(--tx);font-size:15px}
+nav button.on{border-bottom:3px solid var(--ac);font-weight:bold}
+main{max-width:600px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:4px 2px}
+input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;margin:4px 0}
+.scene{position:relative;height:260px;border-radius:12px;overflow:hidden;background:linear-gradient(#9ed8ff 55%,#7ec850 55%);display:flex;align-items:flex-end;justify-content:center}
+.scene img{height:110px;image-rendering:pixelated;margin-bottom:30px;cursor:pointer}
+.bar{height:14px;background:var(--bd);border-radius:7px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;transition:width .4s}
+.heart{position:absolute;font-size:26px;animation:up 1s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+.sea{position:relative;height:340px;border-radius:12px;background:#4aa8e0;overflow:hidden}
+.isle{position:absolute;left:5%;top:12%;width:90%;height:76%;border-radius:50%;background:radial-gradient(#8fd35a 55%,#e8d28a 75%);box-shadow:0 14px 0 #b99a5a}
+.mon{position:absolute;height:64px;transition:left 3s linear,top 3s linear;image-rendering:pixelated;transform:translate(-50%,-100%)}
+small{opacity:.7}
+</style></head><body>
+<nav id="nav"></nav><main id="v"></main>
+<script>
+const $=s=>document.querySelector(s);
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=rd('p5d',{roster:[],buddy:null,st:{},player:''});
+let D=rd('p5dm',{players:{}});
+const gif=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${i}.gif`;
+const png=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i}.png`;
+const im=(i,c='')=>`<img class="${c}" src="${gif(i)}" onerror="this.onerror=null;this.src='${png(i)}'">`;
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
+let tmr=null;
+const tabs=[['rec','Recreo'],['caj','Cajas'],['ent','Entrenador'],['dm','DM']];
+function go(t){clearInterval(tmr);
+ $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+ ({rec,caj,ent,dm})[t]();}
+function stat(u){let s=S.st[u]||(S.st[u]={h:60,l:30,t:Date.now()});
+ const m=(Date.now()-s.t)/60000;s.h=Math.max(0,s.h-m*.5);s.l=Math.max(0,s.l-m*.1);s.t=Date.now();return s}
+function rec(){
+ if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
+ const p=S.roster.find(x=>x.u==S.buddy)||S.roster[0];S.buddy=p.u;
+ $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${S.roster.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${x.n}${x.k?' ('+x.k+')':''}</option>`).join('')}</select>
+ <div class="scene" id="sc">${im(p.i)}</div>
+ <div class="card"><b>${p.k||p.n}</b> <small>Nv. ${p.l||1}</small><br>Hambre<div class="bar"><i id="bh" style="background:#e8a33b"></i></div>Cariño<div class="bar"><i id="bl" style="background:#e85a8f"></i></div>
+ <button class="b" id="mi">🤚 Mimar</button><button class="b" id="fe">🍓 Dar baya</button></div>`;
+ const draw=()=>{const s=stat(p.u);$('#bh').style.width=s.h+'%';$('#bl').style.width=s.l+'%';wr('p5d',S)};
+ const heart=()=>{const h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(40+Math.random()*20)+'%';h.style.top='45%';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
+ const pet=()=>{const s=stat(p.u);s.l=Math.min(100,s.l+5);heart();draw()};
+ $('#sc img').onclick=pet;$('#mi').onclick=pet;
+ $('#fe').onclick=()=>{const s=stat(p.u);s.h=Math.min(100,s.h+25);s.l=Math.min(100,s.l+3);heart();draw()};
+ draw();tmr=setInterval(draw,10000);}
+function caj(){
+ if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon.</div>';return}
+ $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${S.roster.map((p,k)=>`<img class="mon" id="m${k}" src="${gif(p.i)}" onerror="this.onerror=null;this.src='${png(p.i)}'">`).join('')}</div><small>Tus Pokémon pasean por la isla.</small>`;
+ const px=[];
+ const mv=()=>S.roster.forEach((p,k)=>{const e=$('#m'+k);if(!e)return;const x=18+Math.random()*64,y=35+Math.random()*40;
+  const old=px[k]||50;e.style.left=x+'%';e.style.top=y+'%';e.style.zIndex=Math.round(y);
+  e.style.transform=`translate(-50%,-100%) scaleX(${x>old?-1:1})`;px[k]=x});
+ mv();tmr=setInterval(mv,3200);}
+function ent(){
+ $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin importar)'}<br><small>${S.roster.length} Pokémon</small></div>
+ <div class="card">Pega aquí el código que te dé el DM:<textarea id="cd" rows="4"></textarea><button class="b" id="im">Importar</button><div id="ms"></div></div>`;
+ $('#im').onclick=()=>{try{const o=dec($('#cd').value);if(!Array.isArray(o.r))throw 0;
+  S.player=o.p;S.roster=o.r;if(!o.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);ent()}catch(e){$('#ms').textContent='Código no válido.'}}}
+const g=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pls=()=>Object.keys(D.players);
+function dm(){
+ const pw=rd('p5pw',null);
+ if(!pw||!window.dmOk){
+  $('#v').innerHTML=`<div class="card"><b>${pw?'Contraseña de DM':'Crea una contraseña de DM'}</b><input id="pp" type="password"><button class="b" id="po">Entrar</button><div id="pe"></div></div>`;
+  $('#po').onclick=()=>{const v=$('#pp').value;
+   if(!pw){if(!v)return;wr('p5pw',v);window.dmOk=1;dm()}
+   else if(v===pw){window.dmOk=1;dm()}
+   else $('#pe').textContent='Contraseña incorrecta.'};
+  return}
+ $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
+ ${pls().map((n,i)=>`<div class="card"><b>${esc(n)}</b> <button class="b" style="background:#c44" onclick="dpl(${i})">Borrar</button>
+ ${D.players[n].map((p,k)=>`<div>${im(p.i)} ${esc(p.n)}${p.k?' ('+esc(p.k)+')':''} Nv.${p.l} <button onclick="drm(${i},${k})">✖</button></div>`).join('')}
+ <input id="a_${i}" placeholder="Pokémon (nombre en inglés o número)"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
+ <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div></div>`).join('')}`;
+ $('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];wr('p5dm',D);dm()}}}
+function dpl(i){delete D.players[pls()[i]];wr('p5dm',D);dm()}
+function drm(i,k){D.players[pls()[i]].splice(k,1);wr('p5dm',D);dm()}
+async function dad(i){
+ const n=pls()[i],o=g('o_'+i),raw=g('a_'+i).value.trim().toLowerCase();
+ if(!raw){o.textContent='Escribe un nombre o un número.';return}
+ o.textContent='Buscando…';
+ let res=null;
+ try{
+  const q=raw.replace(/^#/,'').replace(/♀/g,'-f').replace(/♂/g,'-m').replace(/[ .']+/g,'-');
+  const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+encodeURIComponent(q));
+  if(r.status==404){o.textContent='No existe ningún Pokémon «'+raw+'». Prueba con el nombre en inglés o el número.';return}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();res={i:j.id,n:j.name};
+ }catch(e){
+  const m=raw.match(/^#?(\d+)$/);
+  if(m)res={i:+m[1],n:'#'+m[1]};
+  else{o.textContent='No se pudo consultar PokeAPI ('+e.message+'). Usa el número de la Pokédex.';return}
+ }
+ D.players[n].push({u:Math.random().toString(36).slice(2,9),i:res.i,n:res.n,k:g('k_'+i).value.trim(),l:+g('l_'+i).value||1});
+ wr('p5dm',D);dm();}
+function dco(i){const n=pls()[i],c=enc({p:n,r:D.players[n]});
+ g('o_'+i).innerHTML=`<small>Copia y manda este código a ${esc(n)}:</small><textarea rows="4" readonly onclick="this.select()">${c}</textarea>`}
+go('rec');
+</script></body></html>
