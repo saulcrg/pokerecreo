@@ -19,7 +19,12 @@ input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid 
 .scene{position:relative;height:260px;border-radius:12px;overflow:hidden;background:var(--fondo-recreo);display:flex;align-items:flex-end;justify-content:center}
 .bar{height:14px;background:var(--bd);border-radius:7px;overflow:hidden;margin:4px 0 10px}
 .bar i{display:block;height:100%;transition:width .4s}
-.heart{position:absolute;font-size:26px;animation:up 1s forwards;pointer-events:none}
+.heart{position:absolute;animation:up 1s forwards;pointer-events:none}
+.heart img{height:28px;image-rendering:pixelated;display:block}
+.hi{height:32px;width:auto;image-rendering:pixelated;margin:0 2px;vertical-align:middle}
+.gi{height:24px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:4px}
+html.fr .card,html.fr .scene,html.fr .sea{border:16px solid transparent;border-image:var(--frame) 8 / 16px stretch;border-radius:0;padding:2px;image-rendering:pixelated}
+html.fr .card{padding:4px 2px}html.fr .scene{height:292px}html.fr .sea{height:372px}
 @keyframes up{to{transform:translateY(-80px);opacity:0}}
 .sea{position:relative;height:340px;border-radius:12px;background:var(--fondo-mar);overflow:hidden}
 .isle{position:absolute;left:5%;top:12%;width:90%;height:76%;border-radius:50%;background:radial-gradient(#8fd35a 55%,#e8d28a 75%);box-shadow:0 14px 0 #b99a5a}
@@ -57,43 +62,51 @@ const tabs=[['rec','Recreo'],['caj','Cajas'],['jue','Juegos'],['ent','Entrenador
 function go(t){clearInterval(tmr);GM=null;cur=t;
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
  ({rec,caj,jue,ent,dm})[t]();}
-const stat=u=>{const s=S.st[u]||(S.st[u]={});s.p=Math.min(60,+s.p||0);return s};
-const hearts=p=>{const n=Math.min(5,Math.floor(p/10)),c=p>=60?'#f5b301':'#e0245e';let h='';for(let k=0;k<5;k++)h+=k<n?`<span style="color:${c}">♥</span>`:'<span style="opacity:.35">♡</span>';return h};
+const MAXP=300,HT=[10,50,100,150,200];
+const nh=p=>HT.filter(t=>p>=t).length;
+const stat=u=>{const s=S.st[u]||(S.st[u]={});s.p=Math.min(MAXP,+s.p||0);return s};
+const hearts=p=>{const n=nh(p),g=p>=MAXP;let h='';for(let k=0;k<5;k++)h+=`<img class="hi" src="images/${g?'corazondorado':k<n?'corazon':'corazonvacio'}.png" alt="">`;return h};
 const BER=[['s','BayaPequena','pequeña',1],['m','BayaMediana','mediana',2],['l','BayaGrande','grande',5]];
 const bi=b=>`<img class="bi" src="images/bayas/${b[1]}.png" alt="${b[2]}">`;
 const FI=new Image();FI.src='images/bayas/BayaMediana.png';
+{const F='images/Game Boy Advance - Pokemon FireRed _ LeafGreen - Menu Elements - Menu Frames.png',FX=34,FY=98,t=new Image();
+ t.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  for(let r=0;r<3;r++)for(let q=0;q<3;q++)x.drawImage(t,FX+q*9,FY+r*9,8,8,q*8,r*8,8,8);
+  const m=x.getImageData(12,12,1,1).data;if(m[0]<235||m[1]<235||m[2]<235||m[3]<255)return;
+  document.documentElement.style.setProperty('--frame','url('+c.toDataURL()+')');document.documentElement.classList.add('fr')}catch(e){}};
+ t.src=encodeURI(F)}
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const p=S.roster.find(x=>x.u==S.buddy)||S.roster[0];S.buddy=p.u;
  $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${S.roster.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${esc(x.k||nm(x))}</option>`).join('')}</select>
  <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
  <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${p.l||1}</small>
- <div id="hr" style="font-size:32px;letter-spacing:4px"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
+ <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
  <small id="pe"></small><div>${BER.map(b=>`<button class="b" id="b_${b[0]}"></button>`).join('')}</div>
  <small>Acaricia con el dedo o el ratón. Las bayas dan más puntos; se ganan en la pestaña Juegos.</small></div>`;
  const sp=$('#sp');
- const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);$('#pt').textContent='Puntos de afecto: '+s.p+(s.p>=60?' (¡máximo!)':' / 60');
-  $('#bar').style.width=(s.p>=60?100:(s.p%10)*10)+'%';
+ const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);{const n=nh(s.p);$('#pt').textContent='Puntos de afecto: '+s.p+(s.p>=MAXP?' (¡máximo!)':' / '+MAXP+' · '+(n<5?'siguiente corazón: ':'corazones dorados: ')+(n<5?HT[n]:MAXP));
+  const lo=n?HT[n-1]:0,hi=n<5?HT[n]:MAXP;$('#bar').style.width=(s.p>=MAXP?100:(s.p-lo)/(hi-lo)*100)+'%'}
   $('#pe').textContent=S.pets>0?'Caricias que puntúan: '+S.pets+' / 5':'Sin caricias que puntúen: juega a un juego para recargarlas.';
   BER.forEach(b=>{const e=$('#b_'+b[0]);e.innerHTML=bi(b)+' '+b[2]+' ×'+S.b[b[0]]+' (+'+b[3]+')';e.disabled=S.b[b[0]]<1});wr('p5d',S)};
- const heart=(x,y)=>{const r=$('#sc').getBoundingClientRect(),h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(x-r.left-12)+'px';h.style.top=(y-r.top-20)+'px';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
+ const heart=(x,y)=>{const r=$('#sc').getBoundingClientRect(),h=document.createElement('div');h.className='heart';h.innerHTML='<img src="images/corazon.png" alt="">';h.style.left=(x-r.left-12)+'px';h.style.top=(y-r.top-20)+'px';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
  const wig=()=>{sp.classList.add('hap');setTimeout(()=>sp.classList.remove('hap'),300)};
  let lx=null,ly=0,acc=0,dist=0;
  sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
   const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
   if(acc>50){acc=0;heart(e.clientX,e.clientY);wig()}
-  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<60){S.pets--;s.p++;touch();draw()}}}};
+  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<MAXP){S.pets--;s.p++;touch();draw()}}}};
  sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
- BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=60)return;S.b[b[0]]--;s.p=Math.min(60,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
+ BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
  draw();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
 function jue(){clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div><button class="b" style="${gsel=='ek'?'':'opacity:.6'}" onclick="gsel='ek';jue()">🐍 Ekans</button><button class="b" style="${gsel=='q'?'':'opacity:.6'}" onclick="gsel='q';jue()">❓ ¿Quién es ese Pokémon?</button></div><div id="gg"></div>`;
+ $('#v').innerHTML=`<div><button class="b" style="${gsel=='ek'?'':'opacity:.6'}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="b" style="${gsel=='q'?'':'opacity:.6'}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button></div><div id="gg"></div>`;
  gsel=='q'?jueQ():jueEk()}
 function jueQ(){
- $('#gg').innerHTML=`<div class="card"><b>❓ ¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 3 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
+ $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 3 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
  <div id="qa" style="text-align:center;min-height:130px;padding:10px"></div><div id="qo"></div><div id="qm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="qs">Jugar</button></div></div>
  <div class="card"><small>Premios: 1 baya pequeña cada 3 aciertos, mediana cada 6 y grande con 10 (con 1 acierto ya ganas una pequeña). Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
@@ -117,7 +130,7 @@ function jueQ(){
     tmr=setTimeout(next,1200)})};
   next()}}
 function jueEk(){
- $('#gg').innerHTML=`<div class="card"><b>🐍 Ekans</b><br><small>Guía a Ekans para comer bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
+ $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</b><br><small>Guía a Ekans para comer bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
  <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:8px;background:#9fd37a;touch-action:none"></canvas>
  <div id="gm" style="text-align:center;min-height:40px"></div>
  <div style="text-align:center"><button class="b" id="gu">▲</button><br><button class="b" id="gl">◀</button><button class="b" id="gd">▼</button><button class="b" id="gr">▶</button></div>
