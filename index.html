@@ -12,8 +12,11 @@ nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px 
 nav button{flex:1 1 auto;padding:14px 2px;border:0;background:none;color:var(--tx);font-size:14px;white-space:nowrap}
 nav button .ar{visibility:hidden;font-weight:900;-webkit-text-stroke:.4px currentColor}nav button.on .ar{visibility:visible}
 button:disabled{opacity:.4}
-button.t,button.b{background:none;border:0;color:#666;font-weight:700;font-size:15px;padding:8px 10px;margin:2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
-button.t.on,button.b{color:#111}button.t:disabled,button.b:disabled{opacity:.55;cursor:default}button.t:active:not(:disabled),button.b:active:not(:disabled){color:#000;filter:brightness(.7)}
+button.b{background:#6e6e6e;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:4px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.b.red{background:#c44}
+button.b:active:not(:disabled){filter:brightness(.8)}
+button.t{background:none;border:0;color:#666;font-weight:700;font-size:15px;padding:8px 10px;margin:2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+button.t.on{color:#111}button.t:active{color:#000;filter:brightness(.7)}
 .bi{height:24px;width:24px;vertical-align:middle;image-rendering:pixelated}
 main{max-width:600px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:10px 0}
@@ -56,9 +59,8 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .memo button:disabled{opacity:.6}.memo button>img[alt="?"]{height:55%;image-rendering:pixelated}
 .memo button.up{background:#fff;border-color:#666}.memo button.ok{background:#e3f6dc;border-color:#2e9e4f}
 .memo button img,.memo button>span{pointer-events:none}
-button.b::before,button.t::before{content:'>';display:inline-block;margin-right:6px;font-weight:900;-webkit-text-stroke:.4px currentColor}
+button.sel::before{content:'>';display:inline-block;margin-right:6px;font-weight:900;-webkit-text-stroke:.4px currentColor}
 button.sel:not(.on)::before{visibility:hidden}
-#gu::before,#gd::before,#gl::before,#gr::before{content:none}
 </style></head><body>
 <div id="wp"></div><nav id="nav"></nav><main id="v"></main>
 <script>
@@ -132,7 +134,7 @@ function rec(){
  <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
  <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${p.l||1}</small>
  <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
- <small id="pe"></small><div>${BER.map(b=>`<button class="t" id="b_${b[0]}"></button>`).join('')}</div>
+ <small id="pe"></small><div>${BER.map(b=>`<button class="b" id="b_${b[0]}"></button>`).join('')}</div>
  <small>Acaricia con el dedo o el ratón. Las bayas dan más puntos; se ganan en la pestaña Juegos.</small></div>`;
  const sp=$('#sp');
  const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);{const n=nh(s.p);$('#pt').textContent='Puntos de afecto: '+s.p+(s.p>=MAXP?' (¡máximo!)':' / '+MAXP+' · '+(n<5?'siguiente corazón: ':'corazones dorados: ')+(n<5?HT[n]:MAXP));
@@ -174,8 +176,8 @@ function jueQ(){
    $('#qo').innerHTML=arr.map(k=>`<button class="b" data-k="${k}" style="width:48%">${esc(NAMES[k-1])}</button>`).join('');
    $('#qm').textContent='Pregunta '+n+' de 10 · aciertos: '+ok;
    document.querySelectorAll('#qo button').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const good=+b.dataset.k==id;if(good)ok++;
-    $('#qa').innerHTML=ic(id,4);b.style.color=good?'#1f8a3d':'#c0392b';
-    if(!good){const gb=document.querySelector('#qo button[data-k="'+id+'"]');if(gb)gb.style.color='#1f8a3d'}
+    $('#qa').innerHTML=ic(id,4);b.style.background=good?'#2e9e4f':'#c44';
+    if(!good){const gb=document.querySelector('#qo button[data-k="'+id+'"]');if(gb)gb.style.background='#2e9e4f'}
     $('#qm').textContent=(good?'¡Correcto! ':'Era '+NAMES[id-1]+'. ')+'Aciertos: '+ok;
     tmr=setTimeout(next,1200)})};
   next()}}
@@ -271,9 +273,9 @@ function dm(){
   return}
  let nc=0;pls().forEach(n=>{if(!D.codes[n]){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
- ${pls().map((n,i)=>`<div class="card"><b>${esc(n)}</b> <button class="b" onclick="dpl(${i})">Borrar</button><br><small>Código secreto: <b>${esc(D.codes[n]||'')}</b></small>
+ ${pls().map((n,i)=>`<div class="card"><b>${esc(n)}</b> <button class="b red" onclick="dpl(${i})">Borrar</button><br><small>Código secreto: <b>${esc(D.codes[n]||'')}</b></small>
  ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${p.l}
-  <button class="t" onclick="dlv(${i},${k})">⬆ Nv</button> <button class="t" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="t" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="t" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}</div>`).join('')}
+  <button class="b" onclick="dlv(${i},${k})">⬆ Nv</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}</div>`).join('')}
  <input id="a_${i}" placeholder="Nº de Pokédex (ej. 25)" inputmode="numeric"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
  <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div></div>`).join('')}
  <div class="card"><b>Publicación automática (GitHub)</b><br><small>Pega un token de GitHub y cada cambio (Pokémon, nivel, evolución, mote) se publicará solo. El token se guarda únicamente en este navegador.</small>
