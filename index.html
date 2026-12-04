@@ -38,8 +38,20 @@ small{opacity:.7}
 html.fr2 nav{border:16px solid transparent;border-image:var(--frame2) 8 / 16px stretch;margin:4px 4px 0;padding:0;image-rendering:pixelated}
 html.fr2 nav button{padding:4px 2px}
 html.fr .scene{background-clip:padding-box}
+#wp{position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center;image-rendering:auto}
+/* interior de los marcos siempre blanco; fuera del marco se ve el fondo de la web */
+html.fr .card{background:linear-gradient(#fff,#fff) center/calc(100% - 16px) calc(100% - 16px) no-repeat;background-origin:border-box}
+html.fr2 nav{background:linear-gradient(#fff,#fff) center/calc(100% - 16px) calc(100% - 16px) no-repeat;background-origin:border-box}
+html.fr .scene,html.fr .sea{background-clip:padding-box}
+.scene{background-color:#fff}
+.scene.bx{height:auto!important;aspect-ratio:220/210;width:100%;max-width:476px;margin:10px auto;background-size:100% 100%}
+nav{flex-wrap:wrap}nav button{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.opt{border:2px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);padding:3px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.opt i{display:block;width:100%;background:#fff center/cover;border-radius:4px}
+.opt.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 </style></head><body>
-<nav id="nav"></nav><main id="v"></main>
+<div id="wp"></div><nav id="nav"></nav><main id="v"></main>
 <script>
 const $=s=>document.querySelector(s);
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -63,10 +75,10 @@ function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'vers
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
 let tmr=null;
-const tabs=[['rec','Recreo'],['caj','Cajas'],['jue','Juegos'],['ent','Entrenador'],['dm','DM']];
+const tabs=[['rec','Recreo'],['caj','Cajas'],['jue','Juegos'],['est','Estilos'],['ent','Entrenador'],['dm','DM']];
 function go(t){clearInterval(tmr);GM=null;cur=t;
  $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')"><span class="ar">&gt;</span> ${n}</button>`).join('');
- ({rec,caj,jue,ent,dm})[t]();}
+ ({rec,caj,jue,est,ent,dm})[t]();}
 const MAXP=300,HT=[10,50,100,150,200];
 const nh=p=>HT.filter(t=>p>=t).length;
 const stat=u=>{const s=S.st[u]||(S.st[u]={});s.p=Math.min(MAXP,+s.p||0);return s};
@@ -85,19 +97,27 @@ const FI=new Image();FI.src='images/bayas/BayaMediana.png';
   if(a){R.style.setProperty('--frame',a);R.classList.add('fr')}
   if(b){R.style.setProperty('--frame2',b);R.classList.add('fr2')}};
  t.src=encodeURI(F)}
-// ---- fondos del Recreo ----
-const BGN=['Gris','Azul','Rojo','Pikachu','Kalos','Eevee','Rombos','Eléctricos','Tatami','Flores','Laurel','Bosque','Poké Balls','Cabina azul','Cabina gris'];
-const BG=new Image(),bgc={};
-const bgURL=i=>{if(i in bgc)return bgc[i];try{const c=document.createElement('canvas');c.width=320;c.height=240;c.getContext('2d').drawImage(BG,2+(i%3)*322,2+Math.floor(i/3)*242,320,240,0,0,320,240);return bgc[i]=c.toDataURL()}catch(e){return bgc[i]=null}};
-function applyBg(){const el=$('#sc');if(!el)return;const i=rd('p5bg',{i:-1}).i;
- const u=(i>=0&&i<15&&BG.complete&&BG.naturalWidth)?bgURL(i):null;el.style.backgroundImage=u?'url('+u+')':'none'}
-function setBg(v){wr('p5bg',{i:+v});applyBg()}
-BG.onload=()=>{if(cur=='rec')applyBg()};BG.src='images/backgrounds.png';
+// ---- estilos: caja del Pokémon (backgroundsbox.png) y fondo de la web (backgrounds.png) ----
+const BOXN=['Bosque','Ciudad','Desierto','Sabana','Montaña','Volcán','Nieve','Cueva','Playa','Fondo marino','Río','Cielo','Poké Ball','Metal','Mantel','Sencillo','Xerneas','Yveltal','Megaevolución','Menú','Picnic','Laboratorio','Iniciales Kalos','Team Flare','Carpeta'];
+const BGN=['Gris','Azul','Rojo','Pikachu','Kalos','Eevee','Rombos','Eléctricos','Tatami','Flores','Laurel','Pradera','Poké Balls','Cabina azul','Cabina gris'];
+const BGT=[3,4,5,6,7,9,12]; // estos se repiten en mosaico; el resto se estira a pantalla completa
+const SHT={box:{f:'images/backgroundsbox.png',n:BOXN,w:220,h:210,dx:258,dy:246},web:{f:'images/backgrounds.png',n:BGN,w:320,h:240,dx:322,dy:242}};
+for(const k in SHT){const o=SHT[k];o.c={};o.img=new Image();o.img.onload=()=>{applyStyle();if(cur=='est')est()};o.img.src=o.f}
+const sty=()=>Object.assign({box:0,web:1},rd('p5est',{}));
+function cut(k,i){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.img.naturalWidth)return null;if(i in o.c)return o.c[i];
+ try{const c=document.createElement('canvas');c.width=o.w;c.height=o.h;c.getContext('2d').drawImage(o.img,2+(i%3)*o.dx,2+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h);return o.c[i]=c.toDataURL()}catch(e){return o.c[i]=null}}
+function applyStyle(){const t=sty(),w=$('#wp'),u=cut('web',t.web),tile=BGT.includes(t.web);
+ w.style.backgroundImage=u?'url('+u+')':'none';w.style.backgroundRepeat=tile?'repeat':'no-repeat';w.style.backgroundSize=tile?'320px 240px':'cover';
+ const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none';el.classList.toggle('bx',!!v)}
+function setSty(k,i){const t=sty();t[k]=i;wr('p5est',t);applyStyle();document.querySelectorAll('[data-k="'+k+'"].opt').forEach(b=>b.classList.toggle('on',+b.dataset.i==i))}
+function est(){const t=sty();
+ const list=(k,none)=>{const o=SHT[k];return `<div class="grid">${[-1,...o.n.keys()].map(i=>{const u=cut(k,i);return `<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" onclick="setSty('${k}',${i})"><i style="aspect-ratio:${o.w}/${o.h};${u?`background-image:url(${u})`:''}"></i>${i<0?none:o.n[i]}</button>`}).join('')}</div>`};
+ $('#v').innerHTML=`<div class="card"><b>Caja del Pokémon</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
+ <div class="card"><b>Fondo de la web</b>${list('web','Blanco')}</div>`}
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const p=S.roster.find(x=>x.u==S.buddy)||S.roster[0];S.buddy=p.u;
  $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${S.roster.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${esc(x.k||nm(x))}</option>`).join('')}</select>
- <select id="bgs" onchange="setBg(this.value)"><option value="-1">Fondo: sin fondo</option>${BGN.map((n,i)=>`<option value="${i}" ${i==rd('p5bg',{i:-1}).i?'selected':''}>Fondo: ${n}</option>`).join('')}</select>
  <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
  <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${p.l||1}</small>
  <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
@@ -117,12 +137,12 @@ function rec(){
   if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<MAXP){S.pets--;s.p++;touch();draw()}}}};
  sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
  BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
- draw();applyBg();}
+ draw();applyStyle();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
 function jue(){clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div><button class="b" style="${gsel=='ek'?'':'opacity:.6'}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="b" style="${gsel=='q'?'':'opacity:.6'}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button></div><div id="gg"></div>`;
+ $('#v').innerHTML=`<div class="card"><button class="b" style="${gsel=='ek'?'':'opacity:.6'}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="b" style="${gsel=='q'?'':'opacity:.6'}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button></div><div id="gg"></div>`;
  gsel=='q'?jueQ():jueEk()}
 function jueQ(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 3 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
@@ -188,7 +208,7 @@ function jueEk(){
   draw();tmr=setInterval(step,150)}}
 function caj(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon.</div>';return}
- $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${S.roster.map((p,k)=>`<div class="mon" id="m${k}">${ic(p.i,2,'hop','animation-delay:'+(k*.15)+'s')}</div>`).join('')}</div><small>Tus Pokémon pasean por la isla.</small>`;
+ $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${S.roster.map((p,k)=>`<div class="mon" id="m${k}">${ic(p.i,2,'hop','animation-delay:'+(k*.15)+'s')}</div>`).join('')}</div><div class="card"><small>Tus Pokémon pasean por la isla.</small></div>`;
  const px=[];
  const mv=()=>S.roster.forEach((p,k)=>{const e=$('#m'+k);if(!e)return;const x=18+Math.random()*64,y=35+Math.random()*40;
   const old=px[k]||50;e.style.left=x+'%';e.style.top=y+'%';e.style.zIndex=Math.round(y);
