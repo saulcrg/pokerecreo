@@ -12,6 +12,8 @@ nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px 
 nav button{flex:1 1 auto;padding:14px 2px;border:0;background:none;color:var(--tx);font-size:14px;white-space:nowrap}
 nav button .ar{visibility:hidden;font-weight:900;-webkit-text-stroke:.4px currentColor}nav button.on .ar{visibility:visible}
 button:disabled{opacity:.4}
+button.t{background:none;border:0;color:#666;font-weight:700;font-size:15px;padding:8px 10px;margin:2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+button.t.on{color:#111}button.t:disabled{opacity:.55;cursor:default}button.t:active:not(:disabled){color:#000;filter:brightness(.7)}
 .bi{height:24px;width:24px;vertical-align:middle;image-rendering:pixelated}
 main{max-width:600px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:10px 0}
@@ -50,6 +52,11 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .opt{border:2px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);padding:3px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .opt i{display:block;width:100%;background:#fff center/cover;border-radius:4px}
 .opt.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:12px auto}
+.memo button{aspect-ratio:1;min-width:0;padding:0;border:2px solid var(--bd);border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.memo button:disabled{opacity:.6}.memo button>img[alt="?"]{height:55%;image-rendering:pixelated}
+.memo button.up{background:#fff;border-color:#666}.memo button.ok{background:#e3f6dc;border-color:#2e9e4f}
+.memo button img,.memo button>span{pointer-events:none}
 </style></head><body>
 <div id="wp"></div><nav id="nav"></nav><main id="v"></main>
 <script>
@@ -123,7 +130,7 @@ function rec(){
  <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
  <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${p.l||1}</small>
  <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
- <small id="pe"></small><div>${BER.map(b=>`<button class="b" id="b_${b[0]}"></button>`).join('')}</div>
+ <small id="pe"></small><div>${BER.map(b=>`<button class="t" id="b_${b[0]}"></button>`).join('')}</div>
  <small>Acaricia con el dedo o el ratón. Las bayas dan más puntos; se ganan en la pestaña Juegos.</small></div>`;
  const sp=$('#sp');
  const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);{const n=nh(s.p);$('#pt').textContent='Puntos de afecto: '+s.p+(s.p>=MAXP?' (¡máximo!)':' / '+MAXP+' · '+(n<5?'siguiente corazón: ':'corazones dorados: ')+(n<5?HT[n]:MAXP));
@@ -144,10 +151,10 @@ const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRig
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
 function jue(){clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div class="card"><button class="b" style="${gsel=='ek'?'':'opacity:.6'}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="b" style="${gsel=='q'?'':'opacity:.6'}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button></div><div id="gg"></div>`;
- gsel=='q'?jueQ():jueEk()}
+ $('#v').innerHTML=`<div class="card"><button class="t ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="t ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button><button class="t ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${ic(133,.8,'gi')}Memorama</button></div><div id="gg"></div>`;
+ ({ek:jueEk,q:jueQ,me:jueMe})[gsel]()}
 function jueQ(){
- $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 3 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
+ $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 5 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
  <div id="qa" style="text-align:center;min-height:130px;padding:10px"></div><div id="qo"></div><div id="qm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="qs">Jugar</button></div></div>
  <div class="card"><small>Premios: 1 baya pequeña cada 3 aciertos, mediana cada 6 y grande con 10 (con 1 acierto ya ganas una pequeña). Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
@@ -159,7 +166,7 @@ function jueQ(){
    $('#qm').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
    $('#qs').textContent='Jugar otra vez';$('#qs').style.display=''};
   const next=()=>{if(n>=10){fin();return}n++;lock=false;
-   const id=1+Math.random()*386|0,set=new Set([id]);while(set.size<4)set.add(1+Math.random()*386|0);
+   const id=1+Math.random()*649|0,set=new Set([id]);while(set.size<4)set.add(1+Math.random()*649|0);
    const arr=[...set].sort(()=>Math.random()-.5);
    $('#qa').innerHTML=ic(id,4,'','filter:brightness(0)');
    $('#qo').innerHTML=arr.map(k=>`<button class="b" data-k="${k}" style="width:48%">${esc(NAMES[k-1])}</button>`).join('');
@@ -170,6 +177,31 @@ function jueQ(){
     $('#qm').textContent=(good?'¡Correcto! ':'Era '+NAMES[id-1]+'. ')+'Aciertos: '+ok;
     tmr=setTimeout(next,1200)})};
   next()}}
+function jueMe(){
+ $('#gg').innerHTML=`<div class="card"><b>${ic(133,.8,'gi')}Memorama Pokémon</b><br><small>Destapa las cartas de dos en dos y encuentra las 8 parejas en los menos intentos posibles. Récord: <b id="hm">${S.hm||'—'}</b></small>
+ <div class="memo" id="mg"></div><div id="mm" style="text-align:center;min-height:36px"></div>
+ <div style="text-align:center"><button class="b" id="ms_">Jugar</button></div></div>
+ <div class="card"><small>Premios al completar el tablero: 1 baya pequeña (2 con 20 intentos o menos), 1 mediana con 15 o menos y 1 grande con 11 o menos. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
+ const back='<img src="images/juegos/UnownInterrogacion.png" alt="?">';
+ $('#mg').innerHTML=('<button disabled>'+back+'</button>').repeat(16);
+ $('#ms_').onclick=()=>{$('#ms_').style.display='none';
+  const set=new Set();while(set.size<8)set.add(1+Math.random()*649|0);
+  const deck=[...set,...set];for(let k=15;k>0;k--){const j=Math.random()*(k+1)|0;[deck[k],deck[j]]=[deck[j],deck[k]]}
+  set.forEach(i=>{new Image().src=PA+'versions/generation-viii/icons/'+i+'.png'});
+  let open=[],pairs=0,n=0,lock=false;
+  const say=()=>{$('#mm').textContent='Intentos: '+n+' · parejas: '+pairs+' / 8'};say();
+  $('#mg').innerHTML=deck.map((_,k)=>`<button data-k="${k}" aria-label="Carta ${k+1}">${back}</button>`).join('');
+  const cards=[...document.querySelectorAll('#mg button')];
+  const fin=()=>{const r={s:n<=20?2:1,m:n<=15?1:0,l:n<=11?1:0};
+   S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(!S.hm||n<S.hm)S.hm=n;touch();$('#hm').textContent=S.hm;inv();
+   $('#mm').innerHTML='¡Completado en '+n+' intentos! Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   $('#ms_').textContent='Jugar otra vez';$('#ms_').style.display=''};
+  cards.forEach((c,k)=>c.onclick=()=>{if(lock||c.classList.contains('up'))return;
+   c.classList.add('up');c.innerHTML=ic(deck[k],1.6);open.push(k);if(open.length<2)return;
+   n++;const [a,b]=open;open=[];
+   if(deck[a]==deck[b]){cards[a].classList.add('ok');cards[b].classList.add('ok');pairs++;say();if(pairs==8)fin();return}
+   lock=true;say();tmr=setTimeout(()=>{[a,b].forEach(x=>{cards[x].classList.remove('up');cards[x].innerHTML=back});lock=false},900)})}}
 function jueEk(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</b><br><small>Guía a Ekans para comer bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
  <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:8px;background:#9fd37a;touch-action:none"></canvas>
@@ -353,7 +385,7 @@ function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.ts=o.ts;ch=true}
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.ts=o.ts;ch=true}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')mark()}
  wr('p5d',S);return ch}
 async function pullP(){
@@ -370,7 +402,7 @@ function pushP(ms=4000){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,est:S.est,et:S.et||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,est:S.est,et:S.et||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&(cur=='rec'||cur=='caj'))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
@@ -405,6 +437,7 @@ function dad(i){
  sv();dm();}
 function dco(i){const n=pls()[i],c=enc({p:n,r:D.players[n]});
  g('o_'+i).innerHTML=`<small>Copia y manda este código a ${esc(n)}:</small><textarea rows="4" readonly onclick="this.select()">${c}</textarea>`}
+document.addEventListener('touchstart',()=>{},{passive:true});
 go('rec');
 setInterval(()=>{if(!S.cred||document.hidden||cur=='ent')return;const b=JSON.stringify(S.roster);sync().then(ok=>{if(ok&&JSON.stringify(S.roster)!==b&&(cur=='rec'||cur=='caj'))go(cur)})},120000);
 (async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}if(ch&&(cur=='rec'||cur=='caj'))go(cur)})();
