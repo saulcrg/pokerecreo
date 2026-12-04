@@ -174,7 +174,7 @@ const g=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pls=()=>Object.keys(D.players);
 function dm(){
- const pw='SaulDM1234';
+ const pw=DMPW;
  if(!pw||!window.dmOk){
   $('#v').innerHTML=`<div class="card"><b>Contraseña de DM</b><input id="pp" type="password"><button class="b" id="po">Entrar</button><div id="pe"></div></div>`;
   $('#po').onclick=()=>{const v=$('#pp').value;
@@ -192,8 +192,7 @@ function dm(){
  <input id="gt" type="password" placeholder="Token de GitHub" value="${esc(gh()?gh().t:'')}"><input id="go_" placeholder="Usuario de GitHub" value="${esc(gh()?gh().o:guess()[0])}"><input id="gr_" placeholder="Repositorio" value="${esc(gh()?gh().r:guess()[1])}">
  <hr><b>Token de datos para los jugadores</b><br><small>Token de tu repositorio privado de datos. Va cifrado dentro de jugadores.json y cada jugador lo recibe al entrar con su código.</small>
  <input id="dt" type="password" placeholder="Token de datos" value="${esc(gd().t)}"><input id="dto" placeholder="Usuario de GitHub" value="${esc(gd().o||guess()[0])}"><input id="dtr" placeholder="Repositorio de datos" value="${esc(gd().r||'pokerecreo-datos')}">
- <input id="df" type="password" placeholder="Frase secreta del DM (guarda tus datos cifrados en la nube)" value="${esc(gf())}">
- <button class="b" id="gsv">Guardar</button><button class="b" id="dld">Cargar datos de la nube</button><div id="dst"></div><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
+  <button class="b" id="gsv">Guardar</button><button class="b" id="dld">Cargar datos de la nube</button><div id="dst"></div><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
  <div class="card"><b>Publicar jugadores a mano</b><br><small>Descarga jugadores.json y súbelo a GitHub junto a index.html (mismo sitio, mismo nombre) para que cada jugador reciba sus Pokémon entrando con su nombre y código.</small><br><button class="b" id="dpb">Descargar jugadores.json</button></div>
  <div class="card"><b>Copia de seguridad del DM</b><br><small>Guarda la lista de jugadores y Pokémon. Restaurarla sustituye la actual.</small><br><button class="b" id="dbk">Descargar copia</button><br><input type="file" id="drf" accept=".json,application/json"><div id="drm"></div></div>`;
  dbkp();$('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];sv();dm()}}}
@@ -226,14 +225,14 @@ async function sync(){
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
-async function dpub(){const j=await buildJ();dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j})}
+async function dpub(){const j=await buildJ();dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j,dmd:await dmdBlob()})}
 const gh=()=>rd('p5gh',null),gd=()=>rd('p5gd',{t:'',o:'',r:''});
 const guess=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/);return [m?m[1]:'',m?(location.pathname.split('/')[1]||''):'']};
 const setSt=t=>{window.gst=t;const e=$('#gst');if(e)e.textContent=t};
 const b64=t=>btoa(unescape(encodeURIComponent(t)));
 async function pubGH(){
  const c=gh();if(!pls().length)throw new Error('no hay jugadores; no se publica una lista vacía');const j=await buildJ();
- const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j}));
+ const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j,dmd:await dmdBlob()}));
  const url='https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/jugadores.json',H={Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'};
  for(let a=0;a<2;a++){
   let sha;const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});
@@ -243,29 +242,33 @@ async function pubGH(){
   if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status+(p.status==403||p.status==404?' (revisa usuario, repositorio y permisos del token)':''));
  }
  throw new Error('conflicto, inténtalo otra vez')}
-const gf=()=>rd('p5gf','');
+const DMPW='SaulDM1234';
 const setDs=t=>{window.dsx=t;const e=$('#dst');if(e)e.textContent=t};
 async function dmGet(c){const r=await fetch(ghU(c,'dm.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
  if(r.status==404)return null;if(!r.ok)throw new Error('GitHub '+r.status);
  const f=await r.json();return {o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,''))))),sha:f.sha}}
-async function dmPull(force){const c=gd(),f=gf();if(!c.t||!c.o||!c.r||!f)return false;
+async function dmPull(force){const c=gd();if(!c.t||!c.o||!c.r)return false;
  const g=await dmGet(c);if(!g)return false;if(!force&&(g.o.ts||0)<=(D.ts||0))return false;
- const nd=await unseal('dm',f,g.o.d);if(!nd||typeof nd.players!=='object')throw new Error('datos no válidos');
+ const nd=await unseal('dm',DMPW,g.o.d);if(!nd||typeof nd.players!=='object')throw new Error('datos no válidos');
  D=nd;D.codes=D.codes||{};D.ts=g.o.ts||Date.now();wr('p5dm',D);return true}
 let dpt=null;
-function dmPush(ms=2500){clearTimeout(dpt);const c=gd(),f=gf();if(!c.t||!c.o||!c.r||!f)return;setDs('☁ Guardando copia del DM…');
+function dmPush(ms=2500){clearTimeout(dpt);const c=gd();if(!c.t||!c.o||!c.r)return;setDs('☁ Guardando copia del DM…');
  dpt=setTimeout(async()=>{try{
   for(let a=0;a<2;a++){const g=await dmGet(c);
    if(g&&(g.o.ts||0)>(D.ts||0)){setDs('⚠ La copia de la nube es más reciente que la de este dispositivo. Pulsa «Cargar datos de la nube».');return}
-   const body=b64(JSON.stringify({tipo:'dm',ts:D.ts,d:await seal('dm',f,D)}));
+   const body=b64(JSON.stringify({tipo:'dm',ts:D.ts,d:await seal('dm',DMPW,D)}));
    const p=await fetch(ghU(c,'dm.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Copia del DM',content:body,sha:g?g.sha:undefined})});
    if(p.ok){setDs('☁ Copia del DM guardada a las '+new Date().toLocaleTimeString());return}
    if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status)}
   throw new Error('conflicto')}catch(e){setDs('⚠ No se pudo guardar la copia del DM: '+e.message)}},ms)}
 async function dmAuto(){try{if(await dmPull()){if(cur=='dm')dm();setDs('☁ Datos del DM cargados desde GitHub.')}return false}
- catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'Frase incorrecta o datos dañados':e.message));return true}}
+ catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message));return true}}
+async function dmdBlob(){const d=gd();return d.t&&d.o&&d.r?await seal('dm',DMPW,d):undefined}
+async function dmBoot(){
+ try{if(!gd().t){const o=await getJ();if(o&&o.dmd){wr('p5gd',await unseal('dm',DMPW,o.dmd));setDs('☁ Conectado con el repositorio de datos.');if(cur=='dm')dm();return}}}catch(e){}
+ dmAuto()}
 async function cfgDM(){const bad=await dmAuto();
- if(!bad&&!D.ts&&pls().length&&gf()&&gd().t){D.ts=Date.now();wr('p5dm',D);dmPush(0)}
+ if(!bad&&pls().length&&gd().t){if(!D.ts)D.ts=Date.now();wr('p5dm',D);dmPush(0)}
  if(!bad&&gh()&&gh().t)autopub(0)}
 let pt=null;
 function autopub(ms=1500){clearTimeout(pt);const c=gh();if(!c||!c.t||!c.o||!c.r)return;setSt('Publicando…');
@@ -322,10 +325,10 @@ function bkp(){
  $('#bk').onclick=()=>dl('pokerecreo-'+(S.player||'entrenador').replace(/[^\w-]+/g,'_')+'.json',{tipo:'jugador',S});
  $('#rf').onchange=e=>ul(e.target,'jugador',o=>{const n=o.S;if(!n||!Array.isArray(n.roster))throw 0;n.b=n.b||{s:0,m:0,l:0};if(n.pets==null)n.pets=5;n.hi=n.hi||0;n.st=n.st||{};S=n;S.ts=Date.now();wr('p5d',S);pushP(0);ent()},$('#rm'))}
 function dbkp(){
- setDs(window.dsx||'');dmAuto();
- $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube.')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'Frase incorrecta o datos dañados':e.message))}};
+ setDs(window.dsx||'');dmBoot();
+ $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube.')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
  setSt(window.gst||'');
- $('#gsv').onclick=async()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});wr('p5gd',{t:$('#dt').value.trim(),o:$('#dto').value.trim(),r:$('#dtr').value.trim()});wr('p5gf',$('#df').value.trim());setSt('Guardado.');cfgDM()};
+ $('#gsv').onclick=async()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});wr('p5gd',{t:$('#dt').value.trim(),o:$('#dto').value.trim(),r:$('#dtr').value.trim()});setSt('Guardado.');cfgDM()};
  $('#gnow').onclick=()=>{if(!gh()||!gh().t){setSt('Guarda primero el token.');return}autopub(0)};
  $('#dpb').onclick=dpub;
  $('#dbk').onclick=()=>dl('pokerecreo-DM.json',{tipo:'dm',D});
