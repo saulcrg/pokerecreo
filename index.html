@@ -34,7 +34,7 @@ const $=s=>document.querySelector(s);
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=rd('p5d',{roster:[],buddy:null,st:{},player:''});
-let D=rd('p5dm',{players:{}});
+let D=rd('p5dm',{players:{}});D.codes=D.codes||{};
 S.b=S.b||{s:0,m:0,l:0};if(S.pets==null)S.pets=5;S.hi=S.hi||0;
 let cur='rec',GM=null;
 const gif=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${i}.gif`;
@@ -127,7 +127,10 @@ function caj(){
  mv();tmr=setInterval(mv,3200);}
 function ent(){
  $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin importar)'}<br><small>${S.roster.length} Pokémon</small></div>
- <div class="card">Pega aquí el código que te dé el DM:<textarea id="cd" rows="4"></textarea><button class="b" id="im">Importar</button><div id="ms"></div></div>`;
+ <div class="card">Pega aquí el código que te dé el DM:<textarea id="cd" rows="4"></textarea><button class="b" id="im">Importar</button><div id="ms"></div></div>
+ <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>
+ <div class="card"><b>Copia de seguridad</b><br><small>Descarga un archivo con tu progreso (puntos, bayas, récord y Pokémon). Restaurarlo sustituye lo que tengas ahora.</small><br><button class="b" id="bk">Descargar copia</button><br><input type="file" id="rf" accept=".json,application/json"><div id="rm"></div></div>`;
+ bkp();
  $('#im').onclick=()=>{try{const o=dec($('#cd').value);if(!Array.isArray(o.r))throw 0;
   S.player=o.p;S.roster=o.r;if(!o.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);ent()}catch(e){$('#ms').textContent='Código no válido.'}}}
 const g=i=>document.getElementById(i);
@@ -141,20 +144,93 @@ function dm(){
    if(v===pw){window.dmOk=1;dm()}
    else $('#pe').textContent='Contraseña incorrecta.'};
   return}
+ let nc=0;pls().forEach(n=>{if(!D.codes[n]){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
- ${pls().map((n,i)=>`<div class="card"><b>${esc(n)}</b> <button class="b" style="background:#c44" onclick="dpl(${i})">Borrar</button>
- ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${p.l} <button onclick="drm(${i},${k})">✖</button></div>`).join('')}
+ ${pls().map((n,i)=>`<div class="card"><b>${esc(n)}</b> <button class="b" style="background:#c44" onclick="dpl(${i})">Borrar</button><br><small>Código secreto: <b>${esc(D.codes[n]||'')}</b></small>
+ ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${p.l}
+  <button onclick="dlv(${i},${k})">⬆ Nv</button> <button onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button onclick="ded('nk',${i},${k})">✏ Mote</button> <button onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}</div>`).join('')}
  <input id="a_${i}" placeholder="Nº de Pokédex (ej. 25)" inputmode="numeric"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
- <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div></div>`).join('')}`;
- $('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];wr('p5dm',D);dm()}}}
-function dpl(i){delete D.players[pls()[i]];wr('p5dm',D);dm()}
-function drm(i,k){D.players[pls()[i]].splice(k,1);wr('p5dm',D);dm()}
+ <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div></div>`).join('')}
+ <div class="card"><b>Publicación automática (GitHub)</b><br><small>Pega un token de GitHub y cada cambio (Pokémon, nivel, evolución, mote) se publicará solo. El token se guarda únicamente en este navegador.</small>
+ <input id="gt" type="password" placeholder="Token de GitHub" value="${esc(gh()?gh().t:'')}"><input id="go_" placeholder="Usuario de GitHub" value="${esc(gh()?gh().o:guess()[0])}"><input id="gr_" placeholder="Repositorio" value="${esc(gh()?gh().r:guess()[1])}">
+ <button class="b" id="gsv">Guardar</button><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
+ <div class="card"><b>Publicar jugadores a mano</b><br><small>Descarga jugadores.json y súbelo a GitHub junto a index.html (mismo sitio, mismo nombre) para que cada jugador reciba sus Pokémon entrando con su nombre y código.</small><br><button class="b" id="dpb">Descargar jugadores.json</button></div>
+ <div class="card"><b>Copia de seguridad del DM</b><br><small>Guarda la lista de jugadores y Pokémon. Restaurarla sustituye la actual.</small><br><button class="b" id="dbk">Descargar copia</button><br><input type="file" id="drf" accept=".json,application/json"><div id="drm"></div></div>`;
+ dbkp();$('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];sv();dm()}}}
+const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';crypto.getRandomValues(new Uint8Array(8)).forEach(v=>c+=a[v%a.length]);return c};
+async function hx(t){if(!(window.crypto&&crypto.subtle))throw new Error('abre la web con su enlace https');
+ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('p5d|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const hk=(n,c)=>hx(n.trim().toLowerCase()+'|'+c.trim().toUpperCase());
+async function sync(){
+ const say=t=>{const m=$('#lm');if(m)m.textContent=t};const c=S.cred;if(!c)return false;
+ try{
+  const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
+  const k=await hk(c.n,c.c),j=o.j.find(x=>x.k===k);
+  if(!j){say('Nombre o código incorrectos.');return false}
+  S.player=j.p;S.roster=j.r;if(!j.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);return true
+ }catch(e){say('No se pudo conectar: '+e.message);return false}}
+async function dpub(){const j=[];for(const n of pls())j.push({p:n,k:await hk(n,D.codes[n]),r:D.players[n]});dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j})}
+const gh=()=>rd('p5gh',null);
+const guess=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/);return [m?m[1]:'',m?(location.pathname.split('/')[1]||''):'']};
+const setSt=t=>{window.gst=t;const e=$('#gst');if(e)e.textContent=t};
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+async function pubGH(){
+ const c=gh(),j=[];for(const n of pls())j.push({p:n,k:await hk(n,D.codes[n]),r:D.players[n]});
+ const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j}));
+ const url='https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/jugadores.json',H={Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'};
+ for(let a=0;a<2;a++){
+  let sha;const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});
+  if(g.ok)sha=(await g.json()).sha;else if(g.status!=404)throw new Error('GitHub '+g.status+(g.status==401?' (token no válido o caducado)':g.status==403?' (permisos del token)':''));
+  const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'Actualizar jugadores',content:body,sha})});
+  if(p.ok)return;
+  if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status+(p.status==403||p.status==404?' (revisa usuario, repositorio y permisos del token)':''));
+ }
+ throw new Error('conflicto, inténtalo otra vez')}
+let pt=null;
+function autopub(ms=1500){clearTimeout(pt);const c=gh();if(!c||!c.t||!c.o||!c.r)return;setSt('Publicando…');
+ pt=setTimeout(async()=>{try{await pubGH();setSt('✔ Publicado a las '+new Date().toLocaleTimeString()+'. Los jugadores lo recibirán en unos minutos como mucho.')}catch(e){setSt('⚠ No se pudo publicar: '+e.message)}},ms)}
+function sv(){wr('p5dm',D);autopub()}
+let ed=null;
+function ded(t,i,k){const p=D.players[pls()[i]][k];ed={t,i,k,v:t=='evo'?Math.min(NAMES.length,p.i+1):p.k||''};dm()}
+function edit(i,k,p){if(!ed||ed.i!=i||ed.k!=k)return '';
+ if(ed.t=='evo')return `<div class="card"><small>Nº de Pokédex de la evolución de ${esc(nm(p))}:</small><input id="ed_v" type="number" value="${ed.v}" oninput="evp(this.value)"> <b id="ed_p">${esc(NAMES[ed.v-1]||'?')}</b><br><button class="b" onclick="edok()">Evolucionar</button><button class="b" style="background:#888" onclick="ed=null;dm()">Cancelar</button></div>`;
+ return `<div class="card"><small>Mote (vacío para quitarlo):</small><input id="ed_v" value="${esc(ed.v)}" maxlength="20"><button class="b" onclick="edok()">Guardar</button><button class="b" style="background:#888" onclick="ed=null;dm()">Cancelar</button></div>`}
+function evp(v){const e=g('ed_p');if(e)e.textContent=NAMES[(+v)-1]||'?'}
+function edok(){const p=D.players[pls()[ed.i]][ed.k],v=g('ed_v').value;
+ if(ed.t=='evo'){const n=parseInt(v,10);if(!(n>=1&&n<=NAMES.length)){g('ed_p').textContent='Número no válido';return}p.i=n;p.n=NAMES[n-1]}
+ else p.k=v.trim();
+ ed=null;sv();dm()}
+function dlv(i,k){const p=D.players[pls()[i]][k];p.l=Math.min(100,(+p.l||1)+1);sv();dm()}
+async function getJ(){
+ const g=guess();
+ if(g[0]&&g[1]){try{const r=await fetch('https://api.github.com/repos/'+g[0]+'/'+g[1]+'/contents/jugadores.json?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok){const o=await r.json();if(o&&o.tipo==='jugadores')return o}}catch(e){}}
+ const r=await fetch(new URL('jugadores.json',location.href).href+'?t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw new Error('el DM aún no ha publicado jugadores.json (HTTP '+r.status+')');return r.json()}
+function dl(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function ul(inp,tipo,fn,msg){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.tipo!==tipo)throw 0;fn(o)}catch(e){msg.textContent='Archivo no válido.'}};r.readAsText(f)}
+function bkp(){
+ $('#lgb').onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
+  const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
+  if(await sync())ent();else S.cred=old};
+ $('#bk').onclick=()=>dl('pokerecreo-'+(S.player||'entrenador').replace(/[^\w-]+/g,'_')+'.json',{tipo:'jugador',S});
+ $('#rf').onchange=e=>ul(e.target,'jugador',o=>{const n=o.S;if(!n||!Array.isArray(n.roster))throw 0;n.b=n.b||{s:0,m:0,l:0};if(n.pets==null)n.pets=5;n.hi=n.hi||0;n.st=n.st||{};S=n;wr('p5d',S);ent()},$('#rm'))}
+function dbkp(){
+ setSt(window.gst||'');
+ $('#gsv').onclick=()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});setSt('Guardado.')};
+ $('#gnow').onclick=()=>{if(!gh()||!gh().t){setSt('Guarda primero el token.');return}autopub(0)};
+ $('#dpb').onclick=dpub;
+ $('#dbk').onclick=()=>dl('pokerecreo-DM.json',{tipo:'dm',D});
+ $('#drf').onchange=e=>ul(e.target,'dm',o=>{if(!o.D||typeof o.D.players!=='object')throw 0;D=o.D;D.codes=D.codes||{};sv();dm()},$('#drm'))}
+function dpl(i){const n=pls()[i];delete D.codes[n];delete D.players[n];sv();dm()}
+function drm(i,k){D.players[pls()[i]].splice(k,1);sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),num=parseInt(g('a_'+i).value.replace('#',''),10);
  if(!(num>=1&&num<=NAMES.length)){o.textContent='Escribe el número de la Pokédex (de 1 a '+NAMES.length+').';return}
  D.players[n].push({u:Math.random().toString(36).slice(2,9),i:num,n:NAMES[num-1],k:g('k_'+i).value.trim(),l:+g('l_'+i).value||1});
- wr('p5dm',D);dm();}
+ sv();dm();}
 function dco(i){const n=pls()[i],c=enc({p:n,r:D.players[n]});
  g('o_'+i).innerHTML=`<small>Copia y manda este código a ${esc(n)}:</small><textarea rows="4" readonly onclick="this.select()">${c}</textarea>`}
 go('rec');
+setInterval(()=>{if(!S.cred||document.hidden||cur=='ent')return;const b=JSON.stringify(S.roster);sync().then(ok=>{if(ok&&JSON.stringify(S.roster)!==b&&(cur=='rec'||cur=='caj'))go(cur)})},120000);
+if(S.cred)sync().then(ok=>{if(ok&&(cur=='rec'||cur=='caj'))go(cur)});
 </script></body></html>
