@@ -9,10 +9,10 @@
 body{margin:0;font-family:ORAS,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 button,input,select,textarea{font-family:inherit}
 nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);z-index:99}
-nav button{flex:1;padding:14px 2px;border:0;background:none;color:var(--tx);font-size:14px}
+nav button{flex:1 1 auto;padding:14px 2px;border:0;background:none;color:var(--tx);font-size:14px;white-space:nowrap}
+nav button .ar{visibility:hidden}nav button.on .ar{visibility:visible}
 button:disabled{opacity:.4}
 .bi{height:24px;width:24px;vertical-align:middle;image-rendering:pixelated}
-nav button.on{border-bottom:3px solid var(--ac);font-weight:bold}
 main{max-width:600px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
 button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:4px 2px}
@@ -34,6 +34,10 @@ html.fr .card{padding:4px 2px}html.fr .scene{height:292px}html.fr .sea{height:37
 .hap{animation:wig .3s}@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .hop{animation:hop .5s infinite alternate ease-in-out}@keyframes hop{to{transform:translateY(-6px)}}
 small{opacity:.7}
+.scene{background-size:cover;background-position:center;background-repeat:no-repeat}
+html.fr2 nav{border:16px solid transparent;border-image:var(--frame2) 8 / 16px stretch;margin:4px 4px 0;padding:0;image-rendering:pixelated}
+html.fr2 nav button{padding:4px 2px}
+html.fr .scene{background-clip:padding-box}
 </style></head><body>
 <nav id="nav"></nav><main id="v"></main>
 <script>
@@ -61,7 +65,7 @@ const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
 let tmr=null;
 const tabs=[['rec','Recreo'],['caj','Cajas'],['jue','Juegos'],['ent','Entrenador'],['dm','DM']];
 function go(t){clearInterval(tmr);GM=null;cur=t;
- $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+ $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')"><span class="ar">&gt;</span> ${n}</button>`).join('');
  ({rec,caj,jue,ent,dm})[t]();}
 const MAXP=300,HT=[10,50,100,150,200];
 const nh=p=>HT.filter(t=>p>=t).length;
@@ -70,19 +74,30 @@ const hearts=p=>{const n=nh(p),g=p>=MAXP;let h='';for(let k=0;k<5;k++)h+=`<img c
 const BER=[['s','BayaPequena','pequeña',1],['m','BayaMediana','mediana',2],['l','BayaGrande','grande',5]];
 const bi=b=>`<img class="bi" src="images/bayas/${b[1]}.png" alt="${b[2]}">`;
 const FI=new Image();FI.src='images/bayas/BayaMediana.png';
-{const F='images/Game Boy Advance - Pokemon FireRed _ LeafGreen - Menu Elements - Menu Frames.png',FX=4,FY=17,t=new Image();
- t.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+{const F='images/Game Boy Advance - Pokemon FireRed _ LeafGreen - Menu Elements - Menu Frames.png',t=new Image();
+ const mk=(FX,FY)=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   for(let r=0;r<3;r++)for(let q=0;q<3;q++)x.drawImage(t,FX+q*9,FY+r*9,8,8,q*8,r*8,8,8);
   const d=x.getImageData(0,0,24,24),k=[d.data[0],d.data[1],d.data[2]],m=(12*24+12)*4;
-  if(d.data[m]<235||d.data[m+1]<235||d.data[m+2]<235)return;
+  if(d.data[m]<235||d.data[m+1]<235||d.data[m+2]<235)return null;
   for(let i=0;i<d.data.length;i+=4)if(d.data[i]==k[0]&&d.data[i+1]==k[1]&&d.data[i+2]==k[2])d.data[i+3]=0;
-  x.putImageData(d,0,0);
-  document.documentElement.style.setProperty('--frame','url('+c.toDataURL()+')');document.documentElement.classList.add('fr')}catch(e){}};
+  x.putImageData(d,0,0);return 'url('+c.toDataURL()+')'}catch(e){return null}};
+ t.onload=()=>{const R=document.documentElement,a=mk(4,17),b=mk(64,98);
+  if(a){R.style.setProperty('--frame',a);R.classList.add('fr')}
+  if(b){R.style.setProperty('--frame2',b);R.classList.add('fr2')}};
  t.src=encodeURI(F)}
+// ---- fondos del Recreo ----
+const BGN=['Gris','Azul','Rojo','Pikachu','Kalos','Eevee','Rombos','Eléctricos','Tatami','Flores','Laurel','Bosque','Poké Balls','Cabina azul','Cabina gris'];
+const BG=new Image(),bgc={};
+const bgURL=i=>{if(i in bgc)return bgc[i];try{const c=document.createElement('canvas');c.width=320;c.height=240;c.getContext('2d').drawImage(BG,2+(i%3)*322,2+Math.floor(i/3)*242,320,240,0,0,320,240);return bgc[i]=c.toDataURL()}catch(e){return bgc[i]=null}};
+function applyBg(){const el=$('#sc');if(!el)return;const i=rd('p5bg',{i:-1}).i;
+ const u=(i>=0&&i<15&&BG.complete&&BG.naturalWidth)?bgURL(i):null;el.style.backgroundImage=u?'url('+u+')':'none'}
+function setBg(v){wr('p5bg',{i:+v});applyBg()}
+BG.onload=()=>{if(cur=='rec')applyBg()};BG.src='images/backgrounds.png';
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const p=S.roster.find(x=>x.u==S.buddy)||S.roster[0];S.buddy=p.u;
  $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${S.roster.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${esc(x.k||nm(x))}</option>`).join('')}</select>
+ <select id="bgs" onchange="setBg(this.value)"><option value="-1">Fondo: sin fondo</option>${BGN.map((n,i)=>`<option value="${i}" ${i==rd('p5bg',{i:-1}).i?'selected':''}>Fondo: ${n}</option>`).join('')}</select>
  <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
  <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${p.l||1}</small>
  <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
@@ -102,7 +117,7 @@ function rec(){
   if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<MAXP){S.pets--;s.p++;touch();draw()}}}};
  sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
  BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
- draw();}
+ draw();applyBg();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
