@@ -10,6 +10,7 @@ body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--
 nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);z-index:99}
 nav button{flex:1;padding:14px 2px;border:0;background:none;color:var(--tx);font-size:14px}
 button:disabled{opacity:.4}
+.bi{height:24px;width:24px;vertical-align:middle;image-rendering:pixelated}
 nav button.on{border-bottom:3px solid var(--ac);font-weight:bold}
 main{max-width:600px;margin:auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
@@ -58,7 +59,9 @@ function go(t){clearInterval(tmr);GM=null;cur=t;
  ({rec,caj,jue,ent,dm})[t]();}
 const stat=u=>{const s=S.st[u]||(S.st[u]={});s.p=Math.min(60,+s.p||0);return s};
 const hearts=p=>{const n=Math.min(5,Math.floor(p/10)),c=p>=60?'#f5b301':'#e0245e';let h='';for(let k=0;k<5;k++)h+=k<n?`<span style="color:${c}">♥</span>`:'<span style="opacity:.35">♡</span>';return h};
-const BER=[['s','🫐','pequeña',1],['m','🍑','mediana',2],['l','🍉','grande',5]];
+const BER=[['s','BayaPequena','pequeña',1],['m','BayaMediana','mediana',2],['l','BayaGrande','grande',5]];
+const bi=b=>`<img class="bi" src="images/bayas/${b[1]}.png" alt="${b[2]}">`;
+const FI=new Image();FI.src='images/bayas/BayaMediana.png';
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const p=S.roster.find(x=>x.u==S.buddy)||S.roster[0];S.buddy=p.u;
@@ -72,27 +75,27 @@ function rec(){
  const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);$('#pt').textContent='Puntos de afecto: '+s.p+(s.p>=60?' (¡máximo!)':' / 60');
   $('#bar').style.width=(s.p>=60?100:(s.p%10)*10)+'%';
   $('#pe').textContent=S.pets>0?'Caricias que puntúan: '+S.pets+' / 5':'Sin caricias que puntúen: juega a un juego para recargarlas.';
-  BER.forEach(b=>{const e=$('#b_'+b[0]);e.textContent=b[1]+' '+b[2]+' ×'+S.b[b[0]]+' (+'+b[3]+')';e.disabled=S.b[b[0]]<1});wr('p5d',S)};
+  BER.forEach(b=>{const e=$('#b_'+b[0]);e.innerHTML=bi(b)+' '+b[2]+' ×'+S.b[b[0]]+' (+'+b[3]+')';e.disabled=S.b[b[0]]<1});wr('p5d',S)};
  const heart=(x,y)=>{const r=$('#sc').getBoundingClientRect(),h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(x-r.left-12)+'px';h.style.top=(y-r.top-20)+'px';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
  const wig=()=>{sp.classList.add('hap');setTimeout(()=>sp.classList.remove('hap'),300)};
  let lx=null,ly=0,acc=0,dist=0;
  sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
   const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
   if(acc>50){acc=0;heart(e.clientX,e.clientY);wig()}
-  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<60){S.pets--;s.p++;draw()}}}};
+  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<60){S.pets--;s.p++;touch();draw()}}}};
  sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
- BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=60)return;S.b[b[0]]--;s.p=Math.min(60,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();draw()}});
+ BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=60)return;S.b[b[0]]--;s.p=Math.min(60,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
  draw();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 function jue(){
- $('#v').innerHTML=`<div class="card"><b>🐍 Serpiente Pokéball</b><br><small>Recoge bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
+ $('#v').innerHTML=`<div class="card"><b>🐍 Ekans</b><br><small>Guía a Ekans para comer bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
  <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:8px;background:#9fd37a;touch-action:none"></canvas>
  <div id="gm" style="text-align:center;min-height:40px"></div>
  <div style="text-align:center"><button class="b" id="gu">▲</button><br><button class="b" id="gl">◀</button><button class="b" id="gd">▼</button><button class="b" id="gr">▶</button></div>
  <div style="text-align:center"><button class="b" id="gs">Jugar</button></div></div>
  <div class="card"><small>Premios según los puntos: 1 baya pequeña cada 3, mediana cada 8 y grande cada 20 (con 1 punto ya ganas una pequeña). Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
- const inv=()=>{$('#bi').textContent='Tus bayas: '+BER.map(b=>b[1]+' ×'+S.b[b[0]]).join('  ')};inv();
+ const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const N=15,C=20,cv=$('#cv'),x=cv.getContext('2d');
  const mv=d=>GM&&GM.set(d);
  $('#gu').onclick=()=>mv(DIRS.ArrowUp);$('#gd').onclick=()=>mv(DIRS.ArrowDown);$('#gl').onclick=()=>mv(DIRS.ArrowLeft);$('#gr').onclick=()=>mv(DIRS.ArrowRight);
@@ -104,14 +107,20 @@ function jue(){
   const nf=()=>{let f;do{f={x:Math.random()*N|0,y:Math.random()*N|0}}while(sn.some(q=>q.x==f.x&&q.y==f.y));return f};
   food=nf();
   GM={set:d=>{if(d.x!=-dir.x||d.y!=-dir.y)nd=d}};
-  const draw=()=>{x.clearRect(0,0,300,300);x.font='18px serif';x.textBaseline='top';x.fillText('🍓',food.x*C,food.y*C+1);
-   sn.forEach((q,k)=>{x.fillStyle=k?'#e0245e':'#fff';x.beginPath();x.arc(q.x*C+10,q.y*C+10,9,0,7);x.fill();x.strokeStyle='#222';x.stroke()});
+  const draw=()=>{x.clearRect(0,0,300,300);x.imageSmoothingEnabled=false;x.font='18px serif';x.textBaseline='top';
+   if(FI.complete&&FI.naturalWidth)x.drawImage(FI,food.x*C,food.y*C,C,C);else x.fillText('🍑',food.x*C,food.y*C+1);
+   x.lineWidth=2;x.strokeStyle='#3d2257';
+   sn.forEach((q,k)=>{const cx=q.x*C+10,cy=q.y*C+10;
+    x.fillStyle=k&&k%3==0?'#f2d96b':'#7d4fa3';x.beginPath();x.arc(cx,cy,k?9:10,0,7);x.fill();x.stroke();
+    if(!k){[1,-1].forEach(m=>{const ex=cx+dir.x*3-m*dir.y*4,ey=cy+dir.y*3+m*dir.x*4;
+     x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,2.6,0,7);x.fill();
+     x.fillStyle='#000';x.beginPath();x.arc(ex+dir.x,ey+dir.y,1.2,0,7);x.fill()})}});
    $('#gm').textContent='Puntos: '+sc};
   const end=()=>{clearInterval(tmr);GM=null;
    const r={s:Math.max(sc>0?1:0,Math.floor(sc/3)),m:Math.floor(sc/8),l:Math.floor(sc/20)};
-   S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(sc>S.hi)S.hi=sc;wr('p5d',S);
+   S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(sc>S.hi)S.hi=sc;touch();
    $('#hi').textContent=S.hi;inv();
-   $('#gm').textContent='Fin. Puntos: '+sc+'. Ganas '+BER.map(b=>b[1]+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   $('#gm').innerHTML='Fin. Puntos: '+sc+'. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
    $('#gs').textContent='Jugar otra vez';$('#gs').style.display=''};
   const step=()=>{dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
    if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(q=>q.x==h.x&&q.y==h.y)){end();return}
@@ -126,7 +135,7 @@ function caj(){
   e.style.transform=`translate(-50%,-100%) scaleX(${x>old?-1:1})`;px[k]=x});
  mv();tmr=setInterval(mv,3200);}
 function ent(){
- $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin importar)'}<br><small>${S.roster.length} Pokémon</small></div>
+ $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin importar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>
  <div class="card">Pega aquí el código que te dé el DM:<textarea id="cd" rows="4"></textarea><button class="b" id="im">Importar</button><div id="ms"></div></div>
  <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>
  <div class="card"><b>Copia de seguridad</b><br><small>Descarga un archivo con tu progreso (puntos, bayas, récord y Pokémon). Restaurarlo sustituye lo que tengas ahora.</small><br><button class="b" id="bk">Descargar copia</button><br><input type="file" id="rf" accept=".json,application/json"><div id="rm"></div></div>`;
@@ -153,6 +162,8 @@ function dm(){
  <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div></div>`).join('')}
  <div class="card"><b>Publicación automática (GitHub)</b><br><small>Pega un token de GitHub y cada cambio (Pokémon, nivel, evolución, mote) se publicará solo. El token se guarda únicamente en este navegador.</small>
  <input id="gt" type="password" placeholder="Token de GitHub" value="${esc(gh()?gh().t:'')}"><input id="go_" placeholder="Usuario de GitHub" value="${esc(gh()?gh().o:guess()[0])}"><input id="gr_" placeholder="Repositorio" value="${esc(gh()?gh().r:guess()[1])}">
+ <hr><b>Token de datos para los jugadores</b><br><small>Token de tu repositorio privado de datos. Va cifrado dentro de jugadores.json y cada jugador lo recibe al entrar con su código.</small>
+ <input id="dt" type="password" placeholder="Token de datos" value="${esc(gd().t)}"><input id="dto" placeholder="Usuario de GitHub" value="${esc(gd().o||guess()[0])}"><input id="dtr" placeholder="Repositorio de datos" value="${esc(gd().r||'pokerecreo-datos')}">
  <button class="b" id="gsv">Guardar</button><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
  <div class="card"><b>Publicar jugadores a mano</b><br><small>Descarga jugadores.json y súbelo a GitHub junto a index.html (mismo sitio, mismo nombre) para que cada jugador reciba sus Pokémon entrando con su nombre y código.</small><br><button class="b" id="dpb">Descargar jugadores.json</button></div>
  <div class="card"><b>Copia de seguridad del DM</b><br><small>Guarda la lista de jugadores y Pokémon. Restaurarla sustituye la actual.</small><br><button class="b" id="dbk">Descargar copia</button><br><input type="file" id="drf" accept=".json,application/json"><div id="drm"></div></div>`;
@@ -161,21 +172,38 @@ const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';crypto.get
 async function hx(t){if(!(window.crypto&&crypto.subtle))throw new Error('abre la web con su enlace https');
  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('p5d|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const hk=(n,c)=>hx(n.trim().toLowerCase()+'|'+c.trim().toUpperCase());
+const T8=new TextEncoder(),kmemo={};
+const B=u=>btoa(String.fromCharCode(...new Uint8Array(u))),Ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function kdf(n,c,use){const id=use+'|'+n.trim().toLowerCase()+'|'+c.trim().toUpperCase();if(kmemo[id])return kmemo[id];
+ if(!(window.crypto&&crypto.subtle))throw new Error('abre la web con su enlace https');
+ const base=await crypto.subtle.importKey('raw',T8.encode(c.trim().toUpperCase()),'PBKDF2',false,['deriveBits']);
+ return kmemo[id]=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:T8.encode('p5d|'+use+'|'+n.trim().toLowerCase()),iterations:200000},base,256))}
+const hk2=async(n,c)=>[...await kdf(n,c,'auth')].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function seal(n,c,obj){const key=await crypto.subtle.importKey('raw',await kdf(n,c,'enc'),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ return B(iv)+'.'+B(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,T8.encode(JSON.stringify(obj))))}
+async function unseal(n,c,blob){const [a,b]=blob.split('.'),key=await crypto.subtle.importKey('raw',await kdf(n,c,'enc'),'AES-GCM',false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Ub(a)},key,Ub(b))))}
+async function buildJ(){const d=rd('p5gd',null),j=[];
+ for(const n of pls()){const cd=D.codes[n],e={p:n,k:await hk2(n,cd),r:D.players[n]};
+  if(d&&d.t&&d.o&&d.r)e.d=await seal(n,cd,{t:d.t,o:d.o,r:d.r});j.push(e)}
+ return j}
 async function sync(){
  const say=t=>{const m=$('#lm');if(m)m.textContent=t};const c=S.cred;if(!c)return false;
  try{
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
-  const k=await hk(c.n,c.c),j=o.j.find(x=>x.k===k);
+  const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos.');return false}
-  S.player=j.p;S.roster=j.r;if(!j.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);return true
+  S.player=j.p;S.roster=j.r;if(!j.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
+  return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
-async function dpub(){const j=[];for(const n of pls())j.push({p:n,k:await hk(n,D.codes[n]),r:D.players[n]});dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j})}
-const gh=()=>rd('p5gh',null);
+async function dpub(){const j=await buildJ();dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j})}
+const gh=()=>rd('p5gh',null),gd=()=>rd('p5gd',{t:'',o:'',r:''});
 const guess=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/);return [m?m[1]:'',m?(location.pathname.split('/')[1]||''):'']};
 const setSt=t=>{window.gst=t;const e=$('#gst');if(e)e.textContent=t};
 const b64=t=>btoa(unescape(encodeURIComponent(t)));
 async function pubGH(){
- const c=gh(),j=[];for(const n of pls())j.push({p:n,k:await hk(n,D.codes[n]),r:D.players[n]});
+ const c=gh(),j=await buildJ();
  const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j}));
  const url='https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/jugadores.json',H={Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'};
  for(let a=0;a<2;a++){
@@ -206,17 +234,43 @@ async function getJ(){
  if(g[0]&&g[1]){try{const r=await fetch('https://api.github.com/repos/'+g[0]+'/'+g[1]+'/contents/jugadores.json?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok){const o=await r.json();if(o&&o.tipo==='jugadores')return o}}catch(e){}}
  const r=await fetch(new URL('jugadores.json',location.href).href+'?t='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw new Error('el DM aún no ha publicado jugadores.json (HTTP '+r.status+')');return r.json()}
+const gp=()=>rd('p5gp',null)||gh();
+const ghU=(c,p)=>'https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/'+p;
+const ghH=c=>({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'});
+const slug=()=>(S.player||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
+function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
+async function pullP(){
+ const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return false;
+ const r=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+ if(r.status==404){if((S.ts||0)>0)pushP(0);return false}
+ if(!r.ok)throw new Error('GitHub '+r.status+(r.status==401?' (token no válido o caducado)':r.status==404?' (repositorio o permisos)':''));
+ const f=await r.json(),o=JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))));
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.ts=o.ts;wr('p5d',S);return true}
+ if((o.ts||0)<(S.ts||0))pushP(0);
+ return false}
+let ppt=null;
+function pushP(ms=4000){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;
+ ppt=setTimeout(async()=>{try{
+  const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||Date.now(),st:S.st,b:S.b,pets:S.pets,hi:S.hi}));
+  for(let a=0;a<2;a++){let sha;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+   if(g.ok)sha=(await g.json()).sha;else if(g.status!=404)throw new Error('GitHub '+g.status);
+   const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
+   if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
+   if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status)}
+  throw new Error('conflicto')}catch(e){pst('⚠ No se pudo guardar el progreso: '+e.message)}},ms)}
 function dl(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function ul(inp,tipo,fn,msg){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.tipo!==tipo)throw 0;fn(o)}catch(e){msg.textContent='Archivo no válido.'}};r.readAsText(f)}
 function bkp(){
+ pst(window.pstt||'');
  $('#lgb').onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   if(await sync())ent();else S.cred=old};
  $('#bk').onclick=()=>dl('pokerecreo-'+(S.player||'entrenador').replace(/[^\w-]+/g,'_')+'.json',{tipo:'jugador',S});
- $('#rf').onchange=e=>ul(e.target,'jugador',o=>{const n=o.S;if(!n||!Array.isArray(n.roster))throw 0;n.b=n.b||{s:0,m:0,l:0};if(n.pets==null)n.pets=5;n.hi=n.hi||0;n.st=n.st||{};S=n;wr('p5d',S);ent()},$('#rm'))}
+ $('#rf').onchange=e=>ul(e.target,'jugador',o=>{const n=o.S;if(!n||!Array.isArray(n.roster))throw 0;n.b=n.b||{s:0,m:0,l:0};if(n.pets==null)n.pets=5;n.hi=n.hi||0;n.st=n.st||{};S=n;S.ts=Date.now();wr('p5d',S);pushP(0);ent()},$('#rm'))}
 function dbkp(){
  setSt(window.gst||'');
- $('#gsv').onclick=()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});setSt('Guardado.')};
+ $('#gsv').onclick=()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});wr('p5gd',{t:$('#dt').value.trim(),o:$('#dto').value.trim(),r:$('#dtr').value.trim()});setSt('Guardado.');if(gh()&&gh().t)autopub(0)};
  $('#gnow').onclick=()=>{if(!gh()||!gh().t){setSt('Guarda primero el token.');return}autopub(0)};
  $('#dpb').onclick=dpub;
  $('#dbk').onclick=()=>dl('pokerecreo-DM.json',{tipo:'dm',D});
@@ -232,5 +286,6 @@ function dco(i){const n=pls()[i],c=enc({p:n,r:D.players[n]});
  g('o_'+i).innerHTML=`<small>Copia y manda este código a ${esc(n)}:</small><textarea rows="4" readonly onclick="this.select()">${c}</textarea>`}
 go('rec');
 setInterval(()=>{if(!S.cred||document.hidden||cur=='ent')return;const b=JSON.stringify(S.roster);sync().then(ok=>{if(ok&&JSON.stringify(S.roster)!==b&&(cur=='rec'||cur=='caj'))go(cur)})},120000);
-if(S.cred)sync().then(ok=>{if(ok&&(cur=='rec'||cur=='caj'))go(cur)});
+(async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}if(ch&&(cur=='rec'||cur=='caj'))go(cur)})();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&(cur=='rec'||cur=='caj'))go(cur)}catch(e){}});
 </script></body></html>
