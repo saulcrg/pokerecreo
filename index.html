@@ -10,11 +10,11 @@ body{margin:0;font-family:ORAS,system-ui,sans-serif;background:var(--bg);color:v
 button,input,select,textarea{font-family:inherit}
 nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);z-index:99}
 nav button{flex:1 1 auto;padding:14px 2px;border:0;background:none;color:var(--tx);font-size:14px;white-space:nowrap}
-nav button .ar{visibility:hidden}nav button.on .ar{visibility:visible}
+nav button .ar{visibility:hidden;font-weight:900;-webkit-text-stroke:.4px currentColor}nav button.on .ar{visibility:visible}
 button:disabled{opacity:.4}
 .bi{height:24px;width:24px;vertical-align:middle;image-rendering:pixelated}
 main{max-width:600px;margin:auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:10px 0}
 button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:4px 2px}
 input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;margin:4px 0}
 .scene{position:relative;height:260px;border-radius:12px;overflow:hidden;background:var(--fondo-recreo);display:flex;align-items:flex-end;justify-content:center}
@@ -25,7 +25,7 @@ input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid 
 .hi{height:32px;width:auto;image-rendering:pixelated;margin:0 2px;vertical-align:middle}
 .gi{height:24px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:4px}
 html.fr .card,html.fr .scene,html.fr .sea{border:16px solid transparent;border-image:var(--frame) 8 / 16px stretch;border-radius:0;padding:2px;image-rendering:pixelated}
-html.fr .card{padding:4px 2px}html.fr .scene{height:292px}html.fr .sea{height:372px}
+html.fr .card{padding:8px 8px}html.fr .scene{height:292px}html.fr .sea{height:372px}
 @keyframes up{to{transform:translateY(-80px);opacity:0}}
 .sea{position:relative;height:340px;border-radius:12px;background:var(--fondo-mar);overflow:hidden}
 .isle{position:absolute;left:5%;top:12%;width:90%;height:76%;border-radius:50%;background:radial-gradient(#8fd35a 55%,#e8d28a 75%);box-shadow:0 14px 0 #b99a5a}
@@ -44,7 +44,7 @@ html.fr .card{background:linear-gradient(#fff,#fff) center/calc(100% - 16px) cal
 html.fr2 nav{background:linear-gradient(#fff,#fff) center/calc(100% - 16px) calc(100% - 16px) no-repeat;background-origin:border-box}
 html.fr .scene,html.fr .sea{background-clip:padding-box}
 .scene{background-color:#fff}
-.scene.bx{height:auto!important;aspect-ratio:220/210;width:100%;max-width:476px;margin:10px auto;background-size:100% 100%}
+.scene{max-width:420px;margin:10px auto}
 nav{flex-wrap:wrap}nav button{font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
 .opt{border:2px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);padding:3px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -100,19 +100,21 @@ const FI=new Image();FI.src='images/bayas/BayaMediana.png';
 // ---- estilos: caja del Pokémon (backgroundsbox.png) y fondo de la web (backgrounds.png) ----
 const BOXN=['Bosque','Ciudad','Desierto','Sabana','Montaña','Volcán','Nieve','Cueva','Playa','Fondo marino','Río','Cielo','Poké Ball','Metal','Mantel','Sencillo','Xerneas','Yveltal','Megaevolución','Menú','Picnic','Laboratorio','Iniciales Kalos','Team Flare','Carpeta'];
 const BGN=['Gris','Azul','Rojo','Pikachu','Kalos','Eevee','Rombos','Eléctricos','Tatami','Flores','Laurel','Pradera','Poké Balls','Cabina azul','Cabina gris'];
-const BGT=[3,4,5,6,7,9,12]; // estos se repiten en mosaico; el resto se estira a pantalla completa
 const SHT={box:{f:'images/backgroundsbox.png',n:BOXN,w:220,h:210,dx:258,dy:246},web:{f:'images/backgrounds.png',n:BGN,w:320,h:240,dx:322,dy:242}};
 for(const k in SHT){const o=SHT[k];o.c={};o.img=new Image();o.img.onload=()=>{applyStyle();if(cur=='est')est()};o.img.src=o.f}
-const sty=()=>Object.assign({box:0,web:1},rd('p5est',{}));
+if(!S.est){const o=rd('p5est',null);if(o){S.est=o;S.et=1;wr('p5d',S)}}
+const sty=()=>Object.assign({box:0,web:1},S.est);
 function cut(k,i){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.img.naturalWidth)return null;if(i in o.c)return o.c[i];
  try{const c=document.createElement('canvas');c.width=o.w;c.height=o.h;c.getContext('2d').drawImage(o.img,2+(i%3)*o.dx,2+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h);return o.c[i]=c.toDataURL()}catch(e){return o.c[i]=null}}
-function applyStyle(){const t=sty(),w=$('#wp'),u=cut('web',t.web),tile=BGT.includes(t.web);
- w.style.backgroundImage=u?'url('+u+')':'none';w.style.backgroundRepeat=tile?'repeat':'no-repeat';w.style.backgroundSize=tile?'320px 240px':'cover';
- const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none';el.classList.toggle('bx',!!v)}
-function setSty(k,i){const t=sty();t[k]=i;wr('p5est',t);applyStyle();document.querySelectorAll('[data-k="'+k+'"].opt').forEach(b=>b.classList.toggle('on',+b.dataset.i==i))}
+function applyStyle(){const t=sty(),w=$('#wp'),u=cut('web',t.web);
+ w.style.backgroundImage=u?'url('+u+')':'none';w.style.backgroundRepeat='no-repeat';w.style.backgroundSize='cover';
+ const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none'}
+const mark=()=>{const t=sty();document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
+function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);applyStyle();mark();pushP(1500)}
 function est(){const t=sty();
  const list=(k,none)=>{const o=SHT[k];return `<div class="grid">${[-1,...o.n.keys()].map(i=>{const u=cut(k,i);return `<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" onclick="setSty('${k}',${i})"><i style="aspect-ratio:${o.w}/${o.h};${u?`background-image:url(${u})`:''}"></i>${i<0?none:o.n[i]}</button>`}).join('')}</div>`};
- $('#v').innerHTML=`<div class="card"><b>Caja del Pokémon</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
+ $('#v').innerHTML=`<div class="card"><small id="ps">${gp()&&slug()?'Tus estilos se guardan en la nube con tus datos.':'Para guardar tus estilos en la nube, entra con tu código en la pestaña Entrenador.'}</small></div>
+ <div class="card"><b>Caja del Pokémon</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
  <div class="card"><b>Fondo de la web</b>${list('web','Blanco')}</div>`}
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
@@ -348,22 +350,29 @@ const ghH=c=>({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'}
 const slug=()=>(S.player||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
 function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
+const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
+// el progreso y los estilos llevan cada uno su fecha: gana el más reciente
+function merge(o){let ch=false;
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.ts=o.ts;ch=true}
+ if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')mark()}
+ wr('p5d',S);return ch}
 async function pullP(){
  const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return false;
  const r=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
- if(r.status==404){if((S.ts||0)>0)pushP(0);return false}
- if(!r.ok)throw new Error('GitHub '+r.status+(r.status==401?' (token no válido o caducado)':r.status==404?' (repositorio o permisos)':''));
- const f=await r.json(),o=JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))));
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.ts=o.ts;wr('p5d',S);return true}
- if((o.ts||0)<(S.ts||0))pushP(0);
- return false}
+ if(r.status==404){if(S.ts||S.et)pushP(0);return false}
+ if(!r.ok)throw new Error('GitHub '+r.status+(r.status==401?' (token no válido o caducado)':''));
+ const {o}=await readP(r),newer=(o.ts||0)<(S.ts||0)||(o.et||0)<(S.et||0),ch=merge(o);
+ if(newer)pushP(0);
+ return ch}
 let ppt=null;
 function pushP(ms=4000){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;
  ppt=setTimeout(async()=>{try{
-  const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||Date.now(),st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq}));
-  for(let a=0;a<2;a++){let sha;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
-   if(g.ok)sha=(await g.json()).sha;else if(g.status!=404)throw new Error('GitHub '+g.status);
+  for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+   if(sl!==slug())return;
+   if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,est:S.est,et:S.et||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
+   if(ch&&(cur=='rec'||cur=='caj'))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
    if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status)}
   throw new Error('conflicto')}catch(e){pst('⚠ No se pudo guardar el progreso: '+e.message)}},ms)}
@@ -373,7 +382,9 @@ function bkp(){
  pst(window.pstt||'');
  $('#lgb').onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
-  if(await sync())ent();else S.cred=old};
+  const was=slug();
+  if(await sync()){if(was&&was!==slug()){S.ts=0;S.et=0;delete S.est;wr('p5est',null);wr('p5d',S)}
+   try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
  $('#bk').onclick=()=>dl('pokerecreo-'+(S.player||'entrenador').replace(/[^\w-]+/g,'_')+'.json',{tipo:'jugador',S});
  $('#rf').onchange=e=>ul(e.target,'jugador',o=>{const n=o.S;if(!n||!Array.isArray(n.roster))throw 0;n.b=n.b||{s:0,m:0,l:0};if(n.pets==null)n.pets=5;n.hi=n.hi||0;n.st=n.st||{};S=n;S.ts=Date.now();wr('p5d',S);pushP(0);ent()},$('#rm'))}
 function dbkp(){
