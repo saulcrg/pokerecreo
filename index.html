@@ -56,6 +56,9 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .memo button:disabled{opacity:.6}.memo button>img[alt="?"]{height:55%;image-rendering:pixelated}
 .memo button.up{background:#fff;border-color:#666}.memo button.ok{background:#e3f6dc;border-color:#2e9e4f}
 .memo button img,.memo button>span{pointer-events:none}
+button.b::before,button.t::before{content:'>';display:inline-block;margin-right:6px;font-weight:900;-webkit-text-stroke:.4px currentColor}
+button.sel:not(.on)::before{visibility:hidden}
+#gu::before,#gd::before,#gl::before,#gr::before{content:none}
 </style></head><body>
 <div id="wp"></div><nav id="nav"></nav><main id="v"></main>
 <script>
@@ -150,7 +153,7 @@ const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRig
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
 function jue(){clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div class="card"><button class="t ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="t ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button><button class="t ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${ic(133,.8,'gi')}Memorama</button></div><div id="gg"></div>`;
+ $('#v').innerHTML=`<div class="card"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${ic(133,.8,'gi')}Memorama</button></div><div id="gg"></div>`;
  ({ek:jueEk,q:jueQ,me:jueMe})[gsel]()}
 function jueQ(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 5 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
@@ -427,7 +430,7 @@ function dbkp(){
  $('#dpb').onclick=dpub;
  $('#dbk').onclick=()=>dl('pokerecreo-DM.json',{tipo:'dm',D});
  $('#drf').onchange=e=>ul(e.target,'dm',o=>{if(!o.D||typeof o.D.players!=='object')throw 0;D=o.D;D.codes=D.codes||{};sv();dm()},$('#drm'))}
-function dpl(i){const n=pls()[i];delete D.codes[n];delete D.players[n];sv();dm()}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.players[n];sv();dm()}
 function drm(i,k){D.players[pls()[i]].splice(k,1);sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),num=parseInt(g('a_'+i).value.replace('#',''),10);
