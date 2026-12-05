@@ -117,8 +117,6 @@ const ic=(i,z=1,c='',st='')=>{
  if(i>=810&&SH===true){const k=34*z/30;return `<span class="${c}" style="display:inline-block;width:${40*k}px;height:${34*z}px;${st}"><span style="display:block;width:40px;height:30px;transform:scale(${k});transform-origin:0 0;image-rendering:pixelated;background:url(${SHEET}) -${i%12*40}px -${Math.floor(i/12)*30}px"></span></span>`}
  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}versions/generation-viii/icons/${i}.png" onerror="icf(this,${i})">`};
 function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'versions/generation-vii/icons/'+i+'.png';else if(s==1)e.src=PA+i+'.png';else e.onerror=null}
-const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
 let tmr=null;
 const tabs=[['rec','Recreo'],['caj','Cajas'],['eg','Encargos'],['jue','Juegos'],['est','Estilos'],['bol','Bolsa'],['pk','Pokédex'],['ent','Entrenador'],['dm','DM']];
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
@@ -150,7 +148,7 @@ const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)
 const rtxt=r=>[r.m+'P',[[r.s,BER[0]],[r.md,BER[1]],[r.l,BER[2]]].filter(x=>x[0]>0).map(x=>bi(x[1])+' ×'+x[0]).join(' ')||null,'afecto +'+r.a+' a cada Pokémon'].filter(Boolean).join(' · ');
 function bol(){const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
  $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>El dinero se actualiza con lo que te da tu DM y con los Poké encargos. Las fichas se compran en la Tragaperras (pestaña Juegos).</small></div>
- <div class="card"><b>Objetos</b>${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b>${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos. Se canjean por fichas en la Tragaperras.</small>'}</div>`}
+ <div class="card"><b>Objetos</b>${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b>${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
 function egStart(){if(S.job)return;const u=[...ESEL].filter(x=>S.roster.some(r=>r.u==x)).slice(0,5);if(!u.length)return;
  S.job={t:Date.now(),h:EH,u,r:rew(EH,u.length)};ESEL.clear();touch();eg()}
 function egCancel(){if(!confirm('¿Cancelar el encargo? Los Pokémon vuelven sin recompensas.'))return;S.job=null;touch();eg()}
@@ -350,13 +348,10 @@ function caj(){
   e.style.transform=`translate(-50%,-100%) scaleX(${x>old?-1:1})`;px[k]=x});
  mv();tmr=setInterval(mv,3200);}
 function ent(){
- $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin importar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>
- <div class="card">Pega aquí el código que te dé el DM:<textarea id="cd" rows="4"></textarea><button class="b" id="im">Importar</button><div id="ms"></div></div>
- <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>
- <div class="card"><b>Copia de seguridad</b><br><small>Descarga un archivo con tu progreso (puntos, bayas, récord y Pokémon). Restaurarlo sustituye lo que tengas ahora.</small><br><button class="b" id="bk">Descargar copia</button><br><input type="file" id="rf" accept=".json,application/json"><div id="rm"></div></div>`;
+ $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>
+ <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`;
  bkp();
- $('#im').onclick=()=>{try{const o=dec($('#cd').value);if(!Array.isArray(o.r))throw 0;
-  S.player=o.p;S.roster=o.r;if(o.m!=null)S.mdm=o.m;if(!o.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);ent()}catch(e){$('#ms').textContent='Código no válido.'}}}
+}
 const g=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pls=()=>Object.keys(D.players);
@@ -376,7 +371,7 @@ function dm(){
  ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${p.l}
   <button class="b" onclick="dlv(${i},${k})">⬆ Nv</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}</div>`).join('')}
  <input id="a_${i}" placeholder="Nº de Pokédex (ej. 25)" inputmode="numeric"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
- <button class="b" onclick="dad(${i})">Añadir Pokémon</button><button class="b" onclick="dco(${i})">Generar código</button><div id="o_${i}"></div>`:''}</div>`}).join('')}
+ <button class="b" onclick="dad(${i})">Añadir Pokémon</button><div id="o_${i}"></div>`:''}</div>`}).join('')}
  <div class="card"><b>Publicación automática (GitHub)</b><br><small>Pega un token de GitHub y cada cambio (Pokémon, nivel, evolución, mote) se publicará solo. El token se guarda únicamente en este navegador.</small>
  <input id="gt" type="password" placeholder="Token de GitHub" value="${esc(gh()?gh().t:'')}"><input id="go_" placeholder="Usuario de GitHub" value="${esc(gh()?gh().o:guess()[0])}"><input id="gr_" placeholder="Repositorio" value="${esc(gh()?gh().r:guess()[1])}">
  <hr><b>Token de datos para los jugadores</b><br><small>Token de tu repositorio privado de datos. Va cifrado dentro de jugadores.json y cada jugador lo recibe al entrar con su código.</small>
@@ -520,8 +515,7 @@ function bkp(){
   const was=slug();
   if(await sync()){if(was&&was!==slug()){S.ts=0;S.et=0;delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
- $('#bk').onclick=()=>dl('pokerecreo-'+(S.player||'entrenador').replace(/[^\w-]+/g,'_')+'.json',{tipo:'jugador',S});
- $('#rf').onchange=e=>ul(e.target,'jugador',o=>{const n=o.S;if(!n||!Array.isArray(n.roster))throw 0;n.b=n.b||{s:0,m:0,l:0};if(n.pets==null)n.pets=5;n.hi=n.hi||0;n.coins=n.coins||0;n.items=n.items||{};n.won=n.won||{};n.st=n.st||{};S=n;S.ts=Date.now();wr('p5d',S);pushP(0);ent()},$('#rm'))}
+}
 function dbkp(){
  setDs(window.dsx||'');dmBoot();
  $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube.')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
@@ -540,8 +534,7 @@ function dad(i){
  if(!(num>=1&&num<=NAMES.length)){o.textContent='Escribe el número de la Pokédex (de 1 a '+NAMES.length+').';return}
  D.players[n].push({u:Math.random().toString(36).slice(2,9),i:num,n:NAMES[num-1],k:g('k_'+i).value.trim(),l:+g('l_'+i).value||1});
  sv();dm();}
-function dco(i){const n=pls()[i],c=enc({p:n,r:D.players[n],m:mon(n)});
- g('o_'+i).innerHTML=`<small>Copia y manda este código a ${esc(n)}:</small><textarea rows="4" readonly onclick="this.select()">${c}</textarea>`}
+
 document.addEventListener('touchstart',()=>{},{passive:true});
 const SLR=[[0,3,4,1,2,6,2,5,0,6,3,1,4,2,6,0,5,2,1,6,2],[0,5,4,3,1,5,4,3,2,5,4,3,0,5,4,1,3,6,5,3,4],[0,3,6,5,2,3,6,5,2,3,5,6,2,3,5,6,2,3,5,6,1]];
 const SLB=[[0x1fa1,0x2eab,0x3630,0x39f3,0x3bd4,0x3bfc,0x0049],[0x1f97,0x2ea2,0x3627,0x39e9,0x3bca,0x3bf8,0x0049],[0x1f91,0x2e9b,0x3620,0x39e3,0x3bc4,0x3bf4,0x0049],[0x1f87,0x2e92,0x3617,0x39d9,0x3bba,0x3bef,0x0050],[0x1f7f,0x2e89,0x360e,0x39d1,0x3bb2,0x3bea,0x0050],[0x1fc9,0x2efc,0x3696,0x3a63,0x3c49,0x3c8b,0x0073]];
