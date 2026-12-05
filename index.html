@@ -98,8 +98,9 @@ function go(t){if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','no
  $('#nav').innerHTML=`<div class="nr">${bt.slice(0,5).join('')}</div><div class="nr">${bt.slice(5).join('')}</div>`;
  ({rec,caj,eg,jue,est,bol,ent,dm})[t]();}
 const TI={rec:'recreo',caj:'cajas',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
-const tic=n=>TIOK[n]===null?'':`<img class="ti" alt="" src="${TIOK[n]||'pokerecreo/'+n+'.png'}" onload="TIOK['${n}']=this.getAttribute('src')" onerror="tif(this,'${n}')">`;
-function tif(e,n){if(!(+e.dataset.s)){e.dataset.s=1;e.src=n+'.png'}else{TIOK[n]=null;e.remove()}}
+const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
+const tic=n=>TIOK[n]===null?'':`<img class="ti" alt="" src="images/${encodeURI(TIOK[n]||cand(n)[0])}.png" onload="TIOK['${n}']=cand('${n}')[+this.dataset.s||0]" onerror="tif(this,'${n}')">`;
+function tif(e,n){const c=cand(n),k=(+e.dataset.s||0)+1;if(k<c.length){e.dataset.s=k;e.src='images/'+encodeURI(c[k])+'.png'}else{TIOK[n]=null;e.remove()}}
 const JH=[3,6,9];let EH=3;const ESEL=new Set();
 const rew=(h,n)=>({m:h*n*25,s:Math.floor(h*n/3),md:Math.floor(h*n/9),l:Math.floor(h*n/27),a:h==3?1:h==6?3:5});
 const away=u=>!!(S.job&&S.job.u.includes(u));
