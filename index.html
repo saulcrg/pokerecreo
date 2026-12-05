@@ -181,8 +181,11 @@ const FI=new Image();FI.src='images/bayas/BayaMediana.png';
 // ---- estilos: caja del Pokémon (backgroundsbox.png) y fondo de la web (backgrounds.png) ----
 const BOXN=['Bosque','Ciudad','Desierto','Sabana','Montaña','Volcán','Nieve','Cueva','Playa','Fondo marino','Río','Cielo','Poké Ball','Metal','Mantel','Sencillo','Xerneas','Yveltal','Megaevolución','Menú','Picnic','Laboratorio','Iniciales Kalos','Team Flare','Carpeta'];
 const BGN=['Gris','Azul','Rojo','Pikachu','Kalos','Eevee','Rombos','Eléctricos','Tatami','Flores','Laurel','Pradera','Poké Balls','Cabina azul','Cabina gris'];
-const SHT={box:{f:'images/backgroundsbox.png',n:BOXN,w:220,h:210,dx:258,dy:246},web:{f:'images/backgroundsscaled.png',n:BGN,w:960,h:720,dx:966,dy:726,off:6,names:['backgroundsScaled.png','BackgroundsScaled.png','backgrounds_scaled.png','backgroundsscaled.PNG'],alt:{f:'images/backgrounds.png',w:320,h:240,dx:322,dy:242,off:2}}};
-for(const k in SHT){const o=SHT[k];o.c={};o.img=new Image();o.img.onload=()=>{applyStyle();if(cur=='est')est()};o.img.onerror=()=>{if(o.names&&o.names.length){o.f='images/'+o.names.shift()}else if(o.alt){Object.assign(o,o.alt);o.alt=null;o.small=true}else{o.fail=true;if(cur=='est')est();return}o.c={};o.img.src=o.f};o.img.src=o.f}
+const SHT={box:{f:'images/backgroundsbox.png',n:BOXN,w:220,h:210,dx:258,dy:246},web:{f:'images/backgroundsscaled.png',n:BGN,base:968,w:960,h:720,dx:966,dy:726,off:6}};
+// la hoja de fondos puede estar a cualquier escala: las medidas salen del ancho real (original: 968 px)
+for(const k in SHT){const o=SHT[k];o.c={};o.img=new Image();
+ o.img.onload=()=>{if(o.base){const z=o.img.naturalWidth/o.base;o.w=320*z;o.h=240*z;o.dx=322*z;o.dy=242*z;o.off=2*z}applyStyle();if(cur=='est')est()};
+ o.img.onerror=()=>{o.fail=true;if(cur=='est')est()};o.img.src=o.f+(o.base?'?v=2':'')}
 if(!S.est){const o=rd('p5est',null);if(o){S.est=o;S.et=1;wr('p5d',S)}}
 const sty=()=>Object.assign({box:0,web:1},S.est);
 function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.img.naturalWidth)return null;const key=tw?'t'+i:i;if(key in o.c)return o.c[key];
@@ -198,7 +201,7 @@ function est(){const t=sty();
  const list=(k,none)=>{const o=SHT[k];return `<div class="grid">${[-1,...o.n.keys()].map(i=>{const u=cut(k,i,k=='web'?240:0);return `<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" onclick="setSty('${k}',${i})"><i style="aspect-ratio:${o.w}/${o.h};${u?`background-image:url(${u})`:''}"></i>${i<0?none:o.n[i]}</button>`}).join('')}</div>`};
  $('#v').innerHTML=`<div class="card"><small id="ps">${gp()&&slug()?'Tus estilos se guardan en la nube con tus datos.':'Para guardar tus estilos en la nube, entra con tu código en la pestaña Entrenador.'}</small></div>
  <div class="card"><b>Caja del Pokémon</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
- <div class="card"><b>Fondo de la web</b>${SHT.web.small||SHT.web.fail?`<br><small>⚠ No se ha podido cargar images/backgroundsscaled.png${SHT.web.fail?'':'; se está usando images/backgrounds.png'}.</small>`:''}${list('web','Blanco')}</div>`}
+ <div class="card"><b>Fondo de la web</b><br><small>${SHT.web.fail?'⚠ No se ha podido cargar images/backgroundsscaled.png':SHT.web.img.naturalWidth?'Imagen: images/backgroundsscaled.png ('+SHT.web.img.naturalWidth+' × '+SHT.web.img.naturalHeight+' px)':'Cargando images/backgroundsscaled.png…'}</small>${list('web','Blanco')}</div>`}
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const av=S.roster.filter(x=>!away(x.u));
@@ -231,7 +234,7 @@ let gsel='ek';
 function jue(){clearInterval(tmr);GM=null;
  $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button></div><div id="gg"></div>`;
  ({ek:jueEk,q:jueQ,me:jueMe})[gsel]()}
-const MI=()=>`<img class="gi" alt="" crossorigin="anonymous" src="${PA}versions/generation-viii/icons/133.png" onload="fitIcon(this)">`;
+const MI=()=>`<img class="gi" alt="" src="images/juegos/memo.png" onload="fitIcon(this)">`;
 function jueQ(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 5 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
  <div id="qa" style="text-align:center;min-height:130px;padding:10px"></div><div id="qo"></div><div id="qm" style="text-align:center;min-height:36px"></div>
