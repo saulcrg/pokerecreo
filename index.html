@@ -363,9 +363,11 @@ function caj(){
   e.style.transform=`translate(-50%,-100%) scaleX(${x>old?-1:1})`;px[k]=x});
  mv();tmr=setInterval(mv,3200);}
 function ent(){
- $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
- <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`;
- bkp();
+ const li=!!(S.cred&&S.player);
+ $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>`+(li?`<div id="soc"></div>
+ <div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
+ <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`);
+ bkp();if(li){socUI();socSync(true).then(()=>{if(cur=='ent')socUI()})}
 }
 const g=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -421,7 +423,7 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos.');return false}
-  S.player=j.p;S.roster=j.r;S.mdm=j.m==null?3000:j.m;if(!j.r.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
@@ -572,6 +574,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
  if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.earn=o.earn||0;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
+ if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
  wr('p5d',S);return ch}
 async function pullP(){
@@ -579,29 +582,29 @@ async function pullP(){
  const r=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
  if(r.status==404){if(S.ts||S.et)pushP(0);return false}
  if(!r.ok)throw new Error('GitHub '+r.status+(r.status==401?' (token no válido o caducado)':''));
- const {o}=await readP(r),newer=(o.ts||0)<(S.ts||0)||(o.et||0)<(S.et||0),ch=merge(o);
+ const {o}=await readP(r),newer=(o.ts||0)<(S.ts||0)||(o.et||0)<(S.et||0)||(o.sct||0)<(S.sct||0),ch=merge(o);
  if(newer)pushP(0);
  return ch}
 let ppt=null;
-function pushP(ms=4000){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;
- ppt=setTimeout(async()=>{try{
+function pushP(ms=4000){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;ppt=setTimeout(pushNow,ms)}
+async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;{try{
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,earn:S.earn||0,coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,earn:S.earn||0,coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
    if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status)}
-  throw new Error('conflicto')}catch(e){pst('⚠ No se pudo guardar el progreso: '+e.message)}},ms)}
+  throw new Error('conflicto')}catch(e){pst('⚠ No se pudo guardar el progreso: '+e.message)}}}
 function dl(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function ul(inp,tipo,fn,msg){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.tipo!==tipo)throw 0;fn(o)}catch(e){msg.textContent='Archivo no válido.'}};r.readAsText(f)}
 function bkp(){
  pst(window.pstt||'');
- $('#lgb').onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
+ const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.ts=0;S.et=0;delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -619,7 +622,7 @@ async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;cons
  try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
   if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
   if(!r.ok)throw new Error('GitHub '+r.status);
-  const x=await readP(r),e=+x.o.earn||0;DE[n]={e,t:Date.now()};return e}catch(e){return null}}
+  const x=await readP(r),e=+x.o.earn||0;DE[n]={e,t:Date.now(),tx:(x.o.soc&&x.o.soc.tx)||[]};return e}catch(e){return null}}
 const ek=n=>DE[n]?DE[n].e:0;
 const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
 function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
@@ -627,7 +630,16 @@ function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i)
  if(m)m.textContent=DE[n]?(DE[n].nf?'Aún no hay datos de progreso del jugador: se usa solo lo que le has dado ('+mon(n)+').':'= '+mon(n)+' que le has dado '+(ek(n)>=0?'+ ':'− ')+Math.abs(ek(n))+' que ha ganado o gastado él (encargos, fichas).'):(gd().t?'No se pudo leer el progreso del jugador: se muestra solo lo que le has dado ('+mon(n)+').':'Falta el token de datos en este dispositivo: se muestra solo lo que le has dado ('+mon(n)+').')}
 async function dmRefresh(force){let fix=false;for(let i=0;i<pls().length;i++){const n=pls()[i];if(!n)continue;await dmEarn(n,force);
   if(DE[n]){const b=+mon(n),e=ek(n);let nb=b;if(!isFinite(nb))nb=3000;if(nb+e<0)nb=-e;if(nb+e>MAXM)nb=MAXM-e;if(nb!==b){D.money[n]=nb;fix=true}}dmShow(i)}
- if(fix){sv()}}
+ if(dmTr())fix=true;
+ if(fix){sv();if(cur=='dm')dm()}}
+// los intercambios terminados se pasan a la lista del DM (una sola vez cada uno)
+function dmTr(){D.trd=D.trd||[];let ch=false;const L=[];
+ pls().forEach(n=>{(DE[n]&&DE[n].tx||[]).forEach(t=>{if(t.done&&t.m&&!D.trd.includes(n+':'+t.id))L.push([n,t])})});
+ L.sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([n,t])=>{
+  const l=D.players[n],i=l.findIndex(p=>p.u==t.m.u);if(i>=0)l.splice(i,1);
+  if(t.r&&t.r.u){pls().forEach(q=>{const j=D.players[q].findIndex(p=>p.u==t.r.u);if(j>=0)D.players[q].splice(j,1)});l.push(JSON.parse(JSON.stringify(t.r)))}
+  D.trd.push(n+':'+t.id);if(D.trd.length>300)D.trd.shift();ch=true});
+ return ch}
 function dmr(){Object.keys(DE).forEach(k=>delete DE[k]);dmRefresh(true)}
 async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v>0))return;
  await dmEarn(n,true);const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt-ek(n);sv();dm()}
@@ -805,7 +817,150 @@ function avUI(){const el=$('#avcard');if(!el)return;const a=sty().av,c=a&&typeof
   return `<div class="avm ${off?'off':''}"><button class="t" onclick="avStep('${k}',-1)">&lt;</button><span class="avl"><b>${n}</b><small>${off?'necesita sombrero':v}</small></span><button class="t" onclick="avStep('${k}',1)">&gt;</button></div>`}).join('')}</div></div>`}
  el.innerHTML=`<div class="card"><b>Icono de entrenador</b><br><small>Se ve en tu caja de la pestaña Entrenador.${AVF?' Elige uno hecho o crea el tuyo en Custom.':' Para crear el tuyo (Custom) hace falta la hoja completa en images/iconosentrenador.png.'}</small>${ed}<div class="avg">${opts}</div></div>`}
 go('rec');
+// ===== Contactos, bayas e intercambios =====
+const rnd=()=>Math.random().toString(36).slice(2,10);
+const so=()=>{const s=S.soc=S.soc||{};['fr','rq','no','gv','got','tx','out','inn'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});s.bt=+s.bt||0;s.bn=+s.bn||0;return s};
+function sTouch(){S.sct=Date.now();touch()}
+function ovR(){const s=so();if(!S.rb)S.rb=(S.roster||[]).slice();const b=S.rb;return b.filter(p=>!s.out.includes(p.u)).concat(s.inn.filter(m=>!b.some(x=>x.u==m.u)))}
+function ovFix(){S.roster=ovR();S.team=(S.team||[]).filter(u=>S.roster.some(x=>x.u==u));if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null}
+function txGive(u){const s=so(),i=s.inn.findIndex(m=>m.u==u);if(i>=0)s.inn.splice(i,1);if(!s.out.includes(u))s.out.push(u);
+ S.team=(S.team||[]).filter(x=>x!=u);S.hold=S.hold||{};const h=S.hold[u];if(h){S.items=S.items||{};S.items[h]=(S.items[h]||0)+1;delete S.hold[u]}
+ if(S.buddy==u)S.buddy=null;if(typeof ESEL!='undefined')ESEL.delete(u)}
+function txGet(m){const s=so(),i=s.out.indexOf(m.u);if(i>=0)s.out.splice(i,1);if(!(S.rb||[]).some(x=>x.u==m.u)&&!s.inn.some(x=>x.u==m.u))s.inn.push(JSON.parse(JSON.stringify(m)))}
+// lectura de los datos de otros entrenadores
+const PC={};let SD={},SCH=0,SMSG='',CT={};
+async function peer(k,force){const c=gp();if(!c||!c.t)return null;const q=PC[k];if(!force&&q&&Date.now()-q.t<20000)return q.o;
+ try{const r=await fetch(ghU(c,'progreso/'+k+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+  if(r.status==404){PC[k]={t:Date.now(),o:{}};return {}}
+  if(!r.ok)return q?q.o:null;
+  const {o}=await readP(r);PC[k]={t:Date.now(),o};return o}catch(e){return q?q.o:null}}
+let PL=null;
+async function plist(){if(PL&&Date.now()-PL.t<60000)return PL.l;const o=await getJ();if(!o||!Array.isArray(o.j))throw new Error('lista de entrenadores no disponible');PL={t:Date.now(),l:o.j.map(x=>x.p)};return PL.l}
+const scOf=o=>(o&&o.soc)||{};
+const hasMe=l=>{const me=slugOf(S.player);return (l||[]).some(x=>slugOf(typeof x=='string'?x:x.n)==me)};
+const bres=()=>{const s=so();if(s.bn&&Date.now()-s.bt>=864e5){s.bn=0;s.bt=0}};
+function pEnt(t){const q=scOf((SD[slugOf(t.w)]||{}).o),me=slugOf(S.player);return (q.tx||[]).find(x=>x.id==t.id&&slugOf(x.w)==me)}
+async function socSync(full,fresh){
+ const c=gp();if(!S.cred||!S.player||!c||!c.t||!c.o||!c.r||SCH)return false;SCH=1;
+ try{const s=so(),me=slugOf(S.player);let ch=false,ros=false,allok=true;const msg=[],names=new Map();
+  const add=n=>{const k=slugOf(n);if(k&&k!=me)names.set(k,n)};
+  s.fr.forEach(add);s.rq.forEach(r=>add(r.n));s.tx.forEach(t=>add(t.w));
+  if(full){try{(await plist()).forEach(add)}catch(e){}}
+  await Promise.all([...names].map(async([k,n])=>{const o=await peer(k,full||fresh);if(o===null){allok=false;if(!SD[k])SD[k]={n,o:null}}else SD[k]={n,o}}));
+  const get=k=>SD[k]&&SD[k].o;
+  // amigos que ya no te tienen
+  s.fr=s.fr.filter(f=>{const o=get(slugOf(f));if(!o)return true;const p=scOf(o);if(hasMe(p.fr)||hasMe(p.rq))return true;ch=true;return false});
+  // peticiones enviadas: aceptadas o rechazadas
+  s.rq=s.rq.filter(r=>{const k=slugOf(r.n),o=get(k);if(!o)return true;const p=scOf(o);
+   if(hasMe(p.fr)){if(!s.fr.some(f=>slugOf(f)==k))s.fr.push(r.n);ch=true;return false}
+   const no=(p.no||[]).find(x=>slugOf(x.n)==me);if(no&&no.t>=r.t){ch=true;return false}return true});
+  // bayas recibidas
+  const seen=new Set();
+  s.fr.forEach(f=>{const p=scOf(get(slugOf(f)));(p.gv||[]).forEach(g=>{seen.add(g.id);
+   if(slugOf(g.to)==me&&!s.got.includes(g.id)&&['s','m','l'].includes(g.k)){const q=Math.min(5,Math.max(1,+g.q||1));S.b=S.b||{s:0,m:0,l:0};S.b[g.k]=(+S.b[g.k]||0)+q;s.got.push(g.id);ch=true;
+    msg.push(f+' te ha enviado '+q+' baya '+BER.find(b=>b[0]==g.k)[2]+'.')}})});
+  if(allok)s.got=s.got.filter(id=>seen.has(id));
+  // intercambios
+  s.tx.forEach(t=>{if(t.done||t.x)return;
+   if(!s.fr.some(f=>slugOf(f)==slugOf(t.w))){t.x=1;t.t=Date.now();ch=true;return}
+   const pt=pEnt(t);
+   if(pt&&pt.x){t.x=1;t.t=Date.now();ch=true;return}
+   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){txGive(t.m.u);txGet(pt.m);t.done=1;t.r=pt.m;t.t=Date.now();ch=true;ros=true;
+    msg.push('Intercambio completado con '+t.w+': recibes a '+(pt.m.k||nm(pt.m))+'.')}});
+  const now=Date.now(),n0=s.tx.length+s.gv.length;
+  s.tx=s.tx.filter(t=>!(t.done||t.x)||now-(t.t||0)<14*864e5);s.gv=s.gv.filter(g=>now-g.t<30*864e5);if(s.tx.length+s.gv.length!=n0)ch=true;
+  if(ros)ovFix();
+  if(ch)sTouch();
+  if(msg.length)SMSG=msg.join(' ');
+  if(ros&&['rec','caj','bol'].includes(cur))go(cur);
+  return ch
+ }catch(e){return false}finally{SCH=0}}
+function smsg(t){SMSG=t;const e=g('sm');if(e)e.textContent=t}
+async function sAdd(){const inp=g('sn_in'),raw=inp.value.trim();if(!raw)return;smsg('Buscando…');
+ try{const n=(await plist()).find(x=>slugOf(x)==slugOf(raw));
+  if(!n){smsg('No existe ningún entrenador con ese nombre.');return}
+  const s=so(),k=slugOf(n);
+  if(k==slugOf(S.player)){smsg('Ese eres tú.');return}
+  if(s.fr.some(f=>slugOf(f)==k)){smsg('Ya sois amigos.');return}
+  if(s.rq.some(r=>slugOf(r.n)==k)){smsg('Ya le enviaste una petición.');return}
+  const po=await peer(k,true);
+  if(po&&hasMe(scOf(po).rq)){SD[k]={n,o:po};inp.value='';sAcc(k,'Tenía una petición tuya pendiente de ti: ¡ya sois amigos!');return}
+  s.rq.push({n,t:Date.now()});SMSG='Petición enviada a '+n+'.';inp.value='';sTouch();socUI()
+ }catch(e){smsg('No se pudo comprobar: '+e.message)}}
+function sAcc(k,m){const s=so(),n=(SD[k]||{}).n||k;if(!s.fr.some(f=>slugOf(f)==k))s.fr.push(n);s.rq=s.rq.filter(r=>slugOf(r.n)!=k);s.no=s.no.filter(x=>slugOf(x.n)!=k);SMSG=m||n+' ya es tu amigo.';sTouch();socUI()}
+function sRej(k){const s=so();s.no=s.no.filter(x=>slugOf(x.n)!=k);s.no.push({n:(SD[k]||{}).n||k,t:Date.now()});SMSG='Petición rechazada.';sTouch();socUI()}
+function sCan(k){const s=so();s.rq=s.rq.filter(r=>slugOf(r.n)!=k);SMSG='Petición cancelada.';sTouch();socUI()}
+function sDel(k){const s=so(),n=s.fr.find(f=>slugOf(f)==k);if(!n||!confirm('¿Eliminar a '+n+' de tus amigos? Se cancelarán los intercambios pendientes.'))return;
+ s.fr=s.fr.filter(f=>slugOf(f)!=k);s.tx.forEach(t=>{if(slugOf(t.w)==k&&!t.done&&!t.x){t.x=1;t.t=Date.now()}});if(CT.k==k)CT={};SMSG=n+' ya no está en tus amigos.';sTouch();socUI()}
+function cOpen(k,m){CT=CT.k==k&&CT.m==m?{}:{k,m};socUI()}
+function sBer(b,k){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;bres();
+ if(s.bn>=5){smsg('Hoy ya has enviado tus 5 bayas.');return}
+ if(!(S.b&&S.b[b]>0)){smsg('No te quedan bayas de ese tamaño.');return}
+ S.b[b]--;if(!s.bn)s.bt=Date.now();s.bn++;s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
+ SMSG='Has enviado 1 baya '+BER.find(x=>x[0]==b)[2]+' a '+f+'.';sTouch();socUI()}
+const tBusy=u=>so().tx.some(t=>!t.done&&!t.x&&t.m&&t.m.u==u);
+const tOpts=()=>S.roster.filter(p=>!away(p.u)&&!tBusy(p.u));
+const cp=o=>JSON.parse(JSON.stringify(o));
+function tNew(k,u){const s=so(),f=s.fr.find(x=>slugOf(x)==k),p=S.roster.find(x=>x.u==u);if(!f||!p||away(u)||tBusy(u))return;
+ s.tx.push({id:rnd(),w:f,i:1,m:cp(p),ok:0,t:Date.now()});CT={};SMSG='Oferta enviada a '+f+'. Espera a que te muestre un Pokémon.';sTouch();socUI()}
+function tShow(id,k,u){const s=so(),f=s.fr.find(x=>slugOf(x)==k),p=S.roster.find(x=>x.u==u);if(!f||!p||away(u)||tBusy(u)||s.tx.some(t=>t.id==id))return;
+ s.tx.push({id,w:f,m:cp(p),ok:0,t:Date.now()});SMSG='Has mostrado a '+(p.k||nm(p))+'.';sTouch();socUI()}
+function tNo(id,k){const s=so(),t=s.tx.find(x=>x.id==id);
+ if(t){if(t.ok||t.done)return;t.x=1;t.t=Date.now()}else{const f=s.fr.find(x=>slugOf(x)==k);if(!f)return;s.tx.push({id,w:f,x:1,t:Date.now()})}
+ SMSG='Intercambio cancelado.';sTouch();socUI()}
+function tOk(id){const s=so(),t=s.tx.find(x=>x.id==id);if(!t||t.x||t.done||t.ok)return;const pt=pEnt(t);if(!pt||!pt.m||pt.x||!t.m)return;
+ if(!S.roster.some(x=>x.u==t.m.u)){t.x=1;t.t=Date.now();SMSG='Ese Pokémon ya no está en tu equipo de cajas.';sTouch();socUI();return}
+ t.ok=1;SMSG='Has aceptado. Esperando a que '+t.w+' acepte.';sTouch();socUI();socSync(false,true).then(()=>{if(cur=='ent')socUI()})}
+async function socRef(){smsg('Actualizando…');await socSync(true);if(cur=='ent')socUI()}
+const mRow=m=>`${ic(m.i,1)} ${esc(m.k||nm(m))} <small>Nv. ${lv(m)}</small>${gi(m)}`;
+function socUI(){const el=g('soc');if(!el)return;
+ if(!gp()||!gp().t){el.innerHTML='<div class="card"><b>Contactos</b><br><small>Los contactos necesitan la conexión a la nube, que se activa al entrar con el código de tu DM.</small></div>';return}
+ bres();const s=so(),me=slugOf(S.player),keep=g('sn_in')?g('sn_in').value:'';
+ const av=k=>{const o=(SD[k]||{}).o,a=o&&o.est?o.est.av:null;return avBox(a,1)||'<span class="avp" style="display:inline-block;width:40px;height:40px;box-sizing:border-box"></span>'};
+ const nmOf=k=>(SD[k]||{}).n||k;
+ const inc=Object.keys(SD).filter(k=>{const r=(scOf(SD[k].o).rq||[]).find(x=>slugOf(x.n)==me);
+  if(!r||s.fr.some(f=>slugOf(f)==k))return false;const no=s.no.find(x=>slugOf(x.n)==k);return !(no&&no.t>=r.t)});
+ const row=(k,btn)=>`<div class="bg"><span class="bn">${av(k)}<b style="margin-left:8px">${esc(nmOf(k))}</b></span>${btn}</div>`;
+ let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Contactos</b><button class="b" onclick="socRef()" aria-label="Actualizar">↻</button></div>
+ <small>Añade a otros entrenadores con su nombre de usuario. Tus amigos se guardan con tus datos.</small>
+ <div style="display:flex;gap:6px;align-items:center"><input id="sn_in" placeholder="Nombre de usuario" autocapitalize="off" value="${esc(keep)}" onkeydown="if(event.key=='Enter')sAdd()"><button class="b" style="white-space:nowrap" onclick="sAdd()">Añadir</button></div>
+ <small id="sm">${esc(SMSG)}</small>`;
+ if(inc.length)h+=`<hr><b>Peticiones recibidas</b>`+inc.map(k=>row(k,`<button class="b" onclick="sAcc('${k}')">Aceptar</button><button class="b red" onclick="sRej('${k}')">Rechazar</button>`)).join('');
+ if(s.rq.length)h+=`<hr><b>Peticiones enviadas</b>`+s.rq.map(r=>row(slugOf(r.n),`<small>pendiente</small><button class="b" onclick="sCan('${slugOf(r.n)}')">Cancelar</button>`)).join('');
+ h+=`<hr><b>Amigos</b> <small>(${s.fr.length})</small>`;
+ if(!s.fr.length)h+='<br><small>Todavía no tienes amigos añadidos.</small>';
+ s.fr.forEach(f=>{const k=slugOf(f);h+=row(k,'')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','t')">Intercambio</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
+  if(CT.k==k&&CT.m=='b'){const left=864e5-(Date.now()-s.bt),lt=s.bn?` Se reinicia en ${Math.floor(Math.ceil(left/6e4)/60)} h ${Math.ceil(left/6e4)%60} min.`:'';
+   h+=`<div style="margin:0 0 8px 48px"><small>Enviadas hoy: ${s.bn}/5.${lt} Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${s.bn>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
+  if(CT.k==k&&CT.m=='t'){const busy=s.tx.some(t=>slugOf(t.w)==k&&!t.done&&!t.x),o=tOpts();
+   h+=`<div style="margin:0 0 8px 48px">`+(busy?'<small>Ya tienes un intercambio en curso con este amigo.</small>':o.length?`<small>Elige el Pokémon que ofreces:</small><div style="max-height:220px;overflow:auto">${o.map(p=>`<div class="bg"><span class="bn">${mRow(p)}</span><button class="b" onclick="tNew('${k}','${p.u}')">Ofrecer</button></div>`).join('')}</div>`:'<small>No tienes Pokémon disponibles para intercambiar.</small>')+`</div>`}});
+ h+='</div>';
+ // intercambios
+ const items=[];
+ s.tx.forEach(t=>{const k=slugOf(t.w),pt=pEnt(t);items.push({t,k,pt})});
+ const offs=[];
+ s.fr.forEach(f=>{const k=slugOf(f);(scOf((SD[k]||{}).o).tx||[]).forEach(x=>{if(x.i&&slugOf(x.w)==me&&!x.x&&!x.done&&x.m&&!s.tx.some(t=>t.id==x.id))offs.push({k,f,x})})});
+ let th='';
+ offs.forEach(({k,f,x})=>{const o=tOpts();th+=`<div style="margin:8px 0"><b>${esc(f)}</b> te ofrece: <div class="bg"><span class="bn">${mRow(x.m)}</span></div><small>Para aceptar, muéstrale uno de tus Pokémon:</small>
+  <div style="max-height:200px;overflow:auto">${o.length?o.map(p=>`<div class="bg"><span class="bn">${mRow(p)}</span><button class="b" onclick="tShow('${x.id}','${k}','${p.u}')">Mostrar</button></div>`).join(''):'<small>No tienes Pokémon disponibles.</small>'}</div>
+  <button class="b red" onclick="tNo('${x.id}','${k}')">Rechazar</button></div><hr>`});
+ items.sort((a,b)=>(b.t.t||0)-(a.t.t||0)).forEach(({t,k,pt})=>{const w=esc(t.w);
+  if(t.done){th+=`<div style="margin:8px 0"><small>✔ Con ${w}: diste a ${esc(t.m.k||nm(t.m))} y recibiste a ${esc(t.r?(t.r.k||nm(t.r)):'?')}.</small></div>`;return}
+  if(t.x){th+=`<div style="margin:8px 0"><small>✕ Intercambio con ${w} cancelado.</small></div>`;return}
+  const gv=`<div class="bg"><span class="bn"><small style="margin-right:6px">Tú das:</small>${mRow(t.m)}</span></div>`;
+  if(t.i&&!(pt&&pt.m)){th+=`<div style="margin:8px 0"><b>${w}</b> <small>Esperando a que te muestre un Pokémon.</small>${gv}<button class="b red" onclick="tNo('${t.id}','${k}')">Cancelar</button></div><hr>`;return}
+  if(!pt||!pt.m){th+=`<div style="margin:8px 0"><b>${w}</b> <small>Esperando datos…</small>${gv}</div><hr>`;return}
+  th+=`<div style="margin:8px 0"><b>${w}</b>${gv}<div class="bg"><span class="bn"><small style="margin-right:6px">Recibes:</small>${mRow(pt.m)}</span></div>`+
+   (t.ok?`<small>Has aceptado${pt.ok?'…':'. Esperando a que '+w+' acepte.'}</small>`:`<button class="b" onclick="tOk('${t.id}')">Aceptar</button><button class="b red" onclick="tNo('${t.id}','${k}')">Rechazar</button>`)+
+   (t.ok||!pt.ok?'':`<br><small>${w} ya ha aceptado.</small>`)+`</div><hr>`});
+ h+=`<div class="card"><b>Intercambios</b>`+(th?th.replace(/<hr>$/,''):'<br><small>Pulsa Intercambio junto a un amigo para ofrecerle uno de tus Pokémon. Él te mostrará otro y, si los dos aceptáis, se intercambian.</small>')+'</div>';
+ el.innerHTML=h}
+async function logout(){if(!confirm('¿Cerrar sesión? Tu progreso está en la nube y volverá al entrar con tu código.'))return;
+ clearTimeout(ppt);try{await pushNow()}catch(e){}
+ if((window.pstt||'').startsWith('⚠')&&!confirm('No se pudo guardar el último progreso en la nube. ¿Cerrar sesión igualmente?'))return;
+ S={roster:[],buddy:null,st:{},player:''};wr('p5d',S);wr('p5gp',null);wr('p5est',null);window.pstt='';SD={};PC&&Object.keys(PC).forEach(k=>delete PC[k]);SMSG='';CT={};applyStyle();ent()}
+setInterval(()=>{if(document.hidden||!S.cred||!S.player)return;socSync(cur=='ent').then(r=>{if(cur=='ent')socUI()})},180000);
 setInterval(()=>{if(!S.cred||document.hidden||cur=='ent')return;const b=JSON.stringify([S.roster,S.mdm]);sync().then(ok=>{if(ok&&JSON.stringify([S.roster,S.mdm])!==b&&['rec','caj','eg','bol'].includes(cur))go(cur)})},120000);
-(async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
-document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&['rec','caj','eg','bol'].includes(cur))go(cur)}catch(e){}});
+(async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}try{ch=(await socSync(false))||ch}catch(e){}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&['rec','caj','eg','bol'].includes(cur))go(cur)}catch(e){}try{await socSync(false);if(cur=='ent')socUI()}catch(e){}});
 </script></body></html>
