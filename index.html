@@ -108,6 +108,15 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .eqv{position:absolute;pointer-events:none;image-rendering:pixelated}
 .eqn{position:absolute;white-space:nowrap;overflow:hidden;max-width:92px;font-size:10px;line-height:1;color:#fff;text-shadow:1px 1px 0 #3a3a52;pointer-events:none}
 #eqs img,#eqs i{image-rendering:pixelated}
+.bxh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.bxh button.b{margin:0;padding:8px 14px}
+.bxt{flex:1;text-align:center;line-height:1.15;border:2px solid #222;border-radius:8px;padding:4px;background:#fff}.bxt small{display:block;font-size:11px;opacity:.75}
+.bxg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#cfe8cf center/cover no-repeat;border:3px solid #222;border-radius:8px;padding:4px}
+.bxc{position:relative;display:flex;align-items:center;justify-content:center;height:50px;min-width:0;padding:0;margin:0;border:0;border-radius:6px;background:none;cursor:pointer}
+.bxc.on{background:rgba(255,255,255,.6);outline:2px solid #d33}
+.bxc img,.bxc>span{image-rendering:pixelated;pointer-events:none}
+.bxc .bxit{position:absolute;right:1px;bottom:1px;line-height:0;pointer-events:none}
+.bxi{margin-top:8px;border:2px solid #222;border-radius:8px;padding:8px;background:#fff}
 </style></head><body>
 <canvas id="wp" width="960" height="720"></canvas><nav id="nav"></nav><main id="v"></main>
 <script>
@@ -122,12 +131,25 @@ const gif=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 const png=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i}.png`;
 const im=(i,c='')=>`<img class="${c}" src="${gif(i)}" onerror="this.onerror=null;this.src='${png(i)}'">`;
 const NAMES="Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew,Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi,Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys,Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus,Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect,Chespin,Quilladin,Chesnaught,Fennekin,Braixen,Delphox,Froakie,Frogadier,Greninja,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon,Litleo,Pyroar,Flabébé,Floette,Florges,Skiddo,Gogoat,Pancham,Pangoro,Furfrou,Espurr,Meowstic,Honedge,Doublade,Aegislash,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar,Binacle,Barbaracle,Skrelp,Dragalge,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha,Dedenne,Carbink,Goomy,Sliggoo,Goodra,Klefki,Phantump,Trevenant,Pumpkaboo,Gourgeist,Bergmite,Avalugg,Noibat,Noivern,Xerneas,Yveltal,Zygarde,Diancie,Hoopa,Volcanion,Rowlet,Dartrix,Decidueye,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable,Oricorio,Cutiefly,Ribombee,Rockruff,Lycanroc,Wishiwashi,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally,Minior,Komala,Turtonator,Togedemaru,Mimikyu,Bruxish,Drampa,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma,Magearna,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora,Meltan,Melmetal,Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie,Falinks,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue,Indeedee,Morpeko,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian,Zamazenta,Eternatus,Kubfu,Urshifu,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex,Wyrdeer,Kleavor,Ursaluna,Basculegion,Sneasler,Overqwil,Enamorus,Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri,Annihilape,Clodsire,Farigiraf,Dudunsparce,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur,Gimmighoul,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos,Pecharunt".split(',');
-const nm=p=>NAMES[p.i-1]||p.n;
+// ---- formas regionales: se escriben como número + letra de región (26a = Raichu de Alola) ----
+// REG: letra -> región. Para tu propia región añade aquí su letra (ej. k:'Mi región').
+const REG={a:'Alola',g:'Galar',h:'Hisui',p:'Paldea'};
+// FORM: código -> [id en PokeAPI, casilla en la hoja de iconos, etiqueta opcional, imagen propia opcional]
+// Forma propia: FORM['25k']=[0,0,'','images/formas/25k.png']  (icono de 40x30 px)
+const FORM={'19a':[10091,1151],'20a':[10092,1152],'26a':[10100,1153],'27a':[10101,1154],'28a':[10102,1155],'37a':[10103,1156],'38a':[10104,1157],'50a':[10105,1158],'51a':[10106,1159],'52a':[10107,1160],'52g':[10161,1198],'53a':[10108,1161],'58h':[10229,1238],'59h':[10230,1239],'74a':[10109,1162],'75a':[10110,1163],'76a':[10111,1164],'77g':[10162,1199],'78g':[10163,1200],'79g':[10164,1228],'80g':[10165,1229],'83g':[10166,1201],'88a':[10112,1165],'89a':[10113,1166],'100h':[10231,1240],'101h':[10232,1241],'103a':[10114,1167],'105a':[10115,1168],'110g':[10167,1202],'122g':[10168,1203],'128p':[10250,1256,'Combate'],'128p2':[10251,1257,'Fuego'],'128p3':[10252,1258,'Agua'],'144g':[10169,1232],'145g':[10170,1233],'146g':[10171,1234],'157h':[10233,1242],'194p':[10253,1259],'199g':[10172,1235],'211h':[10234,1243],'215h':[10235,1244],'222g':[10173,1204],'263g':[10174,1205],'264g':[10175,1206],'503h':[10236,1245],'549h':[10237,1246],'554g':[10176,1207],'555g':[10177,1208],'555g2':[10178,1209,'Zen'],'562g':[10179,1210],'570h':[10238,1247],'571h':[10239,1248],'618g':[10180,1211],'628h':[10240,1249],'705h':[10241,1250],'706h':[10242,1251],'713h':[10243,1252],'724h':[10244,1253]};
+const pi=p=>p.f?p.i+p.f:p.i;
+const base=p=>NAMES[p.i-1]||p.n;
+const nm=p=>{const b=base(p);if(!p.f)return b;const F=FORM[pi(p)]||[];return b+' de '+(REG[p.f[0]]||p.f[0])+(F[2]?' ('+F[2]+')':'')};
 const PA='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
 let SH=null;const SHEET='https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png';
 {const t=new Image();t.onload=()=>{SH=true;if(['rec','caj','eg','bol'].includes(cur))go(cur)};t.onerror=()=>{SH=false};t.src=SHEET}
 const ic=(i,z=1,c='',st='')=>{
- if(i>=810&&SH===true){const k=34*z/30;return `<span class="${c}" style="display:inline-block;width:${40*k}px;height:${34*z}px;${st}"><span style="display:block;width:40px;height:30px;transform:scale(${k});transform-origin:0 0;image-rendering:pixelated;background:url(${SHEET}) -${i%12*40}px -${Math.floor(i/12)*30}px"></span></span>`}
+ const sh=x=>{const k=34*z/30;return `<span class="${c}" style="display:inline-block;width:${40*k}px;height:${34*z}px;${st}"><span style="display:block;width:40px;height:30px;transform:scale(${k});transform-origin:0 0;image-rendering:pixelated;background:url(${SHEET}) -${x%12*40}px -${Math.floor(x/12)*30}px"></span></span>`};
+ if(typeof i=='string'){const F=FORM[i];if(!F)return ic(parseInt(i,10)||0,z,c,st);
+  if(F[3])return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${F[3]}">`;
+  if(F[1]&&SH===true)return sh(F[1]);
+  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}${F[0]}.png" onerror="this.onerror=null">`}
+ if(i>=810&&SH===true)return sh(i);
  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}versions/generation-viii/icons/${i}.png" onerror="icf(this,${i})">`};
 function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'versions/generation-vii/icons/'+i+'.png';else if(s==1)e.src=PA+i+'.png';else e.onerror=null}
 let tmr=null;
@@ -174,7 +196,7 @@ function eg(){
  const m=window.egm;window.egm=null;const mh=m?`<div class="card"><b>¡Encargo completado!</b><br><small>${m}</small></div>`:'';
  if(S.job){
   const j=S.job,fin=jdone(),ps=j.u.map(u=>S.roster.find(x=>x.u==u)).filter(Boolean);
-  $('#v').innerHTML=`${mh}${fin?'':`<div class="scene" id="sc" style="height:150px"><div class="walk">${ps.map((p,k)=>`<span>${ic(p.i,1.6,'hop','animation-delay:'+(k*.12)+'s')}</span>`).join('')}</div></div>`}
+  $('#v').innerHTML=`${mh}${fin?'':`<div class="scene" id="sc" style="height:150px"><div class="walk">${ps.map((p,k)=>`<span>${ic(pi(p),1.6,'hop','animation-delay:'+(k*.12)+'s')}</span>`).join('')}</div></div>`}
   <div class="card"><b>${fin?'¡Han vuelto!':'Encargo de '+j.h+' h'}</b> <small>${esc(ps.map(p=>p.k||nm(p)).join(', '))}</small><br>${fin?'':'<small id="egt"></small><br>'}<small>Recompensa: ${rtxt(j.r)}</small><br>
   ${fin?'<button class="b" id="egc">Recoger recompensas</button>':'<button class="b red" id="egx">Cancelar encargo</button>'}</div>`;
   if(fin){$('#egc').onclick=egCollect;return}
@@ -184,7 +206,7 @@ function eg(){
  if(!S.roster.length){$('#v').innerHTML=mh+'<div class="card">Aún no tienes Pokémon.</div>';return}
  $('#v').innerHTML=`${mh}<div class="card"><b>Poké encargos</b><br><small>Elige hasta 5 Pokémon y cuánto tiempo los mandas. Cuanto más tiempo y más Pokémon, mejores recompensas. El tiempo pasa aunque cierres la web.</small>
  <div>${JH.map(h=>`<button class="t sel ${h==EH?'on':''}" onclick="EH=${h};eg()">${h} h</button>`).join('')}</div>
- <div id="egl">${S.roster.map(p=>`<label style="display:block;margin:4px 0"><input type="checkbox" style="width:auto;margin-right:6px" data-u="${p.u}" ${ESEL.has(p.u)?'checked':''}>${ic(p.i,1)} ${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</label>`).join('')}</div>
+ <div id="egl">${S.roster.map(p=>`<label style="display:block;margin:4px 0"><input type="checkbox" style="width:auto;margin-right:6px" data-u="${p.u}" ${ESEL.has(p.u)?'checked':''}>${ic(pi(p),1)} ${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</label>`).join('')}</div>
  <small id="egr"></small><br><button class="b" id="egs">Enviar</button></div>`;
  const upd=()=>{const n=ESEL.size;$('#egr').innerHTML=n?'Recompensa: '+rtxt(rew(EH,n)):'Elige al menos un Pokémon.';$('#egs').disabled=!n;
   document.querySelectorAll('#egl input').forEach(c=>{c.disabled=!c.checked&&n>=5})};
@@ -223,7 +245,7 @@ function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.i
   x.drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,W,H);return o.c[key]=c.toDataURL()}catch(e){return o.c[key]=null}}
 function drawWeb(i){const o=SHT.web,c=$('#wp'),ok=i>=0&&i<o.n.length&&o.img.complete&&o.img.naturalWidth;c.style.display=ok?'':'none';if(!ok)return;
  c.width=o.w;c.height=o.h;const f=o.off||2;c.getContext('2d').drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h)}
-function applyStyle(){const t=sty();drawWeb(t.web);
+function applyStyle(){const t=sty();drawWeb(t.web);bxBg();
  const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none'}
 const mark=()=>{const t=sty();document.querySelectorAll('.opt[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
 function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);applyStyle();mark();pushP(1500)}
@@ -239,7 +261,7 @@ function rec(){
  if(!av.length){$('#v').innerHTML='<div class="card">Todos tus Pokémon están de encargo. Vuelven cuando termine el tiempo (pestaña Encargos).</div>';return}
  const p=av.find(x=>x.u==S.buddy)||av[0];S.buddy=p.u;
  $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${av.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${esc(x.k||nm(x))}</option>`).join('')}</select>
- <div class="scene" id="sc"><span id="sp">${ic(p.i,5)}</span></div>
+ <div class="scene" id="sc"><span id="sp">${ic(pi(p),5)}</span></div>
  <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}
  <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
  <small id="pe"></small><div>${BER.map(b=>`<button class="b" id="b_${b[0]}"></button>`).join('')}</div>
@@ -356,7 +378,7 @@ function jueEk(){
 function caj(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon.</div>';return}
  const R=S.roster.filter(x=>!away(x.u));
- $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${R.map((p,k)=>`<div class="mon" id="m${k}">${ic(p.i,2,'hop','animation-delay:'+(k*.15)+'s')}</div>`).join('')}</div><div class="card"><small>Tus Pokémon pasean por la isla.</small></div>`;
+ $('#v').innerHTML=`<div class="sea"><div class="isle"></div>${R.map((p,k)=>`<div class="mon" id="m${k}">${ic(pi(p),2,'hop','animation-delay:'+(k*.15)+'s')}</div>`).join('')}</div><div class="card"><small>Tus Pokémon pasean por la isla.</small></div><div class="card" id="bxc"></div>`;bxR();
  const px=[];
  const mv=()=>R.forEach((p,k)=>{const e=$('#m'+k);if(!e)return;const x=18+Math.random()*64,y=35+Math.random()*40;
   const old=px[k]||50;e.style.left=x+'%';e.style.top=y+'%';e.style.zIndex=Math.round(y);
@@ -386,10 +408,9 @@ function dm(){
  ${op?`<small>Código secreto: <b>${esc(D.codes[n]||'')}</b></small><br>
  <div>Dinero del jugador: <b id="mt_${i}">${tot(n)}</b>P <button class="b" onclick="dmr()">↻</button><br><small id="mn_${i}">Calculando…</small></div>
  <input id="mo_${i}" type="number" min="0" placeholder="Cantidad de dinero"><button class="b" onclick="dmo(${i},1)">＋ Sumar</button><button class="b" onclick="dmo(${i},-1)">− Restar</button><button class="b" onclick="dms(${i})">＝ Fijar total</button>
- ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${lv(p)}${gi(p)}
-  <button class="b" onclick="dlv(${i},${k},1)">⬆ Nv</button> <button class="b" onclick="dlv(${i},${k},-1)">⬇ Nv</button> <button class="b" onclick="dgn(${i},${k})">⚥ Género</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}</div>`).join('')}
- <input id="a_${i}" placeholder="Nº de Pokédex (ej. 25)" inputmode="numeric"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
- <button class="b" onclick="dad(${i})">Añadir Pokémon</button><div id="o_${i}"></div>`:''}</div>`}).join('')}
+ ${dBox(i)}
+ <input id="a_${i}" placeholder="Nº de Pokédex (25) o forma regional (26a)" autocapitalize="off"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
+ <button class="b" onclick="dad(${i})">Añadir Pokémon</button><div id="o_${i}"></div><small>Formas regionales: número + letra (${Object.keys(REG).map(k=>k+' = '+REG[k]).join(', ')}). Ej.: 26a = Raichu de Alola.</small>`:''}</div>`}).join('')}
  <div class="card"><b>Publicación automática (GitHub)</b><br><small>Pega un token de GitHub y cada cambio (Pokémon, nivel, evolución, mote) se publicará solo. El token se guarda únicamente en este navegador.</small>
  <input id="gt" type="password" placeholder="Token de GitHub" value="${esc(gh()?gh().t:'')}"><input id="go_" placeholder="Usuario de GitHub" value="${esc(gh()?gh().o:guess()[0])}"><input id="gr_" placeholder="Repositorio" value="${esc(gh()?gh().r:guess()[1])}">
  <hr><b>Token de datos para los jugadores</b><br><small>Token de tu repositorio privado de datos. Va cifrado dentro de jugadores.json y cada jugador lo recibe al entrar con su código.</small>
@@ -477,13 +498,15 @@ function autopub(ms=1500){clearTimeout(pt);const c=gh();if(!c||!c.t||!c.o||!c.r)
  pt=setTimeout(async()=>{try{await pubGH();setSt('✔ Publicado a las '+new Date().toLocaleTimeString()+'. Los jugadores lo recibirán en unos minutos como mucho.')}catch(e){setSt('⚠ No se pudo publicar: '+e.message)}},ms)}
 function sv(){D.ts=Date.now();wr('p5dm',D);autopub();dmPush()}
 let ed=null;
-function ded(t,i,k){const p=D.players[pls()[i]][k];ed={t,i,k,v:t=='evo'?Math.min(NAMES.length,p.i+1):p.k||''};dm()}
+function ded(t,i,k){const p=D.players[pls()[i]][k];ed={t,i,k,v:t=='evo'?Math.min(NAMES.length,p.i+1)+(p.f&&FORM[Math.min(NAMES.length,p.i+1)+p.f]?p.f:''):p.k||''};dm()}
 function edit(i,k,p){if(!ed||ed.i!=i||ed.k!=k)return '';
- if(ed.t=='evo')return `<div class="card"><small>Nº de Pokédex de la evolución de ${esc(nm(p))}:</small><input id="ed_v" type="number" value="${ed.v}" oninput="evp(this.value)"> <b id="ed_p">${esc(NAMES[ed.v-1]||'?')}</b><br><button class="b" onclick="edok()">Evolucionar</button><button class="b" onclick="ed=null;dm()">Cancelar</button></div>`;
+ if(ed.t=='evo')return `<div class="card"><small>Nº de Pokédex de la evolución de ${esc(nm(p))}:</small><input id="ed_v" value="${ed.v}" autocapitalize="off" oninput="evp(this.value)"> <b id="ed_p">${esc(evn(ed.v))}</b><br><small>Para una forma regional escribe número + letra (ej. 27a).</small><br><button class="b" onclick="edok()">Evolucionar</button><button class="b" onclick="ed=null;dm()">Cancelar</button></div>`;
  return `<div class="card"><small>Mote (vacío para quitarlo):</small><input id="ed_v" value="${esc(ed.v)}" maxlength="20"><button class="b" onclick="edok()">Guardar</button><button class="b" onclick="ed=null;dm()">Cancelar</button></div>`}
-function evp(v){const e=g('ed_p');if(e)e.textContent=NAMES[(+v)-1]||'?'}
+const evq=v=>{const m=String(v).trim().toLowerCase().match(/^(\d{1,4})([a-z]\d?)?$/);return m&&+m[1]>=1&&+m[1]<=NAMES.length?{n:+m[1],f:m[2]||''}:null};
+const evn=v=>{const q=evq(v);if(!q)return '?';if(q.f&&!FORM[q.n+q.f])return 'Esa forma no existe';return nm({i:q.n,f:q.f||undefined})};
+function evp(v){const e=g('ed_p');if(e)e.textContent=evn(v)}
 function edok(){const p=D.players[pls()[ed.i]][ed.k],v=g('ed_v').value;
- if(ed.t=='evo'){const n=parseInt(v,10);if(!(n>=1&&n<=NAMES.length)){g('ed_p').textContent='Número no válido';return}p.i=n;p.n=NAMES[n-1];{const f=forced(n);if(f)p.g=f}}
+ if(ed.t=='evo'){const q=evq(v);if(!q){g('ed_p').textContent='Número no válido';return}const n=q.n,f0=q.f||(p.f&&FORM[n+p.f]?p.f:'');if(f0&&!FORM[n+f0]){g('ed_p').textContent='Esa forma no existe';return}p.i=n;p.n=NAMES[n-1];if(f0)p.f=f0;else delete p.f;{const f=forced(n);if(f)p.g=f}}
  else p.k=v.trim();
  ed=null;sv();dm()}
 const LVMAX=20,lv=p=>Math.min(LVMAX,Math.max(1,+p.l||1)),hpOf=l=>8+6*l;
@@ -526,11 +549,41 @@ function eqNone(){EQ.sel=-1;EQ.pick=false;EQ.itm=false;eq()}
 function eqAdd(u){eqTeam();if(S.team.length>=6||S.team.includes(u))return;S.team.push(u);EQ.pick=false;touch();eq()}
 function eqOut(){const p=eqTeam()[EQ.sel];if(!p)return;S.team=S.team.filter(u=>u!=p.u);EQ.sel=-1;EQ.itm=false;touch();eq()}
 function eqMove(d){const i=EQ.sel,j=i+d;if(i<0||j<0||j>=S.team.length)return;[S.team[i],S.team[j]]=[S.team[j],S.team[i]];EQ.sel=j;touch();eq()}
-function eqData(){const p=eqTeam()[EQ.sel];if(p)window.open('https://poke5e.app/pokemon/'+slugN(nm(p)),'_blank','noopener')}
+function eqData(){const p=eqTeam()[EQ.sel];if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
 function eqItem(){EQ.itm=!EQ.itm;eq()}
 function eqGive(id){const p=eqTeam()[EQ.sel];if(!p||id.startsWith('pk')||(S.items&&S.items[id]||0)<1)return;
  const old=S.hold[p.u];S.items[id]--;if(old)S.items[old]=(S.items[old]||0)+1;S.hold[p.u]=id;EQ.itm=false;touch();eq()}
 function eqTake(){const p=eqTeam()[EQ.sel];if(!p||!S.hold[p.u])return;const id=S.hold[p.u];S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;delete S.hold[p.u];EQ.itm=false;touch();eq()}
+// ---- cajas tradicionales: 30 Pokémon por página, fondos de images/backgroundsbox.png ----
+const BXP=30,BX={p:0,sel:-1,itm:false},BXD={};
+function bxBg(){document.querySelectorAll('.bxg').forEach(e=>{const v=cut('box',+e.dataset.w);e.style.backgroundImage=v?'url('+v+')':'none'})}
+function bxView(R,st,fs,fp,hold){
+ const N=Math.max(1,Math.ceil(R.length/BXP));st.p=Math.min(Math.max(0,st.p),N-1);
+ const w=st.p%SHT.box.n.length,cells=[];
+ for(let c=0;c<BXP;c++){const k=st.p*BXP+c,p=R[k];
+  cells.push(p?`<button class="bxc ${k==st.sel?'on':''}" onclick="${fs(k)}" title="${esc(p.k||nm(p))}">${ic(pi(p),1,k==st.sel?'hop':'',away(p.u)&&hold?'opacity:.5':'')}${hold&&S.hold&&S.hold[p.u]?`<span class="bxit">${eqIt(S.hold[p.u])}</span>`:''}</button>`:'<div class="bxc"></div>')}
+ return `<div class="bxh"><button class="b" ${st.p<=0?'disabled':''} onclick="${fp(-1)}">◀</button><div class="bxt">CAJA ${st.p+1}<small>${esc(SHT.box.n[w])} · ${R.length} Pokémon</small></div><button class="b" ${st.p>=N-1?'disabled':''} onclick="${fp(1)}">▶</button></div><div class="bxg" data-w="${w}">${cells.join('')}</div>`}
+function bxR(){const el=$('#bxc');if(!el)return;
+ let h=bxView(S.roster,BX,k=>`bxSel(${k})`,d=>`bxPage(${d})`,true);
+ const p=S.roster[BX.sel];let info='<small>Pulsa un Pokémon para ver sus opciones.</small>';
+ if(p){S.hold=S.hold||{};const ho=S.hold[p.u];
+  info=`<b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}${p.k?` <small>(${esc(nm(p))})</small>`:''}${away(p.u)?' <small>(en encargo)</small>':''}${ho?`<br><small>Lleva: ${itIcon(ho)}${esc(itName(ho))}</small>`:''}<br><button class="b" onclick="bxData()">Datos</button><button class="b" onclick="bxItem()">Objeto</button><button class="b" onclick="bxSel(${BX.sel})">Cancelar</button>`;
+  if(BX.itm){const it=Object.entries(S.items||{}).filter(x=>x[1]>0&&!x[0].startsWith('pk')).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
+   info+=`<hr><b>Dar un objeto</b>${ho?`<div class="bg"><span class="bn">${itIcon(ho)}${esc(itName(ho))} <small>(lo lleva ahora)</small></span><button class="b" onclick="bxTake()">Quitar</button></div>`:''}`+(it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b><button class="b" onclick="bxGive('${id}')">Dar</button></div>`).join(''):'<br><small>No tienes objetos que dar (los vales del casino no se pueden equipar).</small>')}}
+ el.innerHTML=h+`<div class="bxi">${info}</div>`;bxBg()}
+function bxSel(k){BX.sel=BX.sel==k&&!BX.itm?-1:k;BX.itm=false;bxR()}
+function bxPage(d){BX.p+=d;BX.sel=-1;BX.itm=false;bxR()}
+function bxData(){const p=S.roster[BX.sel];if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
+function bxItem(){BX.itm=!BX.itm;bxR()}
+function bxGive(id){const p=S.roster[BX.sel];if(!p||id.startsWith('pk')||(S.items&&S.items[id]||0)<1)return;S.hold=S.hold||{};const old=S.hold[p.u];S.items[id]--;if(old)S.items[old]=(S.items[old]||0)+1;S.hold[p.u]=id;BX.itm=false;touch();bxR()}
+function bxTake(){const p=S.roster[BX.sel];if(!p||!(S.hold||{})[p.u])return;const id=S.hold[p.u];S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;delete S.hold[p.u];BX.itm=false;touch();bxR()}
+const dbs=n=>BXD[n]||(BXD[n]={p:0,sel:-1});
+function dbSel(i,k){const s=dbs(pls()[i]);s.sel=s.sel==k?-1:k;dm()}
+function dbPage(i,d){const s=dbs(pls()[i]);s.p+=d;s.sel=-1;dm()}
+function dbData(i,k){const p=D.players[pls()[i]][k];if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
+function dBox(i){const n=pls()[i],R=D.players[n],s=dbs(n);if(s.sel>=R.length)s.sel=-1;
+ const h=bxView(R,s,k=>`dbSel(${i},${k})`,d=>`dbPage(${i},${d})`,false),k=s.sel,p=R[k];
+ return h+`<div class="bxi">`+(p?`<b>${esc(p.k?p.k+' ('+nm(p)+')':nm(p))}</b> Nv.${lv(p)}${gi(p)}<br><button class="b" onclick="dbData(${i},${k})">Datos</button> <button class="b" onclick="dlv(${i},${k},1)">⬆ Nv</button> <button class="b" onclick="dlv(${i},${k},-1)">⬇ Nv</button> <button class="b" onclick="dgn(${i},${k})">⚥ Género</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}`:'<small>Pulsa un Pokémon para ver sus opciones.</small>')+`</div>`}
 function eq(){
  if(EQE){$('#v').innerHTML='<div class="card">No encuentro <b>images/equipo.png</b>. Súbelo a la carpeta images para ver el equipo.</div>';return}
  if(!EQR){$('#v').innerHTML='<div class="card">Cargando los gráficos del equipo…</div>';return}
@@ -541,14 +594,14 @@ function eq(){
   const sel=EQ.sel==k,key=(k==0?'f':'o')+(sel?'s':''),r=EQP[key],u=eqCut('p'+key,r[0],r[1],r[2],r[3],'f'),l=lv(p),h=hpOf(l),ho=S.hold[p.u],g=gen(p);
   return `<div class="eqs" style="${pos};${away(p.u)?'opacity:.55':''}" onclick="eqClick(${k})">
   <img class="eqv" alt="" src="${u}" style="left:${sel?-1:0}px;top:${sel?-2:0}px;width:${r[2]}px;height:${r[3]}px">
-  <span class="eqv" style="left:-3px;top:-4px">${ic(p.i,30/34)}</span>
+  <span class="eqv" style="left:-3px;top:-4px">${ic(pi(p),30/34)}</span>
   ${ho?`<span class="eqv" style="left:14px;top:17px">${eqIt(ho)}</span>`:''}
   <span class="eqn" style="left:30px;top:7px">${esc(p.k||nm(p))}</span>
   ${num(l,23,31)}${g=='N'?'':`<img class="eqv" alt="" src="${eqG(g)}" style="left:${23+8*String(l).length+3}px;top:29px;width:8px;height:11px">`}
   ${num(h,84,31,1)}${num(h,92,31)}</div>`}).join('');
  const sp=T[EQ.sel];let info='<small>Pulsa un hueco vacío para añadir un Pokémon de tus cajas, o un Pokémon para ver sus opciones.</small>';
  if(EQ.pick){const av=S.roster.filter(x=>!S.team.includes(x.u)&&!away(x.u));
-  info=`<b>Tus cajas</b> <small>(${T.length}/6 en el equipo)</small>`+(T.length>=6?'<br><small>Tu equipo está completo. Quita a alguien primero.</small>':av.length?`<div style="max-height:260px;overflow:auto">${av.map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)} ${esc(x.k||nm(x))} <small>Nv. ${lv(x)}</small>${gi(x)}</span><button class="b" onclick="eqAdd('${x.u}')">Añadir</button></div>`).join('')}</div>`:'<br><small>No tienes más Pokémon disponibles.</small>')}
+  info=`<b>Tus cajas</b> <small>(${T.length}/6 en el equipo)</small>`+(T.length>=6?'<br><small>Tu equipo está completo. Quita a alguien primero.</small>':av.length?`<div style="max-height:260px;overflow:auto">${av.map(x=>`<div class="bg"><span class="bn">${ic(pi(x),1)} ${esc(x.k||nm(x))} <small>Nv. ${lv(x)}</small>${gi(x)}</span><button class="b" onclick="eqAdd('${x.u}')">Añadir</button></div>`).join('')}</div>`:'<br><small>No tienes más Pokémon disponibles.</small>')}
  else if(sp){const ho=S.hold[sp.u];
   info=`<b>${esc(sp.k||nm(sp))}</b> <small>Nv. ${lv(sp)}</small>${gi(sp)} <small>PS ${hpOf(lv(sp))}/${hpOf(lv(sp))}</small>${ho?`<br><small>Lleva: ${itIcon(ho)}${esc(itName(ho))}</small>`:''}<br>
   <button class="b" onclick="eqData()">Datos</button><button class="b" onclick="eqItem()">Objeto</button><button class="b" onclick="eqMove(-1)">▲ Subir</button><button class="b" onclick="eqMove(1)">▼ Bajar</button><button class="b" onclick="eqOut()">Quitar del equipo</button><button class="b" onclick="eqNone()">Cancelar</button>`;
@@ -646,11 +699,14 @@ async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v
 async function dms(i){const n=pls()[i],r=g('mo_'+i).value;if(r===''||!isFinite(+r))return;const v=Math.min(MAXM,Math.max(0,Math.floor(+r)));
  await dmEarn(n,true);D.money[n]=v-ek(n);sv();dm()}
 function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];delete D.players[n];sv();dm()}
-function drm(i,k){D.players[pls()[i]].splice(k,1);sv();dm()}
+function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
- const n=pls()[i],o=g('o_'+i),num=parseInt(g('a_'+i).value.replace('#',''),10);
- if(!(num>=1&&num<=NAMES.length)){o.textContent='Escribe el número de la Pokédex (de 1 a '+NAMES.length+').';return}
- D.players[n].push({u:Math.random().toString(36).slice(2,9),i:num,n:NAMES[num-1],k:g('k_'+i).value.trim(),l:Math.min(LVMAX,Math.max(1,+g('l_'+i).value||1))});
+ const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]\d?)?$/);
+ const num=m?+m[1]:0,f=(m&&m[2])||'';
+ if(!(num>=1&&num<=NAMES.length)){o.textContent='Escribe el número de la Pokédex (de 1 a '+NAMES.length+'), con la letra de la región si es una forma regional (ej. 26a).';return}
+ if(f&&!FORM[num+f]){o.textContent='No existe la forma '+num+f+' ('+NAMES[num-1]+'). Letras: '+Object.keys(REG).map(k=>k+' = '+REG[k]).join(', ')+'.';return}
+ const p={u:Math.random().toString(36).slice(2,9),i:num,n:NAMES[num-1],k:g('k_'+i).value.trim(),l:Math.min(LVMAX,Math.max(1,+g('l_'+i).value||1))};if(f)p.f=f;
+ D.players[n].push(p);const st=dbs(n),len=D.players[n].length;st.p=Math.floor((len-1)/BXP);st.sel=len-1;
  sv();dm();}
 
 document.addEventListener('touchstart',()=>{},{passive:true});
@@ -912,7 +968,7 @@ function tOk(id){const s=so(),t=s.tx.find(x=>x.id==id);if(!t||t.x||t.done||t.ok)
  if(!S.roster.some(x=>x.u==t.m.u)){t.x=1;t.t=Date.now();SMSG='Ese Pokémon ya no está en tu equipo de cajas.';sTouch();socUI();return}
  t.ok=1;SMSG='Has aceptado. Esperando a que '+t.w+' acepte.';sTouch();socUI();socSync(false,true).then(()=>{if(cur=='ent')socUI()})}
 async function socRef(){smsg('Actualizando…');await socSync(true);if(cur=='ent')socUI()}
-const mRow=m=>`${ic(m.i,1)} ${esc(m.k||nm(m))} <small>Nv. ${lv(m)}</small>${gi(m)}`;
+const mRow=m=>`${ic(pi(m),1)} ${esc(m.k||nm(m))} <small>Nv. ${lv(m)}</small>${gi(m)}`;
 function socUI(){const el=g('soc');if(!el)return;
  if(!gp()||!gp().t){el.innerHTML='<div class="card"><b>Contactos</b><br><small>Los contactos necesitan la conexión a la nube, que se activa al entrar con el código de tu DM.</small></div>';return}
  bres();const s=so(),me=slugOf(S.player),keep=g('sn_in')?g('sn_in').value:'';
