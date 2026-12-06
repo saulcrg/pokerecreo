@@ -152,7 +152,7 @@ const tic=n=>{if(TIOK[n]===null)return '';const f='images/'+encodeURI(TIOK[n]||c
  return `<img alt="" src="${TRIM[f]||f}" onload="if(!this.src.startsWith('data:')){TIOK['${n}']=decodeURI(this.getAttribute('src')).slice(7,-4);fitIcon(this)}" onerror="tif(this,'${n}')">`};
 function tif(e,n){const c=cand(n),k=(+e.dataset.s||0)+1;if(k<c.length){e.dataset.s=k;e.src='images/'+encodeURI(c[k])+'.png'}else{TIOK[n]=null;e.remove()}}
 const JH=[3,6,9];let EH=3;const ESEL=new Set();
-const rew=(h,n)=>({m:h*n*25,s:Math.floor(h*n/3)*BM,md:Math.floor(h*n/9)*BM,l:Math.floor(h*n/27)*BM,a:h==3?1:h==6?3:5});
+const rew=(h,n)=>({m:h*n*25,s:Math.floor(h*n/3)*BM,md:Math.floor(h*n/9)*BM,l:Math.floor(h*n/27)*BM,a:h==3?3:h==6?10:15});
 const away=u=>!!(S.job&&S.job.u.includes(u));
 const jdone=()=>!!S.job&&Date.now()>=S.job.t+S.job.h*3600000;
 const mon=n=>D.money&&D.money[n]!=null?D.money[n]:3000;
@@ -294,7 +294,7 @@ function jueMe(){
  $('#gg').innerHTML=`<div class="card"><b>${MI()}Memorama Pokémon</b><br><small>Destapa las cartas de dos en dos y encuentra las 8 parejas en los menos intentos posibles. Récord: <b id="hm">${S.hm||'—'}</b></small>
  <div class="memo" id="mg"></div><div id="mm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="ms_">Jugar</button></div></div>
- <div class="card"><small>Premios al completar el tablero: 1 baya pequeña (2 con 20 intentos o menos), 1 mediana con 15 o menos y 1 grande con 11 o menos. Las bayas ganadas se triplican. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios al completar el tablero: 1 baya pequeña (2 con 24 intentos o menos), 1 mediana con 18 o menos y 1 grande con 14 o menos (2 grandes con 11 o menos). Las bayas ganadas se triplican. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const back='<img src="images/juegos/UnownInterrogacion.png" alt="?">';
  $('#mg').innerHTML=('<button disabled>'+back+'</button>').repeat(16);
@@ -306,7 +306,7 @@ function jueMe(){
   const say=()=>{$('#mm').textContent='Intentos: '+n+' · parejas: '+pairs+' / 8'};say();
   $('#mg').innerHTML=deck.map((_,k)=>`<button data-k="${k}" aria-label="Carta ${k+1}">${back}</button>`).join('');
   const cards=[...document.querySelectorAll('#mg button')];
-  const fin=()=>{const r={s:n<=20?2:1,m:n<=15?1:0,l:n<=11?1:0};
+  const fin=()=>{const r={s:n<=24?2:1,m:n<=18?1:0,l:n<=11?2:n<=14?1:0};
    bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(!S.hm||n<S.hm)S.hm=n;touch();$('#hm').textContent=S.hm;inv();
    $('#mm').innerHTML='¡Completado en '+n+' intentos! Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
    $('#ms_').textContent='Jugar otra vez';$('#ms_').style.display=''};
