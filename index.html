@@ -95,6 +95,14 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .ii{width:24px;height:24px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;flex:none}
 .bg{display:flex;align-items:center;gap:8px;margin:8px 0}.bn{flex:1;display:flex;align-items:center;min-width:0}
 .slt{display:flex;align-items:center;gap:2px;margin:3px 0;font-size:13px}.slt img{height:18px;image-rendering:pixelated}.slt b{margin-left:auto}
+/* icono de entrenador */
+.avp{display:block;image-rendering:pixelated;background:#dcecff;border:2px solid var(--bd);border-radius:10px;flex:none;box-sizing:content-box}
+.avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:8px}
+.avg .opt{padding:2px;gap:0;min-height:48px;justify-content:center}.avg .opt img{width:40px;height:40px;image-rendering:pixelated}.avg .opt span{font-size:11px}
+.ave{display:flex;gap:12px;align-items:center;margin:12px 0 4px;padding-bottom:12px;border-bottom:2px solid var(--bd)}.avm{display:flex;align-items:center;justify-content:space-between}
+.avm button.t{font-size:18px;padding:4px 10px;margin:0;-webkit-text-stroke:.5px currentColor}
+.avl{flex:1;text-align:center;line-height:1.1}.avl small{display:block}
+.avm.off{opacity:.45}.avm.off button{pointer-events:none}
 </style></head><body>
 <canvas id="wp" width="960" height="720"></canvas><nav id="nav"></nav><main id="v"></main>
 <script>
@@ -203,7 +211,7 @@ for(const k in SHT){const o=SHT[k];o.c={};o.img=new Image();
  o.img.onload=()=>{if(o.base){const z=o.img.naturalWidth/o.base;o.w=320*z;o.h=240*z;o.dx=322*z;o.dy=242*z;o.off=2*z}applyStyle();if(cur=='est')est()};
  o.img.onerror=()=>{o.fail=true;if(cur=='est')est()};o.img.src=o.f+(o.base?'?v=3':'')}
 if(!S.est){const o=rd('p5est',null);if(o){S.est=o;S.et=1;wr('p5d',S)}}
-const sty=()=>Object.assign({box:0,web:1},S.est);
+const sty=()=>Object.assign({box:0,web:1,av:-1},S.est);
 function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.img.naturalWidth)return null;const key=tw?'t'+i:i;if(key in o.c)return o.c[key];
  try{const W=tw||o.w,H=Math.round(W*o.h/o.w),c=document.createElement('canvas'),x=c.getContext('2d'),f=o.off||2;c.width=W;c.height=H;x.imageSmoothingQuality='high';
   x.drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,W,H);return o.c[key]=c.toDataURL()}catch(e){return o.c[key]=null}}
@@ -211,13 +219,14 @@ function drawWeb(i){const o=SHT.web,c=$('#wp'),ok=i>=0&&i<o.n.length&&o.img.comp
  c.width=o.w;c.height=o.h;const f=o.off||2;c.getContext('2d').drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h)}
 function applyStyle(){const t=sty();drawWeb(t.web);
  const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none'}
-const mark=()=>{const t=sty();document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
+const mark=()=>{const t=sty();document.querySelectorAll('.opt[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
 function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);applyStyle();mark();pushP(1500)}
 function est(){const t=sty();
  const list=(k,none)=>{const o=SHT[k];return `<div class="grid">${[-1,...o.n.keys()].map(i=>{const u=cut(k,i,k=='web'?240:0);return `<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" onclick="setSty('${k}',${i})"><i style="aspect-ratio:${o.w}/${o.h};${u?`background-image:url(${u})`:''}"></i>${i<0?none:o.n[i]}</button>`}).join('')}</div>`};
  $('#v').innerHTML=`<div class="card"><small id="ps">${gp()&&slug()?'Tus estilos se guardan en la nube con tus datos.':'Para guardar tus estilos en la nube, entra con tu código en la pestaña Entrenador.'}</small></div>
  <div class="card"><b>Caja del Pokémon</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
- <div class="card"><b>Fondo de la web</b><br><small>${SHT.web.fail?'⚠ No se ha podido cargar images/backgroundsscaled.png':SHT.web.img.naturalWidth?'Imagen: images/backgroundsscaled.png ('+SHT.web.img.naturalWidth+' × '+SHT.web.img.naturalHeight+' px)':'Cargando images/backgroundsscaled.png…'}</small>${list('web','Blanco')}</div>`}
+ <div id="avcard"></div>
+ <div class="card"><b>Fondo de la web</b><br><small>${SHT.web.fail?'⚠ No se ha podido cargar images/backgroundsscaled.png':SHT.web.img.naturalWidth?'Imagen: images/backgroundsscaled.png ('+SHT.web.img.naturalWidth+' × '+SHT.web.img.naturalHeight+' px)':'Cargando images/backgroundsscaled.png…'}</small>${list('web','Blanco')}</div>`;avUI()}
 function rec(){
  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
  const av=S.roster.filter(x=>!away(x.u));
@@ -348,7 +357,7 @@ function caj(){
   e.style.transform=`translate(-50%,-100%) scaleX(${x>old?-1:1})`;px[k]=x});
  mv();tmr=setInterval(mv,3200);}
 function ent(){
- $('#v').innerHTML=`<div class="card"><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>
+ $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
  <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`;
  bkp();
 }
@@ -484,7 +493,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
  if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.earn=o.earn||0;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.ts=o.ts;ch=true}
- if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')mark()}
+ if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
  wr('p5d',S);return ch}
 async function pullP(){
  const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return false;
@@ -649,6 +658,55 @@ function jueSl(){clearInterval(SL.ci);
  for(let r=0;r<3;r++)slDraw(r);slFit();slInfo();slMsg('');
  const cl=()=>{if(!$('#slcl')){clearInterval(SL.ci);return}SL.fr^=1;const u='images/tragaperras/'+(SL.mood||'clefairy')+(SL.fr+1)+'.png';$('#slcl').src=u;$('#slcr').src=u};cl();SL.ci=setInterval(cl,550)}
 addEventListener('resize',slFit);
+
+// ---- icono de entrenador: images/iconosentrenador.png (hoja completa 800x948, o la recortada de 760x160 sin Custom) ----
+const AVY=[2,44,86,128,172,214,256,300,344,388,432,474,516,560,602,646,690,734,776,818,862,906];
+const AVN=69; // 3 filas de 19 + 12 de la cuarta (sin el Centro Pokémon ni el regalo)
+const AVSH=[[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[5,7],[5,8],[5,9],[5,10],[5,11],[5,12],[5,13],[7,9]];
+const AVAC=[...Array(6).keys()].map(i=>[5,14+i]).concat([...Array(18).keys()].map(i=>[6,1+i]),[...Array(9).keys()].map(i=>[22,1+i]));
+const AVHT=[[...Array(19).keys()].map(i=>[14,1+i]).concat([...Array(9).keys()].map(i=>[15,1+i])),[...Array(19).keys()].map(i=>[21,1+i])];
+const AVHS=[[
+ k=>[[11,1+2*k],[11,2+2*k]],
+ k=>[[[11,11],[11,12]],[[11,13],[11,14]],[[11,15],[11,16]],[[11,17],[11,18]],[[11,19],[12,1]]][k],
+ k=>[[12,2+2*k],[12,3+2*k]],
+ k=>[[[12,12],[12,13]],[[12,14],[12,15]],[[12,16],[12,17]],[[12,18],[12,19]],[[13,1],[13,2]]][k],
+ k=>[[13,3+2*k],[13,4+2*k]],
+ k=>[null,[13,13+k]]],[
+ k=>[[18,1+2*k],[18,2+2*k]],
+ k=>[[[18,11],[18,12]],[[18,13],[18,14]],[[18,15],[18,16]],[[18,17],[18,18]],[[18,19],[19,1]]][k],
+ k=>[[19,2+2*k],[19,3+2*k]],
+ k=>[[[19,12],[19,13]],[[19,14],[19,15]],[[19,16],[19,17]],[[19,18],[19,19]],[[20,1],[20,2]]][k]]];
+const AVD={t:'c',g:0,sk:0,ey:0,st:0,hc:0,sh:0,ht:0,ac:0};
+const AVM=[['g','Modelo',()=>2],['sk','Piel',()=>3],['ey','Ojos',()=>6],['st','Pelo',a=>AVHS[a.g].length],['hc','Color de pelo',()=>5],['sh','Camiseta',()=>AVSH.length],['ht','Sombrero',a=>AVHT[a.g].length+1],['ac','Accesorio',()=>AVAC.length+1]];
+let AVK=null,AVF=false;const AVI=new Image(),AVC={};
+AVI.onload=()=>{try{const c=document.createElement('canvas');c.width=AVI.naturalWidth;c.height=AVI.naturalHeight;const x=c.getContext('2d');x.drawImage(AVI,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i]==0&&p[i+1]==255&&p[i+2]==80)p[i+3]=0;x.putImageData(d,0,0);
+ AVF=c.width>=800&&c.height>=900;AVK=c;if(cur=='ent')ent();if(cur=='est')est()}catch(e){AVK=false;if(cur=='est')avUI()}};
+AVI.onerror=()=>{AVK=false;if(cur=='est')avUI()};AVI.src='images/iconosentrenador.png';
+function avLayers(a){if(a==null)return[];
+ if(typeof a=='number')return a>=0&&a<AVN?[a<57?[Math.floor(a/19)+1,a%19+1]:[4,a-56]]:[];
+ if(!AVF)return[];
+ const b=a.g,L=[AVSH[a.sh%AVSH.length]],h=AVHS[b][a.st%AVHS[b].length](a.hc%5),hat=a.ht>0?AVHT[b][a.ht-1]:null;
+ if(h[0])L.push(h[0]);L.push(b?[17,1+a.sk]:[9,1+a.sk],b?[16,1+a.ey]:[8,1+a.ey],h[1]);if(!b)L.push([10,1+a.hc%5]);
+ if(hat){L.push(hat);if(a.ac>0)L.push(AVAC[a.ac-1])}return L}
+function avURL(a){if(a==null||!AVK)return '';const key=JSON.stringify(a);if(key in AVC)return AVC[key];
+ const L=avLayers(a);if(!L.length)return '';
+ const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');
+ L.forEach(([r,k])=>AVF?x.drawImage(AVK,2+42*(k-1),AVY[r-1],40,40,0,0,40,40):x.drawImage(AVK,40*(k-1),40*(r-1),40,40,0,0,40,40));return AVC[key]=c.toDataURL()}
+function avBox(a,z){const u=avURL(a);return u?`<img class="avp" alt="" src="${u}" style="width:${40*z}px;height:${40*z}px">`:''}
+function avSet(a){const t=sty();t.av=a;S.est=t;S.et=Date.now();wr('p5d',S);pushP();avUI()}
+function avStep(k,d){const t=sty(),a=Object.assign({},AVD,t.av&&t.av.t=='c'?t.av:{}),m=AVM.find(x=>x[0]==k),N=m[2](a);
+ a[k]=(a[k]+d+N)%N;if(k=='g'){a.st=0;a.ht=0;a.ac=0}if(!a.ht)a.ac=0;avSet(a)}
+function avUI(){const el=$('#avcard');if(!el)return;const a=sty().av,c=a&&typeof a=='object';
+ if(AVK===false){el.innerHTML='<div class="card"><b>Icono de entrenador</b><br><small>⚠ No se ha podido cargar images/iconosentrenador.png</small></div>';return}
+ if(!AVK){el.innerHTML='<div class="card"><b>Icono de entrenador</b><br><small>Cargando…</small></div>';return}
+ const js_=o=>JSON.stringify(o).replace(/"/g,'&quot;');
+ const opts=`<button class="opt ${a==null||a===-1?'on':''}" onclick="avSet(-1)">Ninguno</button>`+(AVF?`<button class="opt ${c?'on':''}" onclick="avSet(${js_(c?a:AVD)})"><img alt="" src="${avURL(c?a:AVD)}"><span>Custom</span></button>`:'')+[...Array(AVN).keys()].map(n=>`<button class="opt ${a===n?'on':''}" onclick="avSet(${n})" aria-label="Icono ${n+1}"><img alt="" src="${avURL(n)}"></button>`).join('');
+ let ed='';
+ if(c&&AVF){ed=`<div class="ave">${avBox(a,3)}<div style="flex:1;min-width:0">${AVM.map(([k,n,cnt])=>{
+  const N=cnt(a),v=k=='g'?['Chica','Chico'][a.g]:(k=='ht'||k=='ac')?(a[k]?a[k]+' / '+(N-1):'ninguno'):(a[k]+1)+' / '+N,off=k=='ac'&&!a.ht;
+  return `<div class="avm ${off?'off':''}"><button class="t" onclick="avStep('${k}',-1)">&lt;</button><span class="avl"><b>${n}</b><small>${off?'necesita sombrero':v}</small></span><button class="t" onclick="avStep('${k}',1)">&gt;</button></div>`}).join('')}</div></div>`}
+ el.innerHTML=`<div class="card"><b>Icono de entrenador</b><br><small>Se ve en tu caja de la pestaña Entrenador.${AVF?' Elige uno hecho o crea el tuyo en Custom.':' Para crear el tuyo (Custom) hace falta la hoja completa en images/iconosentrenador.png.'}</small>${ed}<div class="avg">${opts}</div></div>`}
 go('rec');
 setInterval(()=>{if(!S.cred||document.hidden||cur=='ent')return;const b=JSON.stringify([S.roster,S.mdm]);sync().then(ok=>{if(ok&&JSON.stringify([S.roster,S.mdm])!==b&&['rec','caj','eg','bol'].includes(cur))go(cur)})},120000);
 (async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
