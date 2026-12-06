@@ -152,7 +152,7 @@ const tic=n=>{if(TIOK[n]===null)return '';const f='images/'+encodeURI(TIOK[n]||c
  return `<img alt="" src="${TRIM[f]||f}" onload="if(!this.src.startsWith('data:')){TIOK['${n}']=decodeURI(this.getAttribute('src')).slice(7,-4);fitIcon(this)}" onerror="tif(this,'${n}')">`};
 function tif(e,n){const c=cand(n),k=(+e.dataset.s||0)+1;if(k<c.length){e.dataset.s=k;e.src='images/'+encodeURI(c[k])+'.png'}else{TIOK[n]=null;e.remove()}}
 const JH=[3,6,9];let EH=3;const ESEL=new Set();
-const rew=(h,n)=>({m:h*n*25,s:Math.floor(h*n/3),md:Math.floor(h*n/9),l:Math.floor(h*n/27),a:h==3?1:h==6?3:5});
+const rew=(h,n)=>({m:h*n*25,s:Math.floor(h*n/3)*BM,md:Math.floor(h*n/9)*BM,l:Math.floor(h*n/27)*BM,a:h==3?1:h==6?3:5});
 const away=u=>!!(S.job&&S.job.u.includes(u));
 const jdone=()=>!!S.job&&Date.now()>=S.job.t+S.job.h*3600000;
 const mon=n=>D.money&&D.money[n]!=null?D.money[n]:3000;
@@ -190,7 +190,7 @@ function eg(){
   document.querySelectorAll('#egl input').forEach(c=>{c.disabled=!c.checked&&n>=5})};
  document.querySelectorAll('#egl input').forEach(c=>c.onchange=()=>{c.checked?ESEL.add(c.dataset.u):ESEL.delete(c.dataset.u);upd()});
  upd();$('#egs').onclick=egStart}
-const MAXP=300,HT=[10,50,100,150,200];
+const MAXP=1000,HT=[30,100,250,500,750],BM=3;const bm=r=>{r.s*=BM;r.m*=BM;r.l*=BM;return r};
 const nh=p=>HT.filter(t=>p>=t).length;
 const stat=u=>{const s=S.st[u]||(S.st[u]={});s.p=Math.min(MAXP,+s.p||0);return s};
 const hearts=p=>{const n=nh(p),g=p>=MAXP;let h='';for(let k=0;k<5;k++)h+=`<img class="hi" src="images/${g?'corazondorado':k<n?'corazon':'corazonvacio'}.png" alt="">`;return h};
@@ -270,11 +270,11 @@ function jueQ(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 5 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
  <div id="qa" style="text-align:center;min-height:130px;padding:10px"></div><div id="qo"></div><div id="qm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="qs">Jugar</button></div></div>
- <div class="card"><small>Premios: 1 baya pequeña cada 3 aciertos, mediana cada 6 y grande con 10 (con 1 acierto ya ganas una pequeña). Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios: 1 baya pequeña cada 3 aciertos, mediana cada 6 y grande con 10 (con 1 acierto ya ganas una pequeña). Las bayas ganadas se triplican. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  $('#qs').onclick=()=>{$('#qs').style.display='none';let n=0,ok=0,lock=false;
   const fin=()=>{const r={s:Math.max(ok>0?1:0,Math.floor(ok/3)),m:Math.floor(ok/6),l:Math.floor(ok/10)};
-   S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(ok>(S.hq||0))S.hq=ok;touch();
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(ok>(S.hq||0))S.hq=ok;touch();
    $('#hq').textContent=S.hq;inv();$('#qa').innerHTML='';$('#qo').innerHTML='';
    $('#qm').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
    $('#qs').textContent='Jugar otra vez';$('#qs').style.display=''};
@@ -294,7 +294,7 @@ function jueMe(){
  $('#gg').innerHTML=`<div class="card"><b>${MI()}Memorama Pokémon</b><br><small>Destapa las cartas de dos en dos y encuentra las 8 parejas en los menos intentos posibles. Récord: <b id="hm">${S.hm||'—'}</b></small>
  <div class="memo" id="mg"></div><div id="mm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="ms_">Jugar</button></div></div>
- <div class="card"><small>Premios al completar el tablero: 1 baya pequeña (2 con 20 intentos o menos), 1 mediana con 15 o menos y 1 grande con 11 o menos. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios al completar el tablero: 1 baya pequeña (2 con 20 intentos o menos), 1 mediana con 15 o menos y 1 grande con 11 o menos. Las bayas ganadas se triplican. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const back='<img src="images/juegos/UnownInterrogacion.png" alt="?">';
  $('#mg').innerHTML=('<button disabled>'+back+'</button>').repeat(16);
@@ -307,7 +307,7 @@ function jueMe(){
   $('#mg').innerHTML=deck.map((_,k)=>`<button data-k="${k}" aria-label="Carta ${k+1}">${back}</button>`).join('');
   const cards=[...document.querySelectorAll('#mg button')];
   const fin=()=>{const r={s:n<=20?2:1,m:n<=15?1:0,l:n<=11?1:0};
-   S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(!S.hm||n<S.hm)S.hm=n;touch();$('#hm').textContent=S.hm;inv();
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(!S.hm||n<S.hm)S.hm=n;touch();$('#hm').textContent=S.hm;inv();
    $('#mm').innerHTML='¡Completado en '+n+' intentos! Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
    $('#ms_').textContent='Jugar otra vez';$('#ms_').style.display=''};
   cards.forEach((c,k)=>c.onclick=()=>{if(lock||c.classList.contains('up'))return;
@@ -321,7 +321,7 @@ function jueEk(){
  <div id="gm" style="text-align:center;min-height:40px"></div>
  <div style="text-align:center"><button class="b" id="gu">▲</button><br><button class="b" id="gl">◀</button><button class="b" id="gd">▼</button><button class="b" id="gr">▶</button></div>
  <div style="text-align:center"><button class="b" id="gs">Jugar</button></div></div>
- <div class="card"><small>Premios según los puntos: 1 baya pequeña cada 3, mediana cada 8 y grande cada 20 (con 1 punto ya ganas una pequeña). Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios según los puntos: 1 baya pequeña cada 3, mediana cada 8 y grande cada 20 (con 1 punto ya ganas una pequeña). Las bayas ganadas se triplican. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const N=15,C=20,cv=$('#cv'),x=cv.getContext('2d');
  const mv=d=>GM&&GM.set(d);
@@ -345,7 +345,7 @@ function jueEk(){
    $('#gm').textContent='Puntos: '+sc};
   const end=()=>{clearInterval(tmr);GM=null;
    const r={s:Math.max(sc>0?1:0,Math.floor(sc/3)),m:Math.floor(sc/8),l:Math.floor(sc/20)};
-   S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(sc>S.hi)S.hi=sc;touch();
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(sc>S.hi)S.hi=sc;touch();
    $('#hi').textContent=S.hi;inv();
    $('#gm').innerHTML='Fin. Puntos: '+sc+'. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
    $('#gs').textContent='Jugar otra vez';$('#gs').style.display=''};
@@ -706,7 +706,7 @@ const SLMUL=1; // multiplica los premios de la máquina (1 = como en Rojo Fuego)
 const ITM='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
 const PRI=[['bolahumo','Bola Humo',800,'smoke-ball'],['semilla','Semilla Milagro',1000,'miracle-seed'],['carbon','Carbón',1000,'charcoal'],['agua','Agua Mística',1000,'mystic-water'],['flauta','Flauta Amarilla',1600,'yellow-flute'],['mt23','MT23 Cola Férrea',3500,'tm-steel'],['mt13','MT13 Rayo Hielo',4000,'tm-ice'],['mt24','MT24 Rayo',4000,'tm-electric'],['mt35','MT35 Lanzallamas',4000,'tm-fire'],['mt30','MT30 Bola Sombra',4500,'tm-ghost']];
 const PRM=[[63,180],[35,500],[147,2800],[123,5500],[137,9999]];
-const PRB=[['s',50],['m',100],['l',250]];
+const PRB=[['s',30],['m',60],['l',150]];
 const itName=id=>id.startsWith('pk')?'Vale: '+NAMES[+id.slice(2)-1]:((PRI.find(x=>x[0]==id)||[])[1]||id);
 const itIcon=(id,z=1)=>id.startsWith('pk')?ic(+id.slice(2),z):`<img class="ii" alt="" src="${ITM}${(PRI.find(x=>x[0]==id)||[])[3]}.png" onerror="itf(this)">`;
 function itf(e){if(!e.dataset.f){e.dataset.f=1;e.src=ITM+'tm-normal.png'}else e.style.visibility='hidden'}
