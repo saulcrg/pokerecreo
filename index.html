@@ -156,7 +156,8 @@ const rew=(h,n)=>({m:h*n*25,s:Math.floor(h*n/3),md:Math.floor(h*n/9),l:Math.floo
 const away=u=>!!(S.job&&S.job.u.includes(u));
 const jdone=()=>!!S.job&&Date.now()>=S.job.t+S.job.h*3600000;
 const mon=n=>D.money&&D.money[n]!=null?D.money[n]:3000;
-const dinero=()=>Math.max(0,(S.mdm==null?3000:+S.mdm)+(+S.earn||0));
+const MAXM=9999999;
+const dinero=()=>Math.min(MAXM,Math.max(0,(S.mdm==null?3000:+S.mdm)+(+S.earn||0)));
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min '+String(s%60).padStart(2,'0')+' s'};
 const rtxt=r=>[r.m+'P',[[r.s,BER[0]],[r.md,BER[1]],[r.l,BER[2]]].filter(x=>x[0]>0).map(x=>bi(x[1])+' ×'+x[0]).join(' ')||null,'afecto +'+r.a+' a cada Pokémon'].filter(Boolean).join(' · ');
 function bol(){const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
@@ -379,9 +380,10 @@ function dm(){
   return}
  capD();let nc=0;pls().forEach(n=>{if(!D.codes[n]){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
- ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · ${mon(n)}P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
+ ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
  ${op?`<small>Código secreto: <b>${esc(D.codes[n]||'')}</b></small><br>
- <input id="mo_${i}" type="number" min="1" placeholder="Cantidad de dinero"><button class="b" onclick="dmo(${i},1)">＋ Sumar</button><button class="b" onclick="dmo(${i},-1)">− Restar</button>
+ <div>Dinero del jugador: <b id="mt_${i}">${tot(n)}</b>P <button class="b" onclick="dmr()">↻</button><br><small id="mn_${i}">Calculando…</small></div>
+ <input id="mo_${i}" type="number" min="0" placeholder="Cantidad de dinero"><button class="b" onclick="dmo(${i},1)">＋ Sumar</button><button class="b" onclick="dmo(${i},-1)">− Restar</button><button class="b" onclick="dms(${i})">＝ Fijar total</button>
  ${D.players[n].map((p,k)=>`<div>${ic(p.i,1)} ${esc(p.k?p.k+' ('+nm(p)+')':nm(p))} Nv.${lv(p)}${gi(p)}
   <button class="b" onclick="dlv(${i},${k},1)">⬆ Nv</button> <button class="b" onclick="dlv(${i},${k},-1)">⬇ Nv</button> <button class="b" onclick="dgn(${i},${k})">⚥ Género</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}</div>`).join('')}
  <input id="a_${i}" placeholder="Nº de Pokédex (ej. 25)" inputmode="numeric"><input id="k_${i}" placeholder="Mote (opcional)"><input id="l_${i}" type="number" placeholder="Nivel" value="5">
@@ -539,7 +541,7 @@ function eq(){
   <img class="eqv" alt="" src="${u}" style="left:${sel?-1:0}px;top:${sel?-2:0}px;width:${r[2]}px;height:${r[3]}px">
   <span class="eqv" style="left:-3px;top:-4px">${ic(p.i,30/34)}</span>
   ${ho?`<span class="eqv" style="left:14px;top:17px">${eqIt(ho)}</span>`:''}
-  <span class="eqn" style="left:30px;top:3px">${esc(p.k||nm(p))}</span>
+  <span class="eqn" style="left:30px;top:7px">${esc(p.k||nm(p))}</span>
   ${num(l,23,31)}${g=='N'?'':`<img class="eqv" alt="" src="${eqG(g)}" style="left:${23+8*String(l).length+3}px;top:29px;width:8px;height:11px">`}
   ${num(h,84,31,1)}${num(h,92,31)}</div>`}).join('');
  const sp=T[EQ.sel];let info='<small>Pulsa un hueco vacío para añadir un Pokémon de tus cajas, o un Pokémon para ver sus opciones.</small>';
@@ -562,7 +564,8 @@ async function getJ(){
 const gp=()=>rd('p5gp',null)||gh();
 const ghU=(c,p)=>'https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/'+p;
 const ghH=c=>({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'});
-const slug=()=>(S.player||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slugOf=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slug=()=>slugOf(S.player);
 const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
 function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
@@ -602,7 +605,7 @@ function bkp(){
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
- setDs(window.dsx||'');dmBoot();
+ setDs(window.dsx||'');dmBoot();dmRefresh();
  $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube.')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
  setSt(window.gst||'');
  $('#gsv').onclick=async()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});wr('p5gd',{t:$('#dt').value.trim(),o:$('#dto').value.trim(),r:$('#dtr').value.trim()});setSt('Guardado.');cfgDM()};
@@ -611,7 +614,25 @@ function dbkp(){
  $('#dbk').onclick=()=>dl('pokerecreo-DM.json',{tipo:'dm',D});
  $('#drf').onchange=e=>ul(e.target,'dm',o=>{if(!o.D||typeof o.D.players!=='object')throw 0;D=o.D;D.codes=D.codes||{};D.money=D.money||{};sv();dm()},$('#drm'))}
 function dtg(i){const n=pls()[i];OPEN[n]=!OPEN[n];wr('p5open',OPEN);dm()}
-function dmo(i,sg){const n=pls()[i],v=parseInt(g('mo_'+i).value,10);if(!(v>0))return;D.money[n]=mon(n)+sg*v;sv();dm()}
+const DE={};
+async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;const k=DE[n];if(!force&&k&&Date.now()-k.t<45000)return k.e;
+ try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+  if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
+  if(!r.ok)throw new Error('GitHub '+r.status);
+  const x=await readP(r),e=+x.o.earn||0;DE[n]={e,t:Date.now()};return e}catch(e){return null}}
+const ek=n=>DE[n]?DE[n].e:0;
+const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
+function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
+ if(h)h.textContent=tot(n);if(t)t.textContent=tot(n);
+ if(m)m.textContent=DE[n]?(DE[n].nf?'Aún no hay datos de progreso del jugador: se usa solo lo que le has dado ('+mon(n)+').':'= '+mon(n)+' que le has dado '+(ek(n)>=0?'+ ':'− ')+Math.abs(ek(n))+' que ha ganado o gastado él (encargos, fichas).'):(gd().t?'No se pudo leer el progreso del jugador: se muestra solo lo que le has dado ('+mon(n)+').':'Falta el token de datos en este dispositivo: se muestra solo lo que le has dado ('+mon(n)+').')}
+async function dmRefresh(force){let fix=false;for(let i=0;i<pls().length;i++){const n=pls()[i];if(!n)continue;await dmEarn(n,force);
+  if(DE[n]){const b=+mon(n),e=ek(n);let nb=b;if(!isFinite(nb))nb=3000;if(nb+e<0)nb=-e;if(nb+e>MAXM)nb=MAXM-e;if(nb!==b){D.money[n]=nb;fix=true}}dmShow(i)}
+ if(fix){sv()}}
+function dmr(){Object.keys(DE).forEach(k=>delete DE[k]);dmRefresh(true)}
+async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v>0))return;
+ await dmEarn(n,true);const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt-ek(n);sv();dm()}
+async function dms(i){const n=pls()[i],r=g('mo_'+i).value;if(r===''||!isFinite(+r))return;const v=Math.min(MAXM,Math.max(0,Math.floor(+r)));
+ await dmEarn(n,true);D.money[n]=v-ek(n);sv();dm()}
 function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];delete D.players[n];sv();dm()}
 function drm(i,k){D.players[pls()[i]].splice(k,1);sv();dm()}
 function dad(i){
