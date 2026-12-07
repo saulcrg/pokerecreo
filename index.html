@@ -182,17 +182,19 @@ const jdone=()=>!!S.job&&Date.now()>=S.job.t+S.job.h*3600000;
 const mon=n=>D.money&&D.money[n]!=null?D.money[n]:3000;
 const MAXM=9999999;
 const DEV=(()=>{let d=null;try{d=localStorage.getItem('p5dev')}catch(e){}if(!d){d=Math.random().toString(36).slice(2,8);try{localStorage.setItem('p5dev',d)}catch(e){}}return d})();
-const earnOf=o=>o.led?Object.values(o.led).reduce((a,x)=>a+(+x.v||0),0):(+o.earn||0);
-function addEarn(d){S.led=S.led||{};const e=S.led[DEV]||(S.led[DEV]={v:0,t:0});e.v+=d;e.t=Date.now();S.earn=earnOf(S)}
-if(!S.led){S.led={};if(+S.earn)S.led._={v:+S.earn,t:1}}S.earn=earnOf(S);
+// el DM reinicia el dinero de un jugador con una 'época' nueva: solo cuentan las ganancias de la época actual
+const earnOf=(o,ep)=>{ep=+ep||0;return o.led?Object.values(o.led).reduce((a,x)=>a+((+x.e||0)===ep?(+x.v||0):0),0):(ep?0:(+o.earn||0))};
+function addEarn(d){S.led=S.led||{};const ep=+S.ep||0;let e=S.led[DEV];if(!e||(+e.e||0)!==ep)e=S.led[DEV]={v:0,t:0,e:ep};e.v+=d;e.t=Date.now();S.earn=earnOf(S,S.ep)}
+if(!S.led){S.led={};if(+S.earn)S.led._={v:+S.earn,t:1}}S.earn=earnOf(S,S.ep);
 const dinero=()=>Math.min(MAXM,Math.max(0,(S.mdm==null?3000:+S.mdm)+(+S.earn||0)));
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min '+String(s%60).padStart(2,'0')+' s'};
 const rtxt=r=>[r.m+'P',[[r.s,BER[0]],[r.md,BER[1]],[r.l,BER[2]]].filter(x=>x[0]>0).map(x=>bi(x[1])+' ×'+x[0]).join(' ')||null,'afecto +'+r.a+' a cada Pokémon'].filter(Boolean).join(' · ');
 async function bolSync(){const m=$('#bsm');if(m)m.textContent='Sincronizando…';
  try{await sync();await pullP();pushP(0);window.bsm='✔ Sincronizado a las '+new Date().toLocaleTimeString()}catch(e){window.bsm='⚠ '+e.message}
  if(cur=='bol')bol()}
-function bol(){const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
- $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>El dinero se actualiza con lo que te da tu DM y con los Poké encargos. Las fichas se compran en la Tragaperras (pestaña Juegos).</small>
+function bolAuto(){if(!S.cred||Date.now()-(window.bsl||0)<20000)return;window.bsl=Date.now();const b=JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length]);sync().then(ok=>{if(ok&&cur=='bol'&&JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length])!==b)bol()})}
+function bol(){bolAuto();const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
+ $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small><br><small>El dinero se actualiza con lo que te da tu DM y con los Poké encargos. Las fichas se compran en la Tragaperras (pestaña Juegos).</small>
  ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en la pestaña Entrenador con tu nombre y código.</small>'}
  <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(window.bsm||'')}</small></div>
  <div class="card"><b>Objetos</b>${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b>${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
@@ -446,7 +448,7 @@ async function seal(n,c,obj){const key=await crypto.subtle.importKey('raw',await
 async function unseal(n,c,blob){const [a,b]=blob.split('.'),key=await crypto.subtle.importKey('raw',await kdf(n,c,'enc'),'AES-GCM',false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Ub(a)},key,Ub(b))))}
 async function buildJ(){const d=rd('p5gd',null),j=[];
- for(const n of pls()){const cd=D.codes[n],e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n)};
+ for(const n of pls()){const cd=D.codes[n],e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n)};
   if(d&&d.t&&d.o&&d.r)e.d=await seal(n,cd,{t:d.t,o:d.o,r:d.r});j.push(e)}
  return j}
 async function sync(){
@@ -455,7 +457,7 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos.');return false}
-  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);window.jt=o.t;if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
@@ -631,10 +633,11 @@ function eq(){
 function dlv(i,k,sg){const p=D.players[pls()[i]][k];p.l=Math.min(LVMAX,Math.max(1,lv(p)+(sg||1)));sv();dm()}
 function dgn(i,k){const p=D.players[pls()[i]][k],c=gen(p);p.g=c=='M'?'F':c=='F'?'N':'M';sv();dm()}
 async function getJ(){
- const g=guess();
- if(g[0]&&g[1]){try{const r=await fetch('https://api.github.com/repos/'+g[0]+'/'+g[1]+'/contents/jugadores.json?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok){const o=await r.json();if(o&&o.tipo==='jugadores')return o}}catch(e){}}
+ const g=guess(),tk=(typeof gp=='function'&&gp())||null;
+ if(g[0]&&g[1]){for(const au of (tk&&tk.t?[1,0]:[0])){try{const H={Accept:'application/vnd.github.raw+json'};if(au)H.Authorization='Bearer '+tk.t;
+  const r=await fetch('https://api.github.com/repos/'+g[0]+'/'+g[1]+'/contents/jugadores.json?t='+Date.now(),{headers:H,cache:'no-store'});if(r.ok){const o=await r.json();if(o&&o.tipo==='jugadores'){window.jsrc='api';return o}}}catch(e){}}}
  const r=await fetch(new URL('jugadores.json',location.href).href+'?t='+Date.now(),{cache:'no-store'});
- if(!r.ok)throw new Error('el DM aún no ha publicado jugadores.json (HTTP '+r.status+')');return r.json()}
+ if(!r.ok)throw new Error('el DM aún no ha publicado jugadores.json (HTTP '+r.status+')');window.jsrc='web';return r.json()}
 const gp=()=>rd('p5gp',null)||gh();
 const ghU=(c,p)=>'https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/'+p;
 const ghH=c=>({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'});
@@ -645,7 +648,7 @@ function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
- {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S);if(S.earn!==e0)ch=true}
+ {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
  if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
@@ -695,14 +698,14 @@ async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;cons
  try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
   if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
   if(!r.ok)throw new Error('GitHub '+r.status);
-  const x=await readP(r),e=earnOf(x.o);DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[]};return e}catch(e){return null}}
-const ek=n=>DE[n]?DE[n].e:0;
+  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[]};return e}catch(e){return null}}
+const ek=n=>DE[n]?DE[n].e:0;const epOf=n=>(D.ep&&+D.ep[n])||0;
 const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
 function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
  if(h)h.textContent=tot(n);if(t)t.textContent=tot(n);
  if(m)m.textContent=DE[n]?(DE[n].nf?'Aún no hay datos de progreso del jugador: se usa solo lo que le has dado ('+mon(n)+').':'= '+mon(n)+' que le has dado '+(ek(n)>=0?'+ ':'− ')+Math.abs(ek(n))+' que ha ganado o gastado él (encargos, fichas)'+(DE[n].ts?'. Último guardado del jugador: '+new Date(DE[n].ts).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'.'):(gd().t?'No se pudo leer el progreso del jugador: se muestra solo lo que le has dado ('+mon(n)+').':'Falta el token de datos en este dispositivo: se muestra solo lo que le has dado ('+mon(n)+').')}
 async function dmRefresh(force){let fix=false;for(let i=0;i<pls().length;i++){const n=pls()[i];if(!n)continue;await dmEarn(n,force);
-  if(DE[n]){const b=+mon(n),e=ek(n);let nb=b;if(!isFinite(nb))nb=3000;if(nb+e<0)nb=-e;if(nb+e>MAXM)nb=MAXM-e;if(nb!==b){D.money[n]=nb;fix=true}}dmShow(i)}
+  dmShow(i)}
  if(dmTr())fix=true;
  if(fix){sv();if(cur=='dm')dm()}}
 // los intercambios terminados se pasan a la lista del DM (una sola vez cada uno)
@@ -715,10 +718,11 @@ function dmTr(){D.trd=D.trd||[];let ch=false;const L=[];
  return ch}
 function dmr(){Object.keys(DE).forEach(k=>delete DE[k]);dmRefresh(true)}
 async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v>0))return;
- await dmEarn(n,true);const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt-ek(n);sv();dm()}
+ const r=await dmEarn(n,true);if(r===null){setDs('⚠ No se pudo leer el dinero actual de '+n+'. Inténtalo de nuevo.');return}
+ const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
 async function dms(i){const n=pls()[i],r=g('mo_'+i).value;if(r===''||!isFinite(+r))return;const v=Math.min(MAXM,Math.max(0,Math.floor(+r)));
- await dmEarn(n,true);D.money[n]=v-ek(n);sv();dm()}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];delete D.players[n];sv();dm()}
+ D.money[n]=v;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];delete D.players[n];sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]\d?)?$/);
