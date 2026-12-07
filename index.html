@@ -106,7 +106,7 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .gn{height:11px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:4px}
 .eqs{position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .eqv{position:absolute;pointer-events:none;image-rendering:pixelated}
-.eqn{position:absolute;white-space:nowrap;overflow:hidden;max-width:92px;font-size:10px;line-height:1;color:#fff;text-shadow:1px 1px 0 #3a3a52;pointer-events:none}
+.eqn{position:absolute;white-space:nowrap;font-size:10px;line-height:10px;height:10px;color:#fff;text-shadow:1px 1px 0 #3a3a52;pointer-events:none}
 #eqs img,#eqs i{image-rendering:pixelated}
 .bxh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
 .bxh button.b{margin:0;padding:8px 14px}
@@ -521,19 +521,25 @@ const gen=p=>p.g||gdef(p);
 function capD(){let ch=false;for(const n of pls())for(const p of D.players[n])if((+p.l||1)>LVMAX){p.l=LVMAX;ch=true}if(ch)sv();return ch}
 const EQI=new Image(),EQC={};let EQR=false,EQE=false;
 EQI.onload=()=>{EQR=true;if(cur=='eq')eq();else if(cur=='rec'||cur=='eg')go(cur)};EQI.onerror=()=>{EQE=true;if(cur=='eq')eq()};EQI.src='images/equipo.png';
-function eqCut(key,x,y,w,h,mode){if(key in EQC)return EQC[key];if(!EQR)return null;
+function eqCut(key,x,y,w,h,mode,er){if(key in EQC)return EQC[key];if(!EQR)return null;
  try{const c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d');t.drawImage(EQI,x,y,w,h,0,0,w,h);
   if(mode){const d=t.getImageData(0,0,w,h),a=d.data;
    const st=[];const wh=i=>a[i]>=248&&a[i+1]>=248&&a[i+2]>=248,seen=new Uint8Array(w*h);
    for(let i=0;i<w;i++){st.push(i,(h-1)*w+i)}for(let j=0;j<h;j++){st.push(j*w,j*w+w-1)}
    while(st.length){const p=st.pop();if(seen[p]||!wh(p*4))continue;seen[p]=1;a[p*4+3]=0;const px=p%w,py=(p/w)|0;
     if(px>0)st.push(p-1);if(px<w-1)st.push(p+1);if(py>0)st.push(p-w);if(py<h-1)st.push(p+w)}
+   if(er)for(let yy=0;yy<er[3];yy++)for(let xx=0;xx<er[2];xx++){const i=((er[1]+yy)*w+er[0]+xx)*4;a[i]=er[4];a[i+1]=er[5];a[i+2]=er[6];a[i+3]=255}
    t.putImageData(d,0,0)}
   return EQC[key]=c.toDataURL()}catch(e){return EQC[key]=null}}
 const EQD=[390,399,407,416,425,434,443,452,461,470];
 function eqDig(){if('dg' in EQC)return EQC.dg;if(!EQR)return null;
  try{const c=document.createElement('canvas');c.width=80;c.height=7;const t=c.getContext('2d');EQD.forEach((x,d)=>t.drawImage(EQI,x,232,8,7,d*8,0,8,7));
   const im=t.getImageData(0,0,80,7),a=im.data;for(let i=0;i<a.length;i+=4)if(a[i]>240&&a[i+1]<30&&a[i+2]<30)a[i+3]=0;t.putImageData(im,0,0);return EQC.dg=c.toDataURL()}catch(e){return EQC.dg=null}}
+function eqSlash(){if('sl' in EQC)return EQC.sl;if(!EQR)return null;
+ try{const c=document.createElement('canvas');c.width=7;c.height=7;const t=c.getContext('2d');t.drawImage(EQI,468,96,7,7,0,0,7,7);const d=t.getImageData(0,0,7,7),a=d.data;
+  for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-91)+Math.abs(a[i+1]-118)+Math.abs(a[i+2]-202)<20)a[i+3]=0;t.putImageData(d,0,0);return EQC.sl=c.toDataURL()}catch(e){return EQC.sl=null}}
+const PV={o:{d:[0,0],e:[84,32,91,118,202]},f:{d:[0,0],e:[84,32,91,118,202]},os:{d:[-1,-3],e:[85,35,123,177,229]},fs:{d:[0,-3],e:[84,35,123,177,229]}};
+function eqNames(){document.querySelectorAll('#eqs .eqn').forEach(e=>{e.style.transform='';const w=e.offsetWidth;if(w>66){e.style.transformOrigin='0 0';e.style.transform='scaleX('+(66/w)+')'}})}
 const eqG=g=>eqCut(g=='M'?'gm':'gf',342,g=='M'?247:272,8,11,'f');
 const gi=p=>{const g=gen(p);if(g=='N')return '';const u=eqG(g);
  return u?`<img class="gn" alt="${g=='M'?'♂':'♀'}" src="${u}">`:`<b style="color:${g=='M'?'#3b82f6':'#e0245e'}">${g=='M'?'♂':'♀'}</b>`};
@@ -595,14 +601,14 @@ function eq(){
  const num=(n,x,y,r)=>{const t=String(n),L=r?x-8*t.length:x;return [...t].map((c,j)=>`<i class="eqv" style="left:${L+8*j}px;top:${y}px;width:8px;height:7px;background:url(${dg}) -${8*c}px 0"></i>`).join('')};
  const slots=EQS.map(([sx,sy],k)=>{const p=T[k],pos=`left:${sx}px;top:${sy}px;width:126px;height:44px`;
   if(!p)return (k==0&&bl?`<i class="eqv" style="${pos};background:url(${bl})"></i>`:'')+`<div class="eqs" style="${pos}" onclick="eqEmpty()"></div>`;
-  const sel=EQ.sel==k,key=(k==0?'f':'o')+(sel?'s':''),r=EQP[key],u=eqCut('p'+key,r[0],r[1],r[2],r[3],'f'),l=lv(p),h=hpOf(l),ho=S.hold[p.u],g=gen(p);
+  const sel=EQ.sel==k,key=(k==0?'f':'o')+(sel?'s':''),r=EQP[key],pv=PV[key],u=eqCut('p'+key,r[0],r[1],r[2],r[3],'f',[pv.e[0],pv.e[1],7,7,pv.e[2],pv.e[3],pv.e[4]]),l=lv(p),h=hpOf(l),ho=S.hold[p.u],g=gen(p);
   return `<div class="eqs" style="${pos};${away(p.u)?'opacity:.55':''}" onclick="eqClick(${k})">
-  <img class="eqv" alt="" src="${u}" style="left:${sel?-1:0}px;top:${sel?-2:0}px;width:${r[2]}px;height:${r[3]}px">
+  <img class="eqv" alt="" src="${u}" style="left:${pv.d[0]}px;top:${pv.d[1]}px;width:${r[2]}px;height:${r[3]}px">
   <span class="eqv" style="left:-3px;top:-4px">${ic(pi(p),30/34)}</span>
-  ${ho?`<span class="eqv" style="left:23px;top:13px">${eqIt(ho,18)}</span>`:''}
-  <span class="eqn" style="left:30px;top:7px">${esc(p.k||nm(p))}</span>
-  ${num(l,23,31)}${g=='N'?'':`<img class="eqv" alt="" src="${eqG(g)}" style="left:${23+8*String(l).length+3}px;top:29px;width:8px;height:11px">`}
-  ${num(h,84,31,1)}${num(h,92,31)}</div>`}).join('');
+  ${ho?`<span class="eqv" style="left:25px;top:9px">${eqIt(ho,18)}</span>`:''}
+  <span class="eqn" style="left:49px;top:6px">${esc(p.k||nm(p))}</span>
+  ${num(l,22,32)}${g=='N'?'':`<img class="eqv" alt="" src="${eqG(g)}" style="left:${22+8*String(l).length+3}px;top:30px;width:8px;height:11px">`}
+  ${num(h,115-8*String(h).length-8,32,1)}<img class="eqv" alt="" src="${eqSlash()}" style="left:${115-8*String(h).length-8}px;top:32px;width:7px;height:7px">${num(h,115-8*String(h).length,32)}</div>`}).join('');
  const sp=T[EQ.sel];let info='<small>Pulsa un hueco vacío para añadir un Pokémon de tus cajas, o un Pokémon para ver sus opciones.</small>';
  if(EQ.pick){const av=S.roster.filter(x=>!S.team.includes(x.u)&&!away(x.u));
   info=`<b>Tus cajas</b> <small>(${T.length}/6 en el equipo)</small>`+(T.length>=6?'<br><small>Tu equipo está completo. Quita a alguien primero.</small>':av.length?`<div style="max-height:260px;overflow:auto">${av.map(x=>`<div class="bg"><span class="bn">${ic(pi(x),1)} ${esc(x.k||nm(x))} <small>Nv. ${lv(x)}</small>${gi(x)}</span><button class="b" onclick="eqAdd('${x.u}')">Añadir</button></div>`).join('')}</div>`:'<br><small>No tienes más Pokémon disponibles.</small>')}
@@ -612,7 +618,7 @@ function eq(){
   if(EQ.itm){const it=Object.entries(S.items||{}).filter(x=>x[1]>0&&!x[0].startsWith('pk')).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
    info+=`<hr><b>Dar un objeto</b>${ho?`<div class="bg"><span class="bn">${itIcon(ho)}${esc(itName(ho))} <small>(lo lleva ahora)</small></span><button class="b" onclick="eqTake()">Quitar</button></div>`:''}`+(it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b><button class="b" onclick="eqGive('${id}')">Dar</button></div>`).join(''):'<br><small>No tienes objetos que dar (los vales del casino no se pueden equipar).</small>')}}
  $('#v').innerHTML=`<div id="eqw" class="eqf"><div id="eqk"><div id="eqs" style="width:256px;height:192px;position:relative;overflow:hidden;transform-origin:0 0;background:url(${bg})">${slots}<div class="eqs" style="left:201px;top:165px;width:54px;height:22px" onclick="eqNone()"></div></div></div></div><div class="card">${info}</div>`;
- eqFit()}
+ eqFit();eqNames();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur=='eq')eqNames()})}
 function dlv(i,k,sg){const p=D.players[pls()[i]][k];p.l=Math.min(LVMAX,Math.max(1,lv(p)+(sg||1)));sv();dm()}
 function dgn(i,k){const p=D.players[pls()[i]][k],c=gen(p);p.g=c=='M'?'F':c=='F'?'N':'M';sv();dm()}
 async function getJ(){
