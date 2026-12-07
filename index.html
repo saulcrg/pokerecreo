@@ -181,17 +181,26 @@ const away=u=>!!(S.job&&S.job.u.includes(u));
 const jdone=()=>!!S.job&&Date.now()>=S.job.t+S.job.h*3600000;
 const mon=n=>D.money&&D.money[n]!=null?D.money[n]:3000;
 const MAXM=9999999;
+const DEV=(()=>{let d=null;try{d=localStorage.getItem('p5dev')}catch(e){}if(!d){d=Math.random().toString(36).slice(2,8);try{localStorage.setItem('p5dev',d)}catch(e){}}return d})();
+const earnOf=o=>o.led?Object.values(o.led).reduce((a,x)=>a+(+x.v||0),0):(+o.earn||0);
+function addEarn(d){S.led=S.led||{};const e=S.led[DEV]||(S.led[DEV]={v:0,t:0});e.v+=d;e.t=Date.now();S.earn=earnOf(S)}
+if(!S.led){S.led={};if(+S.earn)S.led._={v:+S.earn,t:1}}S.earn=earnOf(S);
 const dinero=()=>Math.min(MAXM,Math.max(0,(S.mdm==null?3000:+S.mdm)+(+S.earn||0)));
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min '+String(s%60).padStart(2,'0')+' s'};
 const rtxt=r=>[r.m+'P',[[r.s,BER[0]],[r.md,BER[1]],[r.l,BER[2]]].filter(x=>x[0]>0).map(x=>bi(x[1])+' ×'+x[0]).join(' ')||null,'afecto +'+r.a+' a cada Pokémon'].filter(Boolean).join(' · ');
+async function bolSync(){const m=$('#bsm');if(m)m.textContent='Sincronizando…';
+ try{await sync();await pullP();pushP(0);window.bsm='✔ Sincronizado a las '+new Date().toLocaleTimeString()}catch(e){window.bsm='⚠ '+e.message}
+ if(cur=='bol')bol()}
 function bol(){const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
- $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>El dinero se actualiza con lo que te da tu DM y con los Poké encargos. Las fichas se compran en la Tragaperras (pestaña Juegos).</small></div>
+ $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>El dinero se actualiza con lo que te da tu DM y con los Poké encargos. Las fichas se compran en la Tragaperras (pestaña Juegos).</small>
+ ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en la pestaña Entrenador con tu nombre y código.</small>'}
+ <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(window.bsm||'')}</small></div>
  <div class="card"><b>Objetos</b>${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b>${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
 function egStart(){if(S.job)return;const u=[...ESEL].filter(x=>S.roster.some(r=>r.u==x)).slice(0,5);if(!u.length)return;
  S.job={t:Date.now(),h:EH,u,r:rew(EH,u.length)};ESEL.clear();touch();eg()}
 function egCancel(){if(!confirm('¿Cancelar el encargo? Los Pokémon vuelven sin recompensas.'))return;S.job=null;touch();eg()}
 function egCollect(){const j=S.job;if(!j||!jdone())return;
- S.b.s+=j.r.s;S.b.m+=j.r.md;S.b.l+=j.r.l;S.earn=(+S.earn||0)+j.r.m;
+ S.b.s+=j.r.s;S.b.m+=j.r.md;S.b.l+=j.r.l;addEarn(j.r.m);
  j.u.forEach(u=>{if(S.roster.some(x=>x.u==u)){const q=stat(u);q.p=Math.min(MAXP,q.p+j.r.a)}});
  window.egm='Has recibido '+rtxt(j.r)+'.';S.job=null;touch();eg()}
 function eg(){
@@ -636,7 +645,8 @@ function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.earn=o.earn||0;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
+ {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S);if(S.earn!==e0)ch=true}
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
  wr('p5d',S);return ch}
@@ -654,7 +664,7 @@ async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)ret
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,earn:S.earn||0,coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
@@ -667,7 +677,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.hi=0;S.hq=0;S.hm=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -685,12 +695,12 @@ async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;cons
  try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
   if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
   if(!r.ok)throw new Error('GitHub '+r.status);
-  const x=await readP(r),e=+x.o.earn||0;DE[n]={e,t:Date.now(),tx:(x.o.soc&&x.o.soc.tx)||[]};return e}catch(e){return null}}
+  const x=await readP(r),e=earnOf(x.o);DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[]};return e}catch(e){return null}}
 const ek=n=>DE[n]?DE[n].e:0;
 const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
 function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
  if(h)h.textContent=tot(n);if(t)t.textContent=tot(n);
- if(m)m.textContent=DE[n]?(DE[n].nf?'Aún no hay datos de progreso del jugador: se usa solo lo que le has dado ('+mon(n)+').':'= '+mon(n)+' que le has dado '+(ek(n)>=0?'+ ':'− ')+Math.abs(ek(n))+' que ha ganado o gastado él (encargos, fichas).'):(gd().t?'No se pudo leer el progreso del jugador: se muestra solo lo que le has dado ('+mon(n)+').':'Falta el token de datos en este dispositivo: se muestra solo lo que le has dado ('+mon(n)+').')}
+ if(m)m.textContent=DE[n]?(DE[n].nf?'Aún no hay datos de progreso del jugador: se usa solo lo que le has dado ('+mon(n)+').':'= '+mon(n)+' que le has dado '+(ek(n)>=0?'+ ':'− ')+Math.abs(ek(n))+' que ha ganado o gastado él (encargos, fichas)'+(DE[n].ts?'. Último guardado del jugador: '+new Date(DE[n].ts).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'.'):(gd().t?'No se pudo leer el progreso del jugador: se muestra solo lo que le has dado ('+mon(n)+').':'Falta el token de datos en este dispositivo: se muestra solo lo que le has dado ('+mon(n)+').')}
 async function dmRefresh(force){let fix=false;for(let i=0;i<pls().length;i++){const n=pls()[i];if(!n)continue;await dmEarn(n,force);
   if(DE[n]){const b=+mon(n),e=ek(n);let nb=b;if(!isFinite(nb))nb=3000;if(nb+e<0)nb=-e;if(nb+e>MAXM)nb=MAXM-e;if(nb!==b){D.money[n]=nb;fix=true}}dmShow(i)}
  if(dmTr())fix=true;
@@ -806,7 +816,7 @@ function slFinish(ui){const f=slPay(SL.core,SL.bet);let pay=Math.round(f.pay*SLM
   if(pay){slClef('gana');slMsg('¡Premio! <b>+'+pay+' fichas</b>'+(f.best==6?' ¡¡JACKPOT!!':''))}else{slClef('pierde');slMsg((S.coins||0)>0?'Qué pena... ¡Prueba otra vez!':'Te has quedado sin fichas. Compra más abajo.')}}}
 function slSettle(){if(!SL.run)return;for(let r=SL.cur;r<3;r++){if(SL.dest[r]==null){const fl=Math.floor(SL.P[r]),res=slStop(SL.core,r,slM(fl));SL.dest[r]=fl-res.k}SL.P[r]=SL.dest[r];SL.st[r]=1}
  cancelAnimationFrame(SL.raf);SL.raf=0;slFinish(false)}
-function slBuy(n,cost){if(SL.run||dinero()<cost||(S.coins||0)+n>9999)return;S.earn=(+S.earn||0)-cost;S.coins=(S.coins||0)+n;touch('fichas');slInfo();slMsg('Has comprado '+n+' fichas.')}
+function slBuy(n,cost){if(SL.run||dinero()<cost||(S.coins||0)+n>9999)return;addEarn(-cost);S.coins=(S.coins||0)+n;touch('fichas');slInfo();slMsg('Has comprado '+n+' fichas.')}
 function slPrize(kind,i){if(SL.run)return;let cost,id,t;
  if(kind=='i'){[id,t,cost]=PRI[i]}else if(kind=='m'){cost=PRM[i][1];id='pk'+PRM[i][0];t=itName(id)}else{cost=PRB[i][1];id=PRB[i][0];t='baya '+BER.find(b=>b[0]==id)[2]}
  if((S.coins||0)<cost||(kind!='b'&&S.won[id]))return;if(kind!='b')S.won[id]=1;S.coins-=cost;if(kind=='b')S.b[id]=(S.b[id]||0)+1;else S.items[id]=(S.items[id]||0)+1;touch('premio');slInfo();
