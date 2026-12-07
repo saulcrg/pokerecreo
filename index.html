@@ -415,10 +415,10 @@ function dm(){
    if(v===pw){window.dmOk=1;dm()}
    else $('#pe').textContent='Contraseña incorrecta.'};
   return}
- capD();let nc=0;pls().forEach(n=>{if(!D.codes[n]){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
+ capD();let nc=0;pls().forEach(n=>{if(!D.codes[n]&&!(D.old&&D.old[n])){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
  ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
- ${op?`<small>Código secreto: <b>${esc(D.codes[n]||'')}</b></small><br>
+ ${op?`<small>Código secreto: ${D.codes[n]?`<b>${esc(D.codes[n])}</b>`:`<b>(el de siempre, conservado)</b> <button class="b" onclick="dnc(${i})">Generar código nuevo</button>`}</small><br>
  <div>Dinero del jugador: <b id="mt_${i}">${tot(n)}</b>P <button class="b" onclick="dmr()">↻</button><br><small id="mn_${i}">Calculando…</small></div>
  <input id="mo_${i}" type="number" min="0" placeholder="Cantidad de dinero"><button class="b" onclick="dmo(${i},1)">＋ Sumar</button><button class="b" onclick="dmo(${i},-1)">− Restar</button><button class="b" onclick="dms(${i})">＝ Fijar total</button>
  ${dBox(i)}
@@ -428,7 +428,7 @@ function dm(){
  <input id="gt" type="password" placeholder="Token de GitHub" value="${esc(gh()?gh().t:'')}"><input id="go_" placeholder="Usuario de GitHub" value="${esc(gh()?gh().o:guess()[0])}"><input id="gr_" placeholder="Repositorio" value="${esc(gh()?gh().r:guess()[1])}">
  <hr><b>Token de datos para los jugadores</b><br><small>Token de tu repositorio privado de datos. Va cifrado dentro de jugadores.json y cada jugador lo recibe al entrar con su código.</small>
  <input id="dt" type="password" placeholder="Token de datos" value="${esc(gd().t)}"><input id="dto" placeholder="Usuario de GitHub" value="${esc(gd().o||guess()[0])}"><input id="dtr" placeholder="Repositorio de datos" value="${esc(gd().r||'pokerecreo-datos')}">
-  <button class="b" id="gsv">Guardar</button><button class="b" id="dld">Cargar datos de la nube</button><button class="b" id="dbr">Recuperar copia anterior</button><div id="dst"></div><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
+  <button class="b" id="gsv">Guardar</button><button class="b" id="dld">Cargar datos de la nube</button><button class="b" id="dbr">Recuperar copia anterior</button><button class="b" onclick="dmRebuild()">Reconstruir desde jugadores.json</button><div id="dst"></div><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
  <div class="card"><b>Publicar jugadores a mano</b><br><small>Descarga jugadores.json y súbelo a GitHub junto a index.html (mismo sitio, mismo nombre) para que cada jugador reciba sus Pokémon entrando con su nombre y código.</small><br><button class="b" id="dpb">Descargar jugadores.json</button></div>
  <div class="card"><b>Copia de seguridad del DM</b><br><small>Guarda la lista de jugadores y Pokémon. Restaurarla sustituye la actual.</small><br><button class="b" id="dbk">Descargar copia</button><br><input type="file" id="drf" accept=".json,application/json"><div id="drm"></div></div>`;
  dbkp();$('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];D.money[n]=3000;OPEN[n]=true;wr('p5open',OPEN);sv();dm()}}}
@@ -448,7 +448,9 @@ async function seal(n,c,obj){const key=await crypto.subtle.importKey('raw',await
 async function unseal(n,c,blob){const [a,b]=blob.split('.'),key=await crypto.subtle.importKey('raw',await kdf(n,c,'enc'),'AES-GCM',false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Ub(a)},key,Ub(b))))}
 async function buildJ(){const d=rd('p5gd',null),j=[];
- for(const n of pls()){const cd=D.codes[n],e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n)};
+ for(const n of pls()){const cd=D.codes[n],old=D.old&&D.old[n];
+  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n)};if(old.d)e.d=old.d;j.push(e);continue}
+  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n)};
   if(d&&d.t&&d.o&&d.r)e.d=await seal(n,cd,{t:d.t,o:d.o,r:d.r});j.push(e)}
  return j}
 async function sync(){
@@ -466,7 +468,7 @@ const gh=()=>rd('p5gh',null),gd=()=>rd('p5gd',{t:'',o:'',r:''});
 const guess=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/);return [m?m[1]:'',m?(location.pathname.split('/')[1]||''):'']};
 const setSt=t=>{window.gst=t;const e=$('#gst');if(e)e.textContent=t};
 const b64=t=>btoa(unescape(encodeURIComponent(t)));
-async function pubGH(){
+async function pubGH(){if(!pls().length)throw new Error('este dispositivo no tiene entrenadores cargados; no se publica para no borrar los de los jugadores');
  const c=gh();if(!pls().length)throw new Error('no hay jugadores; no se publica una lista vacía');const j=await buildJ();
  const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j,dmd:await dmdBlob()}));
  const url='https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/jugadores.json',H={Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'};
@@ -490,12 +492,13 @@ const dmSha=()=>rd('p5dsha',null);
 function dmBak(){try{const L=rd('p5dbak',[]);L.unshift({t:Date.now(),D:JSON.stringify(D)});wr('p5dbak',L.slice(0,2))}catch(e){}}
 async function dmPull(force){const c=gd();if(!c.t||!c.o||!c.r)return false;
  const g=await dmGet(c);if(!g)return false;const base=dmSha();
- if(!force){if(base&&g.sha===base)return false;if(!base&&(g.o.ts||0)<=(D.ts||0))return false}
+ if(!force&&pls().length){if(base&&g.sha===base)return false;if(!base&&(g.o.ts||0)<=(D.ts||0))return false}
  const nd=await unseal('dm',DMPW,g.o.d);if(!nd||typeof nd.players!=='object')throw new Error('datos no válidos');
  dmBak();D=nd;D.codes=D.codes||{};D.money=D.money||{};D.ts=g.o.ts||Date.now();wr('p5dm',D);wr('p5dsha',g.sha);dmDirty=false;return true}
 let dpt=null;
 function dmPush(ms=2500){clearTimeout(dpt);const c=gd();if(!c.t||!c.o||!c.r)return;setDs('☁ Guardando copia del DM…');
  dpt=setTimeout(async()=>{try{
+  if(!pls().length){setDs('⚠ No hay entrenadores en este dispositivo: no se guarda copia para no borrar la de la nube. Pulsa «Cargar datos de la nube».');return}
   for(let a=0;a<2;a++){const g=await dmGet(c);
    if(g&&dmSha()&&g.sha!==dmSha()){try{if(await dmPull(true)){if(cur=='dm')dm();autopub(0)}}catch(e){}setDs('⚠ Otro dispositivo había guardado cambios más recientes: se han cargado aquí para no perderlos. Repite tu último cambio si no aparece.');return}
    if(g&&!dmSha()&&(g.o.ts||0)>(D.ts||0)){setDs('⚠ La copia de la nube es más reciente que la de este dispositivo. Pulsa «Cargar datos de la nube».');return}
@@ -695,7 +698,7 @@ function dbkp(){
  if(dmReady||!((gd()&&gd().t)||(gh()&&gh().t))){dmReady=true;if(gd()&&gd().t&&Date.now()-(window.dmLast||0)>30000){window.dmLast=Date.now();dmAuto().then(()=>dmRefresh())}else dmRefresh()}
  else if(!window.dmBooting){window.dmBooting=1;dmBoot().catch(()=>{}).finally(()=>{dmReady=true;window.dmBooting=0;if(dmDirty){dmDirty=false;sv()}dmRefresh()})}
  $('#dbr').onclick=()=>{const L=rd('p5dbak',[]);if(!L.length){setDs('No hay copias anteriores en este dispositivo.');return}const b=L[0];if(!confirm('¿Recuperar la copia de este dispositivo guardada el '+new Date(b.t).toLocaleString('es-ES')+'? Sustituye a los datos actuales.'))return;try{D=JSON.parse(b.D);D.codes=D.codes||{};D.money=D.money||{};sv();dm();setDs('Copia recuperada y publicada.')}catch(e){setDs('⚠ No se pudo recuperar la copia.')}};
- $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube.')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
+ $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube (dm.json) en '+gd().o+'/'+gd().r+'. Prueba «Reconstruir desde jugadores.json».')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
  setSt(window.gst||'');
  $('#gsv').onclick=async()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});wr('p5gd',{t:$('#dt').value.trim(),o:$('#dto').value.trim(),r:$('#dtr').value.trim()});setSt('Guardado.');cfgDM()};
  $('#gnow').onclick=()=>{if(!gh()||!gh().t){setSt('Guarda primero el token.');return}autopub(0)};
@@ -732,7 +735,13 @@ async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v
  const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
 async function dms(i){const n=pls()[i],r=g('mo_'+i).value;if(r===''||!isFinite(+r))return;const v=Math.min(MAXM,Math.max(0,Math.floor(+r)));
  D.money[n]=v;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];delete D.players[n];sv();dm()}
+function dnc(i){const n=pls()[i];if(!n||!confirm('¿Generar un código nuevo para '+n+'? El anterior dejará de funcionar y tendrás que dárselo de nuevo.'))return;D.codes[n]=newCode();if(D.old)delete D.old[n];sv();dm()}
+async function dmRebuild(){if(pls().length&&!confirm('Ya hay entrenadores en este dispositivo. ¿Sustituirlos por los de jugadores.json (lo último que se publicó)?'))return;
+ try{const o=await getJ();if(!o||!Array.isArray(o.j)||!o.j.length){setDs('⚠ jugadores.json no tiene entrenadores.');return}
+  const nd={players:{},codes:{},money:{},ep:{},old:{},ts:Date.now()};
+  o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d}});
+  dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]\d?)?$/);
