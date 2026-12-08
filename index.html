@@ -54,6 +54,8 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .opt{border:2px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);padding:3px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .opt i{display:block;width:100%;background:#fff center/cover;border-radius:4px}
 .opt.on{border-color:#777;box-shadow:0 0 0 2px #777}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:12px auto}.duel button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--bd);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.duel button.ok{background:#e3f6dc;border-color:#2e9e4f}.duel button.no{background:#f9dede;border-color:#c44}.duel button small{min-height:1.3em}
 .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:12px auto}
 .memo button{aspect-ratio:1;min-width:0;padding:0;border:2px solid var(--bd);border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
 .memo button:disabled{opacity:.6}.memo button>img[alt="?"]{height:55%;image-rendering:pixelated}
@@ -298,8 +300,9 @@ const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRig
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
 function jue(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='sl'?'on':''}" onclick="gsel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button></div><div id="gg"></div>`;
- ({ek:jueEk,q:jueQ,me:jueMe,sl:jueSl})[gsel]()}
+ $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='sl'?'on':''}" onclick="gsel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button><button class="t sel ${gsel=='du'?'on':''}" onclick="gsel='du';jue()">${DI()}¿Quién gana?</button></div><div id="gg"></div>`;
+ ({ek:jueEk,q:jueQ,me:jueMe,sl:jueSl,du:jueDu})[gsel]()}
+const DI=()=>`<img class="gi" alt="" src="${PA}versions/generation-viii/icons/66.png" onload="fitIcon(this)">`;
 const MI=()=>`<img class="gi" alt="" src="images/juegos/memo.png" onload="fitIcon(this)">`;
 function jueQ(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 5 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
@@ -350,6 +353,41 @@ function jueMe(){
    n++;const [a,b]=open;open=[];
    if(deck[a]==deck[b]){cards[a].classList.add('ok');cards[b].classList.add('ok');pairs++;say();if(pairs==8)fin();return}
    lock=true;say();tmr=setTimeout(()=>{[a,b].forEach(x=>{cards[x].classList.remove('up');cards[x].innerHTML=back});lock=false},900)})}}
+
+// ===== ¿Quién gana? (compara estadísticas base) =====
+const BS=rd('p5bs',{});
+const STN=['PS','Ataque','Defensa','Ataque Especial','Defensa Especial','Velocidad','Total de estadísticas'];
+async function bst(id){if(BS[id])return BS[id];const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+id);if(!r.ok)throw new Error('PokeAPI '+r.status);
+ const v=(await r.json()).stats.map(x=>x.base_stat);BS[id]=v;try{wr('p5bs',BS)}catch(e){}return v}
+function jueDu(){
+ $('#gg').innerHTML=`<div class="card"><b>${DI()}¿Quién gana?</b><br><small>10 duelos de Pokémon de las 5 primeras generaciones: te decimos una estadística base y eliges cuál de los dos la tiene más alta. Récord: <b id="hd">${S.hd||0}</b>/10</small>
+ <div class="duel" id="da"></div><div id="dn" style="text-align:center;min-height:44px"></div>
+ <div style="text-align:center"><button class="b" id="ds_">Jugar</button></div></div>
+ <div class="card"><small>Premios: 1 baya pequeña cada 3 aciertos, mediana cada 6 y grande con 10 (con 1 acierto ya ganas una pequeña). Las bayas ganadas se triplican. Al terminar se recargan tus 5 caricias. Necesita conexión para consultar las estadísticas.</small><div id="bi"></div></div>`;
+ const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
+ $('#ds_').onclick=()=>{$('#ds_').style.display='none';let n=0,ok=0,lock=false,nq=null;
+  const pick=async()=>{for(let t=0;t<15;t++){const a=1+Math.random()*649|0,b=1+Math.random()*649|0;if(a==b)continue;const k=Math.random()*7|0;
+    const [va,vb]=await Promise.all([bst(a),bst(b)]),f=v=>k==6?v.reduce((x,y)=>x+y,0):v[k];
+    if(f(va)!=f(vb))return{a,b,k,fa:f(va),fb:f(vb)}}throw new Error('sin datos')};
+  const fin=()=>{const r={s:Math.max(ok>0?1:0,Math.floor(ok/3)),m:Math.floor(ok/6),l:Math.floor(ok/10)};
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(ok>(S.hd||0))S.hd=ok;touch();
+   $('#hd').textContent=S.hd;inv();$('#da').innerHTML='';
+   $('#dn').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   $('#ds_').textContent='Jugar otra vez';$('#ds_').style.display=''};
+  const next=async()=>{if(!$('#da'))return;if(n>=10){fin();return}n++;lock=false;
+   $('#dn').textContent='Cargando…';let q;
+   try{q=await(nq||pick())}catch(e){n--;if(!$('#da'))return;nq=null;$('#da').innerHTML='';
+    $('#dn').innerHTML='No se pudieron cargar las estadísticas (¿sin conexión?).<br><button class="b" id="dr">Reintentar</button>';$('#dr').onclick=next;return}
+   if(!$('#da'))return;nq=n<10?pick():null;if(nq)nq.catch(()=>{});
+   $('#da').innerHTML=[q.a,q.b].map(i=>`<button data-i="${i}">${ic(i,3.2)}<b>${esc(NAMES[i-1])}</b><small>&nbsp;</small></button>`).join('');
+   $('#dn').innerHTML='Duelo '+n+' de 10 · aciertos: '+ok+'<br><b>¿Quién tiene más '+STN[q.k]+'?</b>';
+   const win=q.fa>q.fb?q.a:q.b;
+   document.querySelectorAll('#da button').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const i=+b.dataset.i,good=i==win;if(good)ok++;
+    document.querySelectorAll('#da button').forEach(x=>{const xi=+x.dataset.i;x.querySelector('small').textContent=xi==q.a?q.fa:q.fb;if(xi==win)x.classList.add('ok')});
+    if(!good)b.classList.add('no');
+    $('#dn').innerHTML=(good?'¡Correcto! ':'Era '+esc(NAMES[win-1])+'. ')+'Aciertos: '+ok;
+    tmr=setTimeout(next,1500)})};
+  next()}}
 function jueEk(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</b><br><small>Guía a Ekans para comer bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
  <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:8px;background:#9fd37a;touch-action:none"></canvas>
