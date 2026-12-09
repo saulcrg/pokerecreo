@@ -530,7 +530,7 @@ const dmSha=()=>rd('p5dsha',null);
 function dmBak(){try{const L=rd('p5dbak',[]);L.unshift({t:Date.now(),D:JSON.stringify(D)});wr('p5dbak',L.slice(0,2))}catch(e){}}
 async function dmPull(force){const c=gd();if(!c.t||!c.o||!c.r)return false;
  const g=await dmGet(c);if(!g)return false;const base=dmSha();
- if(!force&&pls().length){if(base&&g.sha===base)return false;if(!base&&(g.o.ts||0)<=(D.ts||0))return false}
+ if(!force&&pls().length&&base&&g.sha===base)return false
  const nd=await unseal('dm',DMPW,g.o.d);if(!nd||typeof nd.players!=='object')throw new Error('datos no válidos');
  dmBak();D=nd;D.codes=D.codes||{};D.money=D.money||{};D.ts=g.o.ts||Date.now();wr('p5dm',D);wr('p5dsha',g.sha);dmDirty=false;return true}
 let dpt=null;
@@ -538,7 +538,7 @@ function dmPush(ms=2500){clearTimeout(dpt);const c=gd();if(!c.t||!c.o||!c.r)retu
  dpt=setTimeout(async()=>{try{
   if(!pls().length){setDs('⚠ No hay entrenadores en este dispositivo: no se guarda copia para no borrar la de la nube. Pulsa «Cargar datos de la nube».');return}
   for(let a=0;a<2;a++){const g=await dmGet(c);
-   if(g&&dmSha()&&g.sha!==dmSha()){try{if(await dmPull(true)){if(cur=='dm')dm();autopub(0)}}catch(e){}setDs('⚠ Otro dispositivo había guardado cambios más recientes: se han cargado aquí para no perderlos. Repite tu último cambio si no aparece.');return}
+   if(g&&g.sha!==dmSha()){try{if(await dmPull(true)){if(cur=='dm')dm();autopub(0)}}catch(e){}setDs('⚠ Otro dispositivo había guardado cambios más recientes: se han cargado aquí para no perderlos. Repite tu último cambio si no aparece.');return}
    if(g&&!dmSha()&&(g.o.ts||0)>(D.ts||0)){setDs('⚠ La copia de la nube es más reciente que la de este dispositivo. Pulsa «Cargar datos de la nube».');return}
    const body=b64(JSON.stringify({tipo:'dm',ts:D.ts,d:await seal('dm',DMPW,D)}));
    const p=await fetch(ghU(c,'dm.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Copia del DM',content:body,sha:g?g.sha:undefined})});
