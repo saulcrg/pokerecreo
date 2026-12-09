@@ -357,8 +357,11 @@ function jueMe(){
 // ===== ¿Quién gana? (compara estadísticas base) =====
 const BS=rd('p5bs',{});
 const STN=['PS','Ataque','Defensa','Ataque Especial','Defensa Especial','Velocidad','Total de estadísticas'];
-async function bst(id){if(BS[id])return BS[id];const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+id);if(!r.ok)throw new Error('PokeAPI '+r.status);
- const v=(await r.json()).stats.map(x=>x.base_stat);BS[id]=v;try{wr('p5bs',BS)}catch(e){}return v}
+const BSU=[id=>'https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon/'+id+'/index.json',id=>'https://pokeapi.co/api/v2/pokemon/'+id+'/'];
+async function bst(id){if(BS[id])return BS[id];let err='';
+ for(const u of BSU){try{const r=await fetch(u(id));if(!r.ok){err='HTTP '+r.status;continue}
+  const v=(await r.json()).stats.map(x=>x.base_stat);if(v.length!=6)throw new Error('datos raros');BS[id]=v;try{wr('p5bs',BS)}catch(e){}return v}catch(e){err=e.message||String(e)}}
+ throw new Error(err||'sin respuesta')}
 function jueDu(){
  $('#gg').innerHTML=`<div class="card"><b>${DI()}¿Quién gana?</b><br><small>10 duelos de Pokémon de las 5 primeras generaciones: te decimos una estadística base y eliges cuál de los dos la tiene más alta. Récord: <b id="hd">${S.hd||0}</b>/10</small>
  <div class="duel" id="da"></div><div id="dn" style="text-align:center;min-height:44px"></div>
@@ -377,7 +380,7 @@ function jueDu(){
   const next=async()=>{if(!$('#da'))return;if(n>=10){fin();return}n++;lock=false;
    $('#dn').textContent='Cargando…';let q;
    try{q=await(nq||pick())}catch(e){n--;if(!$('#da'))return;nq=null;$('#da').innerHTML='';
-    $('#dn').innerHTML='No se pudieron cargar las estadísticas (¿sin conexión?).<br><button class="b" id="dr">Reintentar</button>';$('#dr').onclick=next;return}
+    $('#dn').innerHTML='No se pudieron cargar las estadísticas ('+esc(e.message)+').<br><button class="b" id="dr">Reintentar</button>';$('#dr').onclick=next;return}
    if(!$('#da'))return;nq=n<10?pick():null;if(nq)nq.catch(()=>{});
    $('#da').innerHTML=[q.a,q.b].map(i=>`<button data-i="${i}">${ic(i,3.2)}<b>${esc(NAMES[i-1])}</b><small>&nbsp;</small></button>`).join('');
    $('#dn').innerHTML='Duelo '+n+' de 10 · aciertos: '+ok+'<br><b>¿Quién tiene más '+STN[q.k]+'?</b>';
