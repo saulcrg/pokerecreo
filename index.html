@@ -56,6 +56,14 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .opt.on{border-color:#777;box-shadow:0 0 0 2px #777}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:12px auto}.duel button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--bd);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
 .duel button.ok{background:#e3f6dc;border-color:#2e9e4f}.duel button.no{background:#f9dede;border-color:#c44}.duel button small{min-height:1.3em}
+.vf{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:380px;margin:12px auto}
+.vc{aspect-ratio:1;min-width:0;padding:0;border:2px solid var(--bd);border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.vc:disabled{cursor:default}.vc.up{background:#fff;border-color:#666}.vc.rv{background:#f4f4f4;opacity:.6}
+.vn{font-size:22px}.v1{color:#777}.v2{color:#2e9e4f}.v3{color:#c47f00}
+.vm{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;font-size:11px;font-weight:bold;color:#555;place-items:center}.vm i{font-style:normal;line-height:1}
+.vcl{aspect-ratio:1;border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:3px 5px;font-size:15px;box-sizing:border-box}
+.vcl span{display:flex;align-items:center;gap:2px;font-size:12px}.vcl span b{font-size:13px}
+.b.on{border-color:#666;font-weight:bold}
 .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:12px auto}
 .memo button{aspect-ratio:1;min-width:0;padding:0;border:2px solid var(--bd);border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
 .memo button:disabled{opacity:.6}.memo button>img[alt="?"]{height:55%;image-rendering:pixelated}
@@ -300,7 +308,7 @@ const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRig
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
 function jue(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='sl'?'on':''}" onclick="gsel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button><button class="t sel ${gsel=='du'?'on':''}" onclick="gsel='du';jue()">${DI()}¿Quién gana?</button></div><div id="gg"></div>`;
+ $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='sl'?'on':''}" onclick="gsel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Casino</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button><button class="t sel ${gsel=='du'?'on':''}" onclick="gsel='du';jue()">${DI()}¿Quién gana?</button></div><div id="gg"></div>`;
  ({ek:jueEk,q:jueQ,me:jueMe,sl:jueSl,du:jueDu})[gsel]()}
 const DI=()=>`<img class="gi" src="images/juegos/quiengana.png" alt="" onload="fitIcon(this)">`;
 const MI=()=>`<img class="gi" alt="" src="images/juegos/memo.png" onload="fitIcon(this)">`;
@@ -700,7 +708,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
  wr('p5d',S);return ch}
@@ -718,7 +726,7 @@ async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)ret
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
@@ -731,7 +739,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.hi=0;S.hq=0;S.hm=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -888,7 +896,7 @@ function slPrize(kind,i){if(SL.run)return;let cost,id,t;
 function jueSl(){clearInterval(SL.ci);
  const ti=(a,txt)=>`<div class="slt">${a.map(k=>`<img alt="" src="images/tragaperras/${SLN[k]}.png">`).join('')}<b>${txt}</b></div>`;
  const row=(ic,n,c,kind,i)=>`<div class="bg"><span class="bn">${ic}${esc(n)}</span><small>${c} fichas</small><button class="b" data-nc="${c}" ${kind!='b'?`data-w="${kind=='m'?'pk'+PRM[i][0]:PRI[i][0]}"`:''} onclick="slPrize('${kind}',${i})">Canjear</button></div>`;
- $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</b><br><small>Apuesta 1 ficha (fila central), 2 (las tres filas) o 3 (también las diagonales).</small>
+ const SW=`<div class="card gsm"><button class="t sel ${csel=='sl'?'on':''}" onclick="csel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</button><button class="t sel ${csel=='vf'?'on':''}" onclick="csel='vf';jue()"><img class="gi" src="${VFLG}" alt="" onload="fitIcon(this)" onerror="this.onerror=null;this.src='${VFF}'">Gira Voltorb</button></div>`,MA=`<div class="card"><b><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</b><br><small>Apuesta 1 ficha (fila central), 2 (las tres filas) o 3 (también las diagonales).</small>
  <div class="slwrap" id="slw"><div class="slm" id="slm">
   ${[0,1,2].map(r=>`<div class="slw" id="sr${r}" style="left:${65+40*r}px"><img alt=""><img alt=""><img alt=""><img alt=""></div>`).join('')}
   <div class="sld" id="slc" style="left:82px"></div><div class="sld" id="slp" style="left:130px"></div>
@@ -897,15 +905,77 @@ function jueSl(){clearInterval(SL.ci);
   <svg class="slx" id="slx" viewBox="0 0 240 143"></svg></div></div>
  <div id="slmsg" style="text-align:center;min-height:38px"></div><div id="slmoney" style="text-align:center"></div>
  <div style="text-align:center">${[1,2,3].map(n=>`<button class="b" data-nc="${n}" onclick="slStart(${n})">Apostar ${n}</button>`).join('')}<button class="b" id="slstop" onclick="slPress()">Parar</button></div></div>
- <div class="card"><b>Premios por línea</b>${ti([0,0,0],300)}${ti([1,1,1],100)}${ti([2,2,2],15)}${ti([3,3,3],15)}${ti([5,5,5],8)}${ti([6,6,6],8)}${ti([4,4],'6 (cerezas a la izquierda y en el centro)')}${ti([4],'2 (cereza a la izquierda)')}</div>
- <div class="card"><b>Fichas</b><br><small>Se compran con tu dinero de la Bolsa. Máximo 9999.</small><br>
+ `,LN=`<div class="card"><b>Premios por línea</b>${ti([0,0,0],300)}${ti([1,1,1],100)}${ti([2,2,2],15)}${ti([3,3,3],15)}${ti([5,5,5],8)}${ti([6,6,6],8)}${ti([4,4],'6 (cerezas a la izquierda y en el centro)')}${ti([4],'2 (cereza a la izquierda)')}</div>
+ `,VC=`<div class="card"><b><img class="gi" src="${VFLG}" alt="" onload="fitIcon(this)" onerror="this.onerror=null;this.src='${VFF}'">Gira Voltorb</b><br><small>Destapa las cartas ×2 y ×3: cada una multiplica las fichas de la partida (la primera te da su valor). Si destapas un Voltorb lo pierdes todo. Los números de los lados indican la suma de puntos de esa fila o columna y cuántos Voltorb esconde. Las cartas ×1 solo suman 1.</small><div id="vfa"></div></div>
+ <div class="card"><small>Si descubres todas las cartas ×2 y ×3 subes de nivel (hasta el 8). Si pierdes o sales habiendo destapado menos cartas que tu nivel, bajas a ese número. Cada partida cuesta 5 fichas por nivel (5 en el nivel 1, 40 en el 8). Las fichas que ganes se suman a las tuyas, con un máximo de 9999. Con «Abrir memo» puedes anotar lo que crees que hay en cada carta.</small></div>`,RE=`<div class="card"><b>Fichas</b><br><small>Se compran con tu dinero de la Bolsa. Máximo 9999.</small><br>
   <button class="b" data-nm="1000" data-nf="50" onclick="slBuy(50,1000)">50 fichas · 1000P</button><button class="b" data-nm="10000" data-nf="500" onclick="slBuy(500,10000)">500 fichas · 10000P</button></div>
  <div class="card"><b>Premios</b><br><small>Cada Pokémon y objeto se puede canjear una sola vez. Los objetos van a tu Bolsa; los Pokémon son vales que le enseñas a tu DM. Las bayas se pueden canjear siempre.</small>
   <br><b>Pokémon</b>${PRM.map((m,i)=>row(ic(m[0],1),'Vale: '+NAMES[m[0]-1],m[1],'m',i)).join('')}
   <br><b>Objetos</b>${PRI.map((p,i)=>row(itIcon(p[0]),p[1],p[2],'i',i)).join('')}
   <br><b>Bayas</b>${PRB.map((b,i)=>row(bi(BER.find(x=>x[0]==b[0])),'Baya '+BER.find(x=>x[0]==b[0])[2],b[1],'b',i)).join('')}</div>`;
+ $('#gg').innerHTML=SW+(csel=='vf'?VC:MA+LN)+RE;
+ if(csel=='vf'){vfInit();return}
  for(let r=0;r<3;r++)slDraw(r);slFit();slInfo();slMsg('');
  const cl=()=>{if(!$('#slcl')){clearInterval(SL.ci);return}SL.fr^=1;const u='images/tragaperras/'+(SL.mood||'clefairy')+(SL.fr+1)+'.png';$('#slcl').src=u;$('#slcr').src=u};cl();SL.ci=setInterval(cl,550)}
+// ===== Gira Voltorb (Voltorb Flip) =====
+const VFMUL=1; // multiplica las fichas ganadas al completar una partida (1 = como en Oro HeartGold)
+let csel='sl';
+const VFC=[ // por nivel: [cartas x2, cartas x3, Voltorbs]
+ [[3,1,6],[0,3,6],[5,0,6],[2,2,6],[4,1,6]],[[1,3,7],[6,0,7],[3,2,7],[0,4,7],[5,1,7]],
+ [[2,3,8],[7,0,8],[4,2,8],[1,4,8],[6,1,8]],[[3,3,8],[0,5,8],[8,0,10],[5,2,10],[2,4,10]],
+ [[7,1,10],[4,3,10],[1,5,10],[9,0,10],[6,2,10]],[[3,4,10],[0,6,10],[8,1,10],[5,3,10],[2,5,10]],
+ [[7,2,10],[4,4,10],[1,6,13],[9,1,13],[6,3,10]],[[0,7,10],[8,2,10],[5,4,10],[2,6,10],[7,3,10]]];
+const VFK=['#e8903a','#5bb35b','#4a90d9','#a066c9','#d9534f'];
+let VF=null;
+const VFP='images/voltorbflip/voltorb.png',VFF=PA+'versions/generation-viii/icons/100.png';
+const VFI=z=>`<img alt="" style="height:${34*z}px;image-rendering:pixelated" src="${VFP}" onerror="this.onerror=null;this.src='${VFF}'">`;
+const VFCOST=L=>5*L; // fichas que cuesta una partida según el nivel
+const VFLG='images/juegos/girovoltorb.png';
+function vfClues(g){const r=[],c=[];for(let i=0;i<5;i++){let rs=0,rv=0,cs=0,cv=0;for(let j=0;j<5;j++){const a=g[i*5+j],b=g[j*5+i];if(a)rs+=a;else rv++;if(b)cs+=b;else cv++}r.push([rs,rv]);c.push([cs,cv])}return{r,c}}
+function vfNew(){const L=Math.min(8,Math.max(1,S.vl||1)),cf=VFC[L-1][Math.random()*5|0];
+ const a=[];for(let i=0;i<cf[0];i++)a.push(2);for(let i=0;i<cf[1];i++)a.push(3);for(let i=0;i<cf[2];i++)a.push(0);while(a.length<25)a.push(1);
+ for(let k=24;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}
+ VF={L,g:a,f:Array(25).fill(0),mk:Array(25).fill(0),cur:0,n:0,left:cf[0]+cf[1],over:0,mm:0,tool:1,cl:vfClues(a)}}
+function vfDraw(){const el=$('#vfa');if(!el)return;
+ const G=VF,pl=!!G;
+ const clue=(s,v,k)=>`<div class="vcl" style="background:${VFK[k]}"><b>${s}</b><span>${VFI(.5)}<b>${v}</b></span></div>`;
+ let cells='';
+ for(let i=0;i<5;i++){for(let j=0;j<5;j++){const k=i*5+j;let h='',cl='vc';
+   if(!pl)h='';
+   else if(G.f[k]){cl+=' up';h=G.g[k]?`<b class="vn v${G.g[k]}">${G.g[k]}</b>`:VFI(1.2)}
+   else if(G.over){cl+=' rv';h=G.g[k]?`<b class="vn v${G.g[k]}">${G.g[k]}</b>`:VFI(1.2)}
+   else{const m=G.mk[k];h='<span class="vm">'+[[1,VFI(.4)],[2,'1'],[4,'2'],[8,'3']].map(([b,t])=>`<i>${m&b?t:''}</i>`).join('')+'</span>'}
+   cells+=`<button class="${cl}" data-k="${k}" aria-label="Carta ${k+1}" ${pl&&!G.over&&!G.f[k]?'':'disabled'}>${h}</button>`}
+  cells+=pl?clue(G.cl.r[i][0],G.cl.r[i][1],i):'<div class="vcl" style="background:#bbb"></div>'}
+ for(let j=0;j<5;j++)cells+=pl?clue(G.cl.c[j][0],G.cl.c[j][1],j):'<div class="vcl" style="background:#bbb"></div>';
+ cells+='<div></div>';
+ const L=pl&&!G.over?G.L:Math.min(8,Math.max(1,S.vl||1));
+ el.innerHTML=`<div style="text-align:center">Nivel <b>${L}</b> · Fichas en esta partida: <b>${pl?G.cur:0}</b> · Tus fichas: <b id="vfc">${S.coins||0}</b></div>
+ <div class="vf">${cells}</div><div id="vfmsg" style="text-align:center;min-height:38px">${VF&&VF.msg||''}</div>
+ <div style="text-align:center">${pl&&!G.over?`<button class="b" id="vfmm">${G.mm?'Cerrar memo':'Abrir memo'}</button><button class="b red" id="vfq">Salir y cobrar</button>`:`<button class="b" id="vfs" data-nc="${VFCOST(L)}">${pl?'Jugar otra vez':'Jugar'} · ${VFCOST(L)} fichas</button>`}</div>
+ ${pl&&!G.over&&G.mm?`<div style="text-align:center"><small>Marca lo que crees que hay en una carta:</small><br>${[[1,VFI(.7)],[2,'1'],[4,'2'],[8,'3']].map(([b,t])=>`<button class="b ${G.tool==b?'on':''}" data-t="${b}">${t}</button>`).join('')}</div>`:''}`;
+ el.querySelectorAll('.vc').forEach(b=>b.onclick=()=>vfTap(+b.dataset.k));
+ const s=$('#vfs');if(s)s.onclick=()=>{const c=VFCOST(Math.min(8,Math.max(1,S.vl||1)));if((S.coins||0)<c)return;S.coins-=c;touch('voltorb');vfNew();VF.msg='';vfDraw()};
+ const q=$('#vfq');if(q)q.onclick=()=>vfEnd('q');
+ const m=$('#vfmm');if(m)m.onclick=()=>{VF.mm=!VF.mm;vfDraw()};
+ el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{VF.tool=+b.dataset.t;vfDraw()});
+ vfBtn()}
+function vfBtn(){if(typeof slInfo=='function')slInfo()}
+function vfTap(k){const G=VF;if(!G||G.over||G.f[k])return;
+ if(G.mm){G.mk[k]^=G.tool;vfDraw();return}
+ const v=G.g[k];G.f[k]=1;
+ if(!v){vfEnd('v');return}
+ G.n++;G.cur=G.n==1?v:G.cur*v;if(v>1)G.left--;
+ if(!G.left){vfEnd('w');return}
+ vfDraw()}
+function vfEnd(how){const G=VF;G.over=1;G.f=G.f.map((x,i)=>x);let gain=0,msg='';const L=G.L;
+ if(how=='v'){G.cur=0;msg='¡Era un Voltorb! Pierdes las fichas de esta partida.'}
+ else{gain=how=='w'?Math.round(G.cur*VFMUL):G.cur;const room=9999-(S.coins||0);if(gain>room)gain=room;S.coins=(S.coins||0)+gain;
+  msg=(how=='w'?'¡Todas las cartas ×2 y ×3 descubiertas! ':'Has salido. ')+'Cobras <b>'+gain+(gain==1?' ficha':' fichas')+'</b>.'}
+ let nl=L;if(how=='w')nl=Math.min(8,L+1);else if(G.n<L)nl=Math.max(1,G.n);
+ S.vl=nl;msg+=nl>L?' ¡Subes al nivel '+nl+'!':nl<L?' Bajas al nivel '+nl+'.':'';
+ G.msg=msg;touch('voltorb');vfDraw()}
+function vfInit(){const L=Math.min(8,Math.max(1,S.vl||1));VF=null;vfDraw()}
 addEventListener('resize',slFit);
 
 // ---- icono de entrenador: images/iconosentrenador.png (hoja completa 800x948, o la recortada de 760x160 sin Custom) ----
