@@ -56,12 +56,15 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .opt.on{border-color:#777;box-shadow:0 0 0 2px #777}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:12px auto}.duel button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--bd);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
 .duel button.ok{background:#e3f6dc;border-color:#2e9e4f}.duel button.no{background:#f9dede;border-color:#c44}.duel button small{min-height:1.3em}
-.vf{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:380px;margin:12px auto}
-.vc{aspect-ratio:1;min-width:0;padding:0;border:2px solid var(--bd);border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-.vc:disabled{cursor:default}.vc.up{background:#fff;border-color:#666}.vc.rv{background:#f4f4f4;opacity:.6}
-.vn{font-size:22px}.v1{color:#777}.v2{color:#2e9e4f}.v3{color:#c47f00}
-.vm{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;font-size:11px;font-weight:bold;color:#555;place-items:center}.vm i{font-style:normal;line-height:1}
-.vcl{aspect-ratio:1;border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:3px 5px;font-size:15px;box-sizing:border-box}
+.vfw{background:#28a068;border:2px solid #0c4434;border-radius:12px;padding:12px;max-width:400px;margin:12px auto}
+.vf{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.vc{position:relative;aspect-ratio:1;min-width:0;padding:0;border:2px solid #282c2c;border-radius:4px;box-shadow:0 0 0 2px #d4e8e0;background:repeating-conic-gradient(#209064 0 25%,#188060 0 50%) 0 0/66.67% 66.67%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vc::after{content:'';position:absolute;left:calc(100% + 2px);top:calc(50% - 2px);width:9px;height:4px;background:var(--rc)}
+.vc::before{content:'';position:absolute;top:calc(100% + 2px);left:calc(50% - 2px);height:9px;width:4px;background:var(--cc)}
+.vc:disabled{cursor:default}.vc.up{background:#d4e8e0;border-color:#282c2c}.vc.rv{background:#a8c8bc;opacity:.85}
+.vn{font-size:22px}.v1{color:#c8402c}.v2{color:#2e8a40}.v3{color:#c47f00}
+.vm{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;font-size:11px;font-weight:bold;color:#d4e8e0;place-items:center}.vm i{font-style:normal;line-height:1}
+.vcl{aspect-ratio:1;border-radius:4px;border:2px solid #d4e8e0;color:#282c2c;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:2px 4px;font-size:15px;box-sizing:border-box;font-weight:bold}
 .vcl span{display:flex;align-items:center;gap:2px;font-size:12px}.vcl span b{font-size:13px}
 .b.on{border-color:#666;font-weight:bold}
 .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:12px auto}
@@ -925,7 +928,7 @@ const VFC=[ // por nivel: [cartas x2, cartas x3, Voltorbs]
  [[2,3,8],[7,0,8],[4,2,8],[1,4,8],[6,1,8]],[[3,3,8],[0,5,8],[8,0,10],[5,2,10],[2,4,10]],
  [[7,1,10],[4,3,10],[1,5,10],[9,0,10],[6,2,10]],[[3,4,10],[0,6,10],[8,1,10],[5,3,10],[2,5,10]],
  [[7,2,10],[4,4,10],[1,6,13],[9,1,13],[6,3,10]],[[0,7,10],[8,2,10],[5,4,10],[2,6,10],[7,3,10]]];
-const VFK=['#e8903a','#5bb35b','#4a90d9','#a066c9','#d9534f'];
+const VFK=['#e07050','#45aa46','#e8a038','#2f8be8','#b060d8'];
 let VF=null;
 const VFP='images/voltorbflip/voltorb.png',VFF=PA+'versions/generation-viii/icons/100.png';
 const VFI=z=>`<img alt="" style="height:${34*z}px;image-rendering:pixelated" src="${VFP}" onerror="this.onerror=null;this.src='${VFF}'">`;
@@ -938,20 +941,20 @@ function vfNew(){const L=Math.min(8,Math.max(1,S.vl||1)),cf=VFC[L-1][Math.random
  VF={L,g:a,f:Array(25).fill(0),mk:Array(25).fill(0),cur:0,n:0,left:cf[0]+cf[1],over:0,mm:0,tool:1,cl:vfClues(a)}}
 function vfDraw(){const el=$('#vfa');if(!el)return;
  const G=VF,pl=!!G;
- const clue=(s,v,k)=>`<div class="vcl" style="background:${VFK[k]}"><b>${s}</b><span>${VFI(.5)}<b>${v}</b></span></div>`;
+ const clue=(s,v,k)=>`<div class="vcl" style="background:${VFK[k]}"><b>${String(s).padStart(2,'0')}</b><span>${VFI(.5)}<b>${v}</b></span></div>`;
  let cells='';
  for(let i=0;i<5;i++){for(let j=0;j<5;j++){const k=i*5+j;let h='',cl='vc';
    if(!pl)h='';
    else if(G.f[k]){cl+=' up';h=G.g[k]?`<b class="vn v${G.g[k]}">${G.g[k]}</b>`:VFI(1.2)}
    else if(G.over){cl+=' rv';h=G.g[k]?`<b class="vn v${G.g[k]}">${G.g[k]}</b>`:VFI(1.2)}
    else{const m=G.mk[k];h='<span class="vm">'+[[1,VFI(.4)],[2,'1'],[4,'2'],[8,'3']].map(([b,t])=>`<i>${m&b?t:''}</i>`).join('')+'</span>'}
-   cells+=`<button class="${cl}" data-k="${k}" aria-label="Carta ${k+1}" ${pl&&!G.over&&!G.f[k]?'':'disabled'}>${h}</button>`}
+   cells+=`<button class="${cl}" style="--rc:${VFK[i]};--cc:${VFK[j]}" data-k="${k}" aria-label="Carta ${k+1}" ${pl&&!G.over&&!G.f[k]?'':'disabled'}>${h}</button>`}
   cells+=pl?clue(G.cl.r[i][0],G.cl.r[i][1],i):'<div class="vcl" style="background:#bbb"></div>'}
  for(let j=0;j<5;j++)cells+=pl?clue(G.cl.c[j][0],G.cl.c[j][1],j):'<div class="vcl" style="background:#bbb"></div>';
  cells+='<div></div>';
  const L=pl&&!G.over?G.L:Math.min(8,Math.max(1,S.vl||1));
  el.innerHTML=`<div style="text-align:center">Nivel <b>${L}</b> · Fichas en esta partida: <b>${pl?G.cur:0}</b> · Tus fichas: <b id="vfc">${S.coins||0}</b></div>
- <div class="vf">${cells}</div><div id="vfmsg" style="text-align:center;min-height:38px">${VF&&VF.msg||''}</div>
+ <div class="vfw"><div class="vf">${cells}</div></div><div id="vfmsg" style="text-align:center;min-height:38px">${VF&&VF.msg||''}</div>
  <div style="text-align:center">${pl&&!G.over?`<button class="b" id="vfmm">${G.mm?'Cerrar memo':'Abrir memo'}</button><button class="b red" id="vfq">Salir y cobrar</button>`:`<button class="b" id="vfs" data-nc="${VFCOST(L)}">${pl?'Jugar otra vez':'Jugar'} · ${VFCOST(L)} fichas</button>`}</div>
  ${pl&&!G.over&&G.mm?`<div style="text-align:center"><small>Marca lo que crees que hay en una carta:</small><br>${[[1,VFI(.7)],[2,'1'],[4,'2'],[8,'3']].map(([b,t])=>`<button class="b ${G.tool==b?'on':''}" data-t="${b}">${t}</button>`).join('')}</div>`:''}`;
  el.querySelectorAll('.vc').forEach(b=>b.onclick=()=>vfTap(+b.dataset.k));
