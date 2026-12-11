@@ -760,7 +760,9 @@ function dbkp(){
  $('#dbr').onclick=()=>{const L=rd('p5dbak',[]);if(!L.length){setDs('No hay copias anteriores en este dispositivo.');return}const b=L[0];if(!confirm('¿Recuperar la copia de este dispositivo guardada el '+new Date(b.t).toLocaleString('es-ES')+'? Sustituye a los datos actuales.'))return;try{D=JSON.parse(b.D);D.codes=D.codes||{};D.money=D.money||{};sv();dm();setDs('Copia recuperada y publicada.')}catch(e){setDs('⚠ No se pudo recuperar la copia.')}};
  $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube (dm.json) en '+gd().o+'/'+gd().r+'. Prueba «Reconstruir desde jugadores.json».')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
  setSt(window.gst||'');
- $('#gsv').onclick=async()=>{wr('p5gh',{t:$('#gt').value.trim(),o:$('#go_').value.trim(),r:$('#gr_').value.trim()});wr('p5gd',{t:$('#dt').value.trim(),o:$('#dto').value.trim(),r:$('#dtr').value.trim()});setSt('Guardado.');cfgDM()};
+ const tkSave=()=>{const f=(a,b,c)=>({t:$(a)?$(a).value.trim():'',o:$(b)?$(b).value.trim():'',r:$(c)?$(c).value.trim():''});wr('p5gh',f('#gt','#go_','#gr_'));wr('p5gd',f('#dt','#dto','#dtr'))};
+ ['gt','go_','gr_','dt','dto','dtr'].forEach(id=>{const e=$('#'+id);if(e)e.oninput=tkSave});
+ $('#gsv').onclick=async()=>{tkSave();const ok=gh()&&gh().t===$('#gt').value.trim();if(!ok&&$('#gt').value.trim()){setSt('⚠ Este navegador no deja guardar datos (modo privado, bloqueo de cookies o de datos del sitio). El token no se puede guardar aquí.');return}setSt('Guardado.');cfgDM()};
  $('#gnow').onclick=()=>{if(!gh()||!gh().t){setSt('Guarda primero el token.');return}autopub(0)};
  $('#dpb').onclick=dpub;
  $('#dbk').onclick=()=>dl('pokerecreo-DM.json',{tipo:'dm',D});
