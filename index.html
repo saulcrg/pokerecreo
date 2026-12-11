@@ -67,6 +67,7 @@ nav{flex-wrap:wrap}nav button{font-size:13px}
 .vcl{aspect-ratio:1;border-radius:4px;border:2px solid #d4e8e0;color:#282c2c;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:2px 4px;font-size:15px;box-sizing:border-box;font-weight:bold}
 .vcl span{display:flex;align-items:center;gap:2px;font-size:12px}.vcl span b{font-size:13px}
 .b.on{border-color:#666;font-weight:bold}
+.bub{position:relative;margin-left:auto;max-width:150px;background:#fff;border:2px solid var(--bd);border-radius:12px;padding:6px 8px;font-size:12px;text-align:center;cursor:pointer}.bub:before{content:'';position:absolute;left:-8px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:var(--bd);border-left:0}.bub img.bi{width:36px;height:36px}
 .mds{display:flex;justify-content:space-between;gap:6px;margin-top:8px}.mdl{flex:1;max-width:38px;aspect-ratio:1;border-radius:50%;border:2px solid var(--bd);background:#eee;box-sizing:border-box}
 .mdl.on{background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a800 70%);border-color:#8a6200}
 .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:12px auto}
@@ -455,7 +456,7 @@ function caj(){
  mv();tmr=setInterval(mv,3200);}
 function ent(){
  const li=!!(S.cred&&S.player);
- $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
+ $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>${ntBub()}</div>
  <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div></div>`+(li?`<div id="soc"></div>
  <div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
  <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`);
@@ -882,7 +883,7 @@ const mcount=()=>{let m=+S.md||0,n=0;while(m){n+=m&1;m>>=1}return n};
 const SHCAT=['Poké Balls','Medicinas','Otros objetos'];let SHQ=1,SHM='';
 function tie(){const mc=mcount(),din=dinero();
  const row=x=>{const lk=x[4]>mc,tot=x[2]*SHQ,no=lk||din<tot;
-  return `<div class="bg" style="${lk?'opacity:.55':''}"><span class="bn">${itIcon(x[0])}${esc(x[1])}</span><small>${x[2]}P${x[4]?` · ${x[4]} ${x[4]==1?'medalla':'medallas'}`:''}</small><button class="b" ${no?'disabled':''} onclick="shopBuy('${x[0]}')">${lk?'Bloqueado':'Comprar'}</button></div>`};
+  return `<div class="bg" style="${lk?'opacity:.55':''}"><span class="bn">${itIcon(x[0])}${esc(x[1])}</span><small style="white-space:nowrap">${lk?x[4]+(x[4]==1?' medalla':' medallas'):x[2]+'P'}</small><button class="b" ${no?'disabled':''} onclick="shopBuy('${x[0]}')">${lk?'🔒':'Comprar'}</button></div>`};
  $('#v').innerHTML=`<div class="card"><b>Tienda</b><br><small>Tienes <b>${din}P</b> y <b>${mc}</b> de 8 medallas. La tienda ofrece más objetos cuantas más medallas consigas. Los objetos comprados se guardan en tu Bolsa.</small>
  <br><small>Cantidad por compra:</small> ${[1,5,10].map(q=>`<button class="b ${SHQ==q?'on':''}" onclick="SHQ=${q};tie()">×${q}</button>`).join('')}<div id="shm" style="min-height:20px"><small>${esc(SHM)}</small></div></div>`+
  SHCAT.map((c,i)=>`<div class="card"><b>${c}</b>${i==0?'<br><small>Si compras 10 Poké Balls de una vez, te regalan 1 Honor Ball.</small>':''}${SHOP.filter(x=>x[5]==i).map(row).join('')}</div>`).join('')}
@@ -891,12 +892,16 @@ function shopBuy(id){const x=SHOP.find(y=>y[0]==id);if(!x)return;const q=SHQ,tot
  if(dinero()<tot){SHM='No tienes suficiente dinero.';tie();return}
  addEarn(-tot);S.items=S.items||{};S.items[id]=(S.items[id]||0)+q;let t='Has comprado '+q+' × '+x[1]+' por '+tot+'P.';
  if(id=='pokeball'&&q>=10){const h=Math.floor(q/10);S.items.honorball=(S.items.honorball||0)+h;t+=' ¡Y '+h+' Honor Ball de regalo!'}
- SHM=t;touch('compra');tie()}
+ SHM=t;touch('compra');pushNow();tie()}
+function ntBub(){const l=S.nt||[];if(!l.length)return '';const b=l.filter(x=>!x.i),it=l.filter(x=>x.i);let h='';
+ if(b.length){const k=['l','m','s'].find(c=>b.some(x=>x.k==c)),fr=[...new Set(b.map(x=>x.f))];h+=`${bi(BER.find(x=>x[0]==k))}<br>${esc(fr.join(', '))}: ¡te ha enviado bayas!`}
+ if(it.length)h+=(h?'<br>':'')+'🎁 Tu DM te ha dado: '+esc(it.map(x=>x.x).join(', '));
+ return `<div class="bub" onclick="S.nt=[];wr('p5d',S);ent()">${h}</div>`}
 function itUse(id){if(!confirm('¿Usar 1 × '+itName(id)+'?'))return;if((S.items[id]||0)>0){S.items[id]--;if(!S.items[id])delete S.items[id]}touch('uso');bol()}
 function giftApply(g){if(!(S.ts>0||!gp()))return;S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
  g.forEach(x=>{if(x&&x.id&&!S.gr.includes(x.id)){const q=Math.max(1,Math.min(99,+x.q||1));S.items=S.items||{};S.items[x.k]=(S.items[x.k]||0)+q;S.gr.push(x.id);m.push(q+' × '+itName(x.k));ch=true}});
  const keep=S.gr.filter(id=>g.some(x=>x.id==id));if(keep.length!=S.gr.length){S.gr=keep;ch=true}
- if(m.length)window.gmsg='Tu DM te ha dado: '+m.join(', ')+'.';if(ch)touch('regalo')}
+ if(m.length)(S.nt=S.nt||[]).push({i:1,x:m.join(', ')});if(m.length)window.gmsg='Tu DM te ha dado: '+m.join(', ')+'.';if(ch)touch('regalo')}
 function itf(e){if(!e.dataset.f){e.dataset.f=1;e.src=ITM+'tm-normal.png'}else e.style.visibility='hidden'}
 function slGive(id){if(!confirm('¿Tu DM ya te ha entregado '+itName(id).replace('Vale: ','')+'?'))return;if((S.items[id]||0)>0){S.items[id]--;if(!S.items[id])delete S.items[id]}touch('entrega');bol()}
 var SL={core:slNew(),run:false,P:[0,0,0],dest:[null,null,null],st:[0,0,0],cur:0,bet:0,pay:0,raf:0,last:0,fr:0,mood:'',ci:0};
@@ -1107,7 +1112,7 @@ async function socSync(full,fresh){
   // bayas recibidas
   const seen=new Set();
   s.fr.forEach(f=>{const p=scOf(get(slugOf(f)));(p.gv||[]).forEach(g=>{seen.add(g.id);
-   if(slugOf(g.to)==me&&!s.got.includes(g.id)&&['s','m','l'].includes(g.k)){const q=Math.min(5,Math.max(1,+g.q||1));S.b=S.b||{s:0,m:0,l:0};S.b[g.k]=(+S.b[g.k]||0)+q;s.got.push(g.id);ch=true;
+   if(slugOf(g.to)==me&&!s.got.includes(g.id)&&['s','m','l'].includes(g.k)){const q=Math.min(5,Math.max(1,+g.q||1));S.b=S.b||{s:0,m:0,l:0};S.b[g.k]=(+S.b[g.k]||0)+q;s.got.push(g.id);ch=true;(S.nt=S.nt||[]).push({k:g.k,q,f});
     msg.push(f+' te ha enviado '+q+' baya '+BER.find(b=>b[0]==g.k)[2]+'.')}})});
   if(allok)s.got=s.got.filter(id=>seen.has(id));
   // intercambios
