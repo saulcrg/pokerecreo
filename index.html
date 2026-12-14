@@ -478,6 +478,8 @@ function dm(){
  ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span id="dav_${i}" style="display:inline-flex">${DE[n]&&DE[n].av!=null?avBox(DE[n].av,1):''}</span><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
  ${op?`<small>Código secreto: ${D.codes[n]?`<b>${esc(D.codes[n])}</b>`:`<b>(el de siempre, conservado)</b> <button class="b" onclick="dnc(${i})">Generar código nuevo</button>`}</small><br>
  <div>Medallas: ${MEDN.map((nm_,b)=>`<button class="mdl dmb ${(D.medals&&D.medals[n]||0)&(1<<b)?'on':''}" title="${nm_}" onclick="dmd(${i},${b})" aria-label="${nm_}"></button>`).join('')}</div>
+ <div><label><input type="checkbox" ${D.npc&&D.npc[n]?'checked':''} onchange="dnp(${i})"> Es un NPC</label> <small>(acepta amistades solo, manda bayas cada día y un regalo a la semana)</small></div>
+ ${D.npc&&D.npc[n]?`<div>Regalos del NPC: ${((D.npg&&D.npg[n])||[]).map((k,j)=>`<button class="b" onclick="dnr(${i},${j})" title="Quitar">${esc(itName(k))} ✕</button>`).join(' ')||'<small>(ninguno todavía)</small>'}<br><select id="ni_${i}">${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <button class="b" onclick="dna(${i})">Añadir a su lista</button></div>`:''}
  <div>Dar objeto: <select id="gi_${i}">${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <input id="gq_${i}" type="number" min="1" max="99" value="1" style="width:70px"> <button class="b" onclick="dgv(${i})">Dar</button><br><small id="gm_${i}"></small></div>
  <div>Dinero del jugador: <b id="mt_${i}">${tot(n)}</b>P <button class="b" onclick="dmr()">↻</button><br><small id="mn_${i}">Calculando…</small></div>
  <input id="mo_${i}" type="number" min="0" placeholder="Cantidad de dinero"><button class="b" onclick="dmo(${i},1)">＋ Sumar</button><button class="b" onclick="dmo(${i},-1)">− Restar</button><button class="b" onclick="dms(${i})">＝ Fijar total</button>
@@ -509,8 +511,8 @@ async function unseal(n,c,blob){const [a,b]=blob.split('.'),key=await crypto.sub
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Ub(a)},key,Ub(b))))}
 async function buildJ(){const d=rd('p5gd',null),j=[];
  for(const n of pls()){const cd=D.codes[n],old=D.old&&D.old[n];
-  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,g:(D.gifts&&D.gifts[n])||[]};if(old.d)e.d=old.d;j.push(e);continue}
-  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,g:(D.gifts&&D.gifts[n])||[]};
+  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};if(old.d)e.d=old.d;j.push(e);continue}
+  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};
   if(d&&d.t&&d.o&&d.r)e.d=await seal(n,cd,{t:d.t,o:d.o,r:d.r});j.push(e)}
  return j}
 async function sync(){
@@ -519,7 +521,7 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos.');return false}
-  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;window.jt=o.t;window.JG=j.g||[];giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;window.JG=j.g||[];giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
@@ -797,6 +799,9 @@ async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v
  const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
 async function dms(i){const n=pls()[i],r=g('mo_'+i).value;if(r===''||!isFinite(+r))return;const v=Math.min(MAXM,Math.max(0,Math.floor(+r)));
  D.money[n]=v;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
+function dnp(i){const n=pls()[i];D.npc=D.npc||{};if(D.npc[n])delete D.npc[n];else D.npc[n]=1;sv();dm()}
+function dna(i){const n=pls()[i],k=g('ni_'+i).value;D.npg=D.npg||{};const l=D.npg[n]=D.npg[n]||[];if(k&&!l.includes(k))l.push(k);sv();dm()}
+function dnr(i,j){const n=pls()[i];if(D.npg&&D.npg[n])D.npg[n].splice(j,1);sv();dm()}
 function dmd(i,b){const n=pls()[i];D.medals=D.medals||{};D.medals[n]=(D.medals[n]||0)^(1<<b);sv();dm()}
 function dgv(i){const n=pls()[i],k=g('gi_'+i).value,q=Math.max(1,Math.min(99,Math.floor(+g('gq_'+i).value)||1));if(!k)return;
  D.gifts=D.gifts||{};const l=D.gifts[n]=D.gifts[n]||[];l.push({id:Math.random().toString(36).slice(2,10),k,q,t:Date.now()});if(l.length>60)l.splice(0,l.length-60);sv();dm();const m=g('gm_'+i);if(m)m.textContent='Dado: '+q+' × '+itName(k)+'. Le llegará al entrar o sincronizar.'}
@@ -804,9 +809,9 @@ function dnc(i){const n=pls()[i];if(!n||!confirm('¿Generar un código nuevo par
 async function dmRebuild(){if(pls().length&&!confirm('Ya hay entrenadores en este dispositivo. ¿Sustituirlos por los de jugadores.json (lo último que se publicó)?'))return;
  try{const o=await getJ();if(!o||!Array.isArray(o.j)||!o.j.length){setDs('⚠ jugadores.json no tiene entrenadores.');return}
   const nd={players:{},codes:{},money:{},ep:{},old:{},ts:Date.now()};
-  o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d}});
+  o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d};if(x.md){nd.medals=nd.medals||{};nd.medals[x.p]=x.md}if(x.g&&x.g.length){nd.gifts=nd.gifts||{};nd.gifts[x.p]=x.g}if(x.np){nd.npc=nd.npc||{};nd.npc[x.p]=1;nd.npg=nd.npg||{};nd.npg[x.p]=x.ng||[]}});
   dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];sv();dm()}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.npg)delete D.npg[n];sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]{1,3}\d?)?$/);
@@ -897,7 +902,7 @@ function shopBuy(id){const x=SHOP.find(y=>y[0]==id);if(!x)return;const q=SHQ,tot
  SHM=t;touch('compra');pushNow();tie()}
 function ntBub(){const l=S.nt||[];if(!l.length)return '';const b=l.filter(x=>!x.i),it=l.filter(x=>x.i);let h='';
  if(b.length){const k=['l','m','s'].find(c=>b.some(x=>x.k==c)),fr=[...new Set(b.map(x=>x.f))];h+=`${bi(BER.find(x=>x[0]==k))}<br>${esc(fr.join(', '))}: ¡te ha enviado bayas!`}
- if(it.length)h+=(h?'<br>':'')+'🎁 Tu DM te ha dado: '+esc(it.map(x=>x.x).join(', '));
+ if(it.length)h+=(h?'<br>':'')+it.map(x=>'🎁 '+esc(x.f||'Tu DM')+' te ha dado: '+esc(x.x)).join('<br>');
  return `<div class="bub" onclick="S.nt=[];wr('p5d',S);ent()">${h}</div>`}
 function itUse(id){if(!confirm('¿Usar 1 × '+itName(id)+'?'))return;if((S.items[id]||0)>0){S.items[id]--;if(!S.items[id])delete S.items[id]}touch('uso');bol()}
 function giftApply(g){if(!(S.ts>0||!gp()))return;S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
@@ -1076,7 +1081,10 @@ function avUI(){const el=$('#avcard');if(!el)return;const a=sty().av,c=a&&typeof
 go('rec');
 // ===== Contactos, bayas e intercambios =====
 const rnd=()=>Math.random().toString(36).slice(2,10);
-const so=()=>{const s=S.soc=S.soc||{};['fr','rq','no','gv','got','tx','out','inn'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});s.bt=+s.bt||0;s.bn=+s.bn||0;return s};
+const npcOf=k=>(S.npc||[]).find(x=>slugOf(x.n)==k);
+const dayK=()=>new Date().toLocaleDateString('sv');const hsh=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const prng=t=>{let a=hsh(t);return()=>{a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return((a^a>>>14)>>>0)/4294967296}};
+const so=()=>{const s=S.soc=S.soc||{};if(!s.np||typeof s.np!='object')s.np={};['fr','rq','no','gv','got','tx','out','inn'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});s.bt=+s.bt||0;s.bn=+s.bn||0;return s};
 function sTouch(){S.sct=Date.now();touch()}
 function ovR(){const s=so();if(!S.rb)S.rb=(S.roster||[]).slice();const b=S.rb;return b.filter(p=>!s.out.includes(p.u)).concat(s.inn.filter(m=>!b.some(x=>x.u==m.u)))}
 function ovFix(){S.roster=ovR();S.team=(S.team||[]).filter(u=>S.roster.some(x=>x.u==u));if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null}
@@ -1103,17 +1111,25 @@ async function socSync(full,fresh){
   const add=n=>{const k=slugOf(n);if(k&&k!=me)names.set(k,n)};
   s.fr.forEach(add);s.rq.forEach(r=>add(r.n));s.tx.forEach(t=>add(t.w));
   if(full){try{(await plist()).forEach(add)}catch(e){}}
-  await Promise.all([...names].map(async([k,n])=>{const o=await peer(k,full||fresh);if(o===null){allok=false;if(!SD[k])SD[k]={n,o:null}}else SD[k]={n,o}}));
+  await Promise.all([...names].map(async([k,n])=>{if(npcOf(k)){SD[k]={n:npcOf(k).n,o:{}};return}const o=await peer(k,full||fresh);if(o===null){allok=false;if(!SD[k])SD[k]={n,o:null}}else SD[k]={n,o}}));
   const get=k=>SD[k]&&SD[k].o;
   // amigos que ya no te tienen
-  s.fr=s.fr.filter(f=>{const o=get(slugOf(f));if(!o)return true;const p=scOf(o);if(hasMe(p.fr)||hasMe(p.rq))return true;ch=true;return false});
+  s.fr=s.fr.filter(f=>{if(npcOf(slugOf(f)))return true;const o=get(slugOf(f));if(!o)return true;const p=scOf(o);if(hasMe(p.fr)||hasMe(p.rq))return true;ch=true;return false});
   // peticiones enviadas: aceptadas o rechazadas
-  s.rq=s.rq.filter(r=>{const k=slugOf(r.n),o=get(k);if(!o)return true;const p=scOf(o);
+  s.rq=s.rq.filter(r=>{const k=slugOf(r.n),o=get(k);if(npcOf(k)){if(!s.fr.some(f=>slugOf(f)==k))s.fr.push(npcOf(k).n);ch=true;return false}if(!o)return true;const p=scOf(o);
    if(hasMe(p.fr)){if(!s.fr.some(f=>slugOf(f)==k))s.fr.push(r.n);ch=true;return false}
    const no=(p.no||[]).find(x=>slugOf(x.n)==me);if(no&&no.t>=r.t){ch=true;return false}return true});
+  // NPC: bayas diarias y un regalo a la semana
+  if(S.ts>0){const dk=dayK(),wk=Math.floor(new Date(dk).getTime()/864e5/7);
+   s.fr.forEach(f=>{const k=slugOf(f),N=npcOf(k);if(!N)return;const st=s.np[k]=s.np[k]||{};
+    if(st.d!=dk){st.d=dk;ch=true;const R=prng(k+'|'+me+'|'+dk),n=Math.floor(R()*6),got={};
+     for(let i=0;i<n;i++){const r=R(),b=r<.6?'s':r<.9?'m':'l';got[b]=(got[b]||0)+1}
+     Object.keys(got).forEach(b=>{S.b=S.b||{s:0,m:0,l:0};S.b[b]=(+S.b[b]||0)+got[b];(S.nt=S.nt||[]).push({k:b,q:got[b],f:N.n});msg.push(N.n+' te ha enviado '+got[b]+' baya '+BER.find(x=>x[0]==b)[2]+'.')})}
+    if(st.w!=wk){st.w=wk;ch=true;if(N.g.length){const R=prng(k+'|'+me+'|w'+wk),id=N.g[Math.floor(R()*N.g.length)];S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;(S.nt=S.nt||[]).push({i:1,x:'1 × '+itName(id),f:N.n});msg.push(N.n+' te ha regalado 1 × '+itName(id)+'.')}}})}
   // bayas recibidas
   const seen=new Set();
   s.fr.forEach(f=>{const p=scOf(get(slugOf(f)));(p.gv||[]).forEach(g=>{seen.add(g.id);
+   if(slugOf(g.to)==me&&!s.got.includes(g.id)&&!['s','m','l'].includes(g.k)&&itRec(g.k)[1]&&!g.k.startsWith('pk')){S.items=S.items||{};S.items[g.k]=(S.items[g.k]||0)+1;s.got.push(g.id);ch=true;(S.nt=S.nt||[]).push({i:1,x:'1 × '+itName(g.k),f});msg.push(f+' te ha regalado 1 × '+itName(g.k)+'.')}
    if(slugOf(g.to)==me&&!s.got.includes(g.id)&&['s','m','l'].includes(g.k)){const q=Math.min(5,Math.max(1,+g.q||1));S.b=S.b||{s:0,m:0,l:0};S.b[g.k]=(+S.b[g.k]||0)+q;s.got.push(g.id);ch=true;(S.nt=S.nt||[]).push({k:g.k,q,f});
     msg.push(f+' te ha enviado '+q+' baya '+BER.find(b=>b[0]==g.k)[2]+'.')}})});
   if(allok)s.got=s.got.filter(id=>seen.has(id));
@@ -1140,6 +1156,7 @@ async function sAdd(){const inp=g('sn_in'),raw=inp.value.trim();if(!raw)return;s
   if(k==slugOf(S.player)){smsg('Ese eres tú.');return}
   if(s.fr.some(f=>slugOf(f)==k)){smsg('Ya sois amigos.');return}
   if(s.rq.some(r=>slugOf(r.n)==k)){smsg('Ya le enviaste una petición.');return}
+  if(npcOf(k)){s.fr.push(npcOf(k).n);inp.value='';SMSG=npcOf(k).n+' ha aceptado tu petición.';sTouch();await socSync(false);socUI();return}
   const po=await peer(k,true);
   if(po&&hasMe(scOf(po).rq)){SD[k]={n,o:po};inp.value='';sAcc(k,'Tenía una petición tuya pendiente de ti: ¡ya sois amigos!');return}
   s.rq.push({n,t:Date.now()});SMSG='Petición enviada a '+n+'.';inp.value='';sTouch();socUI()
@@ -1155,6 +1172,11 @@ function sBer(b,k){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;bres()
  if(!(S.b&&S.b[b]>0)){smsg('No te quedan bayas de ese tamaño.');return}
  S.b[b]--;if(!s.bn)s.bt=Date.now();s.bn++;s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
  SMSG='Has enviado 1 baya '+BER.find(x=>x[0]==b)[2]+' a '+f+'.';sTouch();socUI()}
+function sGift(k,id){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f||npcOf(k))return;
+ if(s.gd==dayK()){smsg('Hoy ya has enviado tu regalo.');return}
+ if(!(S.items&&S.items[id]>0)||id.startsWith('pk')){smsg('No te quedan de ese objeto.');return}
+ S.items[id]--;if(!S.items[id])delete S.items[id];s.gd=dayK();s.gv.push({id:rnd(),to:f,k:id,q:1,t:Date.now()});CT={};
+ SMSG='Has regalado 1 × '+itName(id)+' a '+f+'.';sTouch();socUI()}
 const tBusy=u=>so().tx.some(t=>!t.done&&!t.x&&t.m&&t.m.u==u);
 const tOpts=()=>S.roster.filter(p=>!away(p.u)&&!tBusy(p.u));
 const cp=o=>JSON.parse(JSON.stringify(o));
@@ -1186,9 +1208,11 @@ function socUI(){const el=g('soc');if(!el)return;
  if(s.rq.length)h+=`<hr><b>Peticiones enviadas</b>`+s.rq.map(r=>row(slugOf(r.n),`<small>pendiente</small><button class="b" onclick="sCan('${slugOf(r.n)}')">Cancelar</button>`)).join('');
  h+=`<hr><b>Amigos</b> <small>(${s.fr.length})</small>`;
  if(!s.fr.length)h+='<br><small>Todavía no tienes amigos añadidos.</small>';
- s.fr.forEach(f=>{const k=slugOf(f);h+=row(k,'')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','t')">Intercambio</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
+ s.fr.forEach(f=>{const k=slugOf(f);if(npcOf(k)){h+=row(k,'<small>NPC</small>')+`<div style="margin:-4px 0 8px 48px"><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;return}h+=row(k,'')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button><button class="b" onclick="cOpen('${k}','t')">Intercambio</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
   if(CT.k==k&&CT.m=='b'){const left=864e5-(Date.now()-s.bt),lt=s.bn?` Se reinicia en ${Math.floor(Math.ceil(left/6e4)/60)} h ${Math.ceil(left/6e4)%60} min.`:'';
    h+=`<div style="margin:0 0 8px 48px"><small>Enviadas hoy: ${s.bn}/5.${lt} Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${s.bn>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
+  if(CT.k==k&&CT.m=='g'){const its=Object.keys(S.items||{}).filter(i=>S.items[i]>0&&!i.startsWith('pk')),dn=s.gd==dayK();
+   h+=`<div style="margin:0 0 8px 48px"><small>${dn?'Hoy ya has enviado tu regalo (uno al día).':'Puedes enviar 1 regalo al día. Elige un objeto de tu bolsa:'}</small><br>${its.length?its.map(i=>`<button class="b" ${dn?'style="opacity:.5"':''} onclick="sGift('${k}','${i}')">${itIcon(i)} ${esc(itName(i))} ×${S.items[i]}</button>`).join(''):'<small>No tienes objetos para regalar.</small>'}</div>`}
   if(CT.k==k&&CT.m=='t'){const busy=s.tx.some(t=>slugOf(t.w)==k&&!t.done&&!t.x),o=tOpts();
    h+=`<div style="margin:0 0 8px 48px">`+(busy?'<small>Ya tienes un intercambio en curso con este amigo.</small>':o.length?`<small>Elige el Pokémon que ofreces:</small><div style="max-height:220px;overflow:auto">${o.map(p=>`<div class="bg"><span class="bn">${mRow(p)}</span><button class="b" onclick="tNew('${k}','${p.u}')">Ofrecer</button></div>`).join('')}</div>`:'<small>No tienes Pokémon disponibles para intercambiar.</small>')+`</div>`}});
  h+='</div>';
