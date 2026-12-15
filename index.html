@@ -224,7 +224,7 @@ function egStart(){if(S.job)return;const u=[...ESEL].filter(x=>S.roster.some(r=>
 function egCancel(){if(!confirm('¿Cancelar el encargo? Los Pokémon vuelven sin recompensas.'))return;S.job=null;touch();eg()}
 function egCollect(){const j=S.job;if(!j||!jdone())return;
  S.b.s+=j.r.s;S.b.m+=j.r.md;S.b.l+=j.r.l;addEarn(j.r.m);
- j.u.forEach(u=>{if(S.roster.some(x=>x.u==u)){const q=stat(u);q.p=Math.min(MAXP,q.p+j.r.a)}});
+ j.u.forEach(u=>{if(S.roster.some(x=>x.u==u)){const q=stat(u);q.p=Math.min(MAXP,q.p+j.r.a);q.pt=Date.now()}});
  window.egm='Has recibido '+rtxt(j.r)+'.';S.job=null;touch();eg()}
 function eg(){
  const m=window.egm;window.egm=null;const mh=m?`<div class="card"><b>¡Encargo completado!</b><br><small>${m}</small></div>`:'';
@@ -248,6 +248,8 @@ function eg(){
  upd();$('#egs').onclick=egStart}
 const MAXP=1000,HT=[30,100,250,500,750],BM=3;const bm=r=>{r.s*=BM;r.m*=BM;r.l*=BM;return r};
 const nh=p=>HT.filter(t=>p>=t).length;
+// afecto: el DM guarda el total de cada Pokémon (p) con su fecha (pt); gana el más reciente
+function applyAff(r){let ch=false;(r||[]).forEach(u=>{if(u&&u.p!=null){const q=S.st[u.u]=S.st[u.u]||{};if((u.pt||0)>(q.pt||0)){q.p=Math.min(MAXP,Math.max(0,+u.p||0));q.pt=u.pt;ch=true}}});return ch}
 const stat=u=>{const s=S.st[u]||(S.st[u]={});s.p=Math.min(MAXP,+s.p||0);return s};
 const hearts=p=>{const n=nh(p),g=p>=MAXP;let h='';for(let k=0;k<5;k++)h+=`<img class="hi" src="images/${g?'corazondorado':k<n?'corazon':'corazonvacio'}.png" alt="">`;return h};
 const BER=[['s','BayaPequena','pequeña',1],['m','BayaMediana','mediana',2],['l','BayaGrande','grande',5]];
@@ -311,9 +313,9 @@ function rec(){
  sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
   const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
   if(acc>50){acc=0;heart(e.clientX,e.clientY);wig()}
-  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<MAXP){S.pets--;s.p++;touch();draw()}}}};
+  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<MAXP){S.pets--;s.p++;s.pt=Date.now();touch();draw()}}}};
  sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
- BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
+ BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
  draw();applyStyle();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
@@ -524,7 +526,7 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos.');return false}
-  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;window.JG=j.g||[];giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
@@ -679,7 +681,7 @@ function dbPage(i,d){const s=dbs(pls()[i]);s.p+=d;s.sel=-1;dm()}
 function dbData(i,k){const p=D.players[pls()[i]][k];if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
 function dBox(i){const n=pls()[i],R=D.players[n],s=dbs(n);if(s.sel>=R.length)s.sel=-1;
  const h=bxView(R,s,k=>`dbSel(${i},${k})`,d=>`dbPage(${i},${d})`,false),k=s.sel,p=R[k];
- return h+`<div class="bxi">`+(p?`<b>${esc(p.k?p.k+' ('+nm(p)+')':nm(p))}</b> Nv.${lv(p)}${gi(p)}<br><button class="b" onclick="dbData(${i},${k})">Datos</button> <button class="b" onclick="dlv(${i},${k},1)">⬆ Nv</button> <button class="b" onclick="dlv(${i},${k},-1)">⬇ Nv</button> <button class="b" onclick="dgn(${i},${k})">⚥ Género</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button>${edit(i,k,p)}`:'<small>Pulsa un Pokémon para ver sus opciones.</small>')+`</div>`}
+ return h+`<div class="bxi">`+(p?`<b>${esc(p.k?p.k+' ('+nm(p)+')':nm(p))}</b> Nv.${lv(p)}${gi(p)}<br><button class="b" onclick="dbData(${i},${k})">Datos</button> <button class="b" onclick="dlv(${i},${k},1)">⬆ Nv</button> <button class="b" onclick="dlv(${i},${k},-1)">⬇ Nv</button> <button class="b" onclick="dgn(${i},${k})">⚥ Género</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button><br>Afecto: <b>${affOf(n,p)}</b>/${MAXP} <input id="ap_${i}" type="number" min="0" max="${MAXP}" style="width:80px"> <button class="b" onclick="dap(${i},${k},1)">Sumar</button> <button class="b" onclick="dap(${i},${k},-1)">Restar</button> <button class="b" onclick="dap(${i},${k},0)">Fijar</button>${edit(i,k,p)}`:'<small>Pulsa un Pokémon para ver sus opciones.</small>')+`</div>`}
 function eq(){
  if(EQE){$('#v').innerHTML='<div class="card">No encuentro <b>images/equipo.png</b>. Súbelo a la carpeta images para ver el equipo.</div>';return}
  if(!EQR){$('#v').innerHTML='<div class="card">Cargando los gráficos del equipo…</div>';return}
@@ -727,7 +729,8 @@ function merge(o){let ch=false;
  if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
- wr('p5d',S);return ch}
+
+ applyAff(window.JR);wr('p5d',S);return ch}
 async function pullP(){
  const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return false;
  const r=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
@@ -778,7 +781,7 @@ async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;cons
  try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
   if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
   if(!r.ok)throw new Error('GitHub '+r.status);
-  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[],av:(x.o.est&&x.o.est.av!=null)?x.o.est.av:-1};return e}catch(e){return null}}
+  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[],av:(x.o.est&&x.o.est.av!=null)?x.o.est.av:-1,st:x.o.st||{}};return e}catch(e){return null}}
 const ek=n=>DE[n]?DE[n].e:0;const epOf=n=>(D.ep&&+D.ep[n])||0;
 const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
 function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
@@ -787,6 +790,7 @@ function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i)
 async function dmRefresh(force){let fix=false;for(let i=0;i<pls().length;i++){const n=pls()[i];if(!n)continue;await dmEarn(n,force);
   dmShow(i)}
  if(dmTr())fix=true;
+ if(dmAff())fix=true;
  if(fix){sv();if(cur=='dm')dm()}}
 // los intercambios terminados se pasan a la lista del DM (una sola vez cada uno)
 function dmTr(){D.trd=D.trd||[];let ch=false;const L=[];
@@ -796,6 +800,11 @@ function dmTr(){D.trd=D.trd||[];let ch=false;const L=[];
   if(t.r&&t.r.u){pls().forEach(q=>{const j=D.players[q].findIndex(p=>p.u==t.r.u);if(j>=0)D.players[q].splice(j,1)});l.push(JSON.parse(JSON.stringify(t.r)))}
   D.trd.push(n+':'+t.id);if(D.trd.length>300)D.trd.shift();ch=true});
  return ch}
+// el afecto que sube el jugador queda registrado en la copia del DM
+function dmAff(){let ch=false;pls().forEach(n=>{const e=DE[n];if(!e||!e.st)return;D.players[n].forEach(u=>{const q=e.st[u.u],qt=q&&(q.pt||(q.p>0?1:0));if(q&&qt>(u.pt||0)&&((+q.p||0)!=(+u.p||0)||u.p==null)){u.p=Math.min(MAXP,Math.max(0,+q.p||0));u.pt=qt;ch=true}})});return ch}
+const affOf=(n,u)=>{const q=DE[n]&&DE[n].st&&DE[n].st[u.u],qt=q&&(q.pt||(q.p>0?1:0));return Math.min(MAXP,Math.max(0,+((q&&qt>(u.pt||0))?q.p:u.p)||0))};
+function dap(i,k,sg){const n=pls()[i],u=D.players[n][k],v=Math.floor(+g('ap_'+i).value);if(g('ap_'+i).value===''||!u||!isFinite(v)||(sg&&!(v>0)))return;
+ const nv=sg==0?v:affOf(n,u)+sg*v;u.p=Math.min(MAXP,Math.max(0,nv));u.pt=Date.now();sv();dm()}
 function dmr(){Object.keys(DE).forEach(k=>delete DE[k]);dmRefresh(true)}
 async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v>0))return;
  const r=await dmEarn(n,true);if(r===null){setDs('⚠ No se pudo leer el dinero actual de '+n+'. Inténtalo de nuevo.');return}
@@ -1094,7 +1103,7 @@ function ovFix(){S.roster=ovR();S.team=(S.team||[]).filter(u=>S.roster.some(x=>x
 function txGive(u){const s=so(),i=s.inn.findIndex(m=>m.u==u);if(i>=0)s.inn.splice(i,1);if(!s.out.includes(u))s.out.push(u);
  S.team=(S.team||[]).filter(x=>x!=u);S.hold=S.hold||{};const h=S.hold[u];if(h){S.items=S.items||{};S.items[h]=(S.items[h]||0)+1;delete S.hold[u]}
  if(S.buddy==u)S.buddy=null;if(typeof ESEL!='undefined')ESEL.delete(u)}
-function txGet(m){const s=so(),i=s.out.indexOf(m.u);if(i>=0)s.out.splice(i,1);if(!(S.rb||[]).some(x=>x.u==m.u)&&!s.inn.some(x=>x.u==m.u))s.inn.push(JSON.parse(JSON.stringify(m)))}
+function txGet(m){if(m.p!=null){S.st[m.u]={p:Math.min(MAXP,+m.p||0),pt:Date.now()};m.pt=Date.now()}const s=so(),i=s.out.indexOf(m.u);if(i>=0)s.out.splice(i,1);if(!(S.rb||[]).some(x=>x.u==m.u)&&!s.inn.some(x=>x.u==m.u))s.inn.push(JSON.parse(JSON.stringify(m)))}
 // lectura de los datos de otros entrenadores
 const PC={};let SD={},SCH=0,SMSG='',CT={};
 async function peer(k,force){const c=gp();if(!c||!c.t)return null;const q=PC[k];if(!force&&q&&Date.now()-q.t<20000)return q.o;
@@ -1183,10 +1192,11 @@ function sGift(k,id){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f||npcOf(k))r
 const tBusy=u=>so().tx.some(t=>!t.done&&!t.x&&t.m&&t.m.u==u);
 const tOpts=()=>S.roster.filter(p=>!away(p.u)&&!tBusy(p.u));
 const cp=o=>JSON.parse(JSON.stringify(o));
+const cpA=p=>{const m=cp(p),q=S.st[p.u]||{};m.p=+q.p||0;m.pt=q.pt||Date.now();return m};
 function tNew(k,u){const s=so(),f=s.fr.find(x=>slugOf(x)==k),p=S.roster.find(x=>x.u==u);if(!f||!p||away(u)||tBusy(u))return;
- s.tx.push({id:rnd(),w:f,i:1,m:cp(p),ok:0,t:Date.now()});CT={};SMSG='Oferta enviada a '+f+'. Espera a que te muestre un Pokémon.';sTouch();socUI()}
+ s.tx.push({id:rnd(),w:f,i:1,m:cpA(p),ok:0,t:Date.now()});CT={};SMSG='Oferta enviada a '+f+'. Espera a que te muestre un Pokémon.';sTouch();socUI()}
 function tShow(id,k,u){const s=so(),f=s.fr.find(x=>slugOf(x)==k),p=S.roster.find(x=>x.u==u);if(!f||!p||away(u)||tBusy(u)||s.tx.some(t=>t.id==id))return;
- s.tx.push({id,w:f,m:cp(p),ok:0,t:Date.now()});SMSG='Has mostrado a '+(p.k||nm(p))+'.';sTouch();socUI()}
+ s.tx.push({id,w:f,m:cpA(p),ok:0,t:Date.now()});SMSG='Has mostrado a '+(p.k||nm(p))+'.';sTouch();socUI()}
 function tNo(id,k){const s=so(),t=s.tx.find(x=>x.id==id);
  if(t){if(t.ok||t.done)return;t.x=1;t.t=Date.now()}else{const f=s.fr.find(x=>slugOf(x)==k);if(!f)return;s.tx.push({id,w:f,x:1,t:Date.now()})}
  SMSG='Intercambio cancelado.';sTouch();socUI()}
