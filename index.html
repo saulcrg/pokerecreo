@@ -131,8 +131,8 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .bxh button.b{margin:0;padding:8px 14px}
 .bxt{flex:1;text-align:center;line-height:1.15;border:2px solid #222;border-radius:8px;padding:4px;background:#fff}.bxt small{display:block;font-size:11px;opacity:.75}
 .enc{border:3px solid #222;border-radius:22px;overflow:hidden;margin:12px 0;background:#cfe8cf center/cover no-repeat}
-.ehd,.ebd{background:rgba(255,255,255,.82);padding:10px 14px}.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
-.ehd{border-bottom:2px solid #222}.ebd>div{margin:3px 0}.eic{width:44px;height:44px;image-rendering:pixelated;flex:none}.est{letter-spacing:1px}
+.ehd,.ebd{padding:10px 14px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
+.ehd{border-bottom:2px solid #222}.epr .ii,.epr span{filter:drop-shadow(0 0 2px #fff)}.ebd>div{margin:3px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}
 .epr{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0}.egl{max-height:260px;overflow:auto;margin:6px 0}
 .bxg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#cfe8cf center/cover no-repeat;border:3px solid #222;border-radius:8px;padding:4px}
 .bxc{position:relative;display:flex;align-items:center;justify-content:center;height:50px;min-width:0;padding:0;margin:0;border:0;border-radius:6px;background:none;cursor:pointer}
@@ -231,11 +231,11 @@ const ENC=[
  {id:'valle',n:'Encargo en Valle Cajas',pk:241,st:1,bg:0,pr:[['mumu',90],['superball',10]]},
  {id:'leviatan',n:'Encargo en Ciudad Leviatán',pk:696,st:2,bg:1,pr:[['superpocion',50],['hiperpocion',20],['superball',20]]},
  {id:'gran_pez',n:'Encargo en Playa Gran Pez',pk:129,st:2,bg:8,pr:[['aguafresca',50],['zumobayas',20],['superball',20]]},
- {id:'laqua',n:'Encargo Legendario de Laqua',pk:1024,st:6,bg:7,hid:1,g:['teraorbe'],pr:[['masterball',10],['ultraball',20],['revivirmax',20],['tera_stellar',10],
-  ['pk',5,{i:906,l:4,k:'Sprigatito de Liko'}],['pk',5,{i:909,l:4,k:'Fuecoco de Rod'}],['pk',5,{i:912,l:4,k:'Quaxly de Doti'}],['pk',5,{i:25,l:10,k:'Capi'}],['tera?',19.5],['pk',.5,{i:1024,l:20,k:'Pagogo'}]]}];
+ {id:'laqua',n:'Encargo Legendario en Laqua',pk:1024,st:6,bg:7,g:['teraorbe'],pr:[['masterball',10],['ultraball',20],['revivirmax',20],['tera_stellar',10],
+  ['pk',5,{i:906,l:4,k:'Sprigatito de Liko'}],['pk',5,{i:909,l:4,k:'Fuecoco de Rod'}],['pk',5,{i:912,l:4,k:'Quaxly de Doti'}],['pk',5,{i:25,l:10,k:'Capi'}],['tera?',19.5],['pk',.5,{i:1024,l:20,k:'Pagogo',s:1}]]}];
 const ECOL=['#2f9e44','#8cb82e','#d6b315','#e8861a','#d6402a','#8f1020'];
 const eStars=n=>`<span class="est" style="color:${n==6?'#d01818':'#e0a800'}">${'★'.repeat(n)}<span style="color:#bbb">${'☆'.repeat(6-n)}</span></span>`;
-const ePk=E=>`<img class="eic" alt="" src="${PA}${E.pk}.png" onerror="this.onerror=null;this.src='${PA}${E.fb||E.pk}.png'">`;
+const ePk=E=>`<span class="eic">${ic(E.pk,1.3)}</span>`;
 const rg=(a,b)=>a==b?a:a+'-'+b;
 let EOPEN=null;
 function egBg(){document.querySelectorAll('.ebg').forEach(e=>{const v=cut('box',+e.dataset.w);e.style.backgroundImage=v?'url('+v+')':'none'})}
@@ -279,11 +279,10 @@ function eg(){
   tick();tmr=setInterval(tick,1000);applyStyle();return}
  if(!S.roster.length){$('#v').innerHTML=mh+'<div class="card">Aún no tienes Pokémon.</div>';return}
  const card=E=>{const T=STAR[E.st-1],open=EOPEN==E.id;
-  const pr=E.hid?'<small>Premios secretos</small>':E.pr.map(x=>`<span class="epr">${itIcon(x[0])} ${esc(itName(x[0]))} <small>${x[1]}%</small></span>`).join('');
+  const pr=[...(E.g||[]).map(k=>[k]),...E.pr.filter(x=>!(x[2]&&x[2].s))].map(x=>`<span class="epr">${x[0]=='pk'?ic(x[2].i,1):itIcon(x[0]=='tera?'?'tera_normal':x[0])}</span>`).join('');
   return `<div class="enc ebg" data-w="${E.bg}"><div class="ehd">${ePk(E)}<b>${esc(E.n)}</b><span class="eh">${T.h} h</span></div>
-  <div class="ebd"><div>Dificultad: ${eStars(E.st)} <small>· fallo ${T.f}%</small></div>
-  <div>Premios: <b>${T.p}P</b> · ${bi(BER[0])}${rg(T.s[0],T.s[1])} ${bi(BER[1])}${rg(T.m[0],T.m[1])}${T.l[1]?' '+bi(BER[2])+rg(T.l[0],T.l[1]):''} · ${rg(T.it[0],T.it[1])} ${T.it[1]==1?'objeto':'objetos'}</div>
-  <div class="eprs">${pr}</div>
+  <div class="ebd"><div>Dificultad: ${eStars(E.st)}</div>
+  <div>Premios: <b>${T.p}P</b> ${pr}</div>
   ${open?`<div class="egl" id="egl">${S.roster.map(p=>`<label style="display:block;margin:4px 0"><input type="checkbox" style="width:auto;margin-right:6px" data-u="${p.u}" ${ESEL.has(p.u)?'checked':''}>${ic(pi(p),1)} ${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</label>`).join('')}</div>
    <small id="egr"></small><div><button class="b" id="egs">Enviar</button> <button class="b" onclick="egSel('${E.id}')">Cancelar</button></div>`
   :`<div style="text-align:right"><button class="b" onclick="egSel('${E.id}')">Enviar Pokémon</button></div>`}</div></div>`};
