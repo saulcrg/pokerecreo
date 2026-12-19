@@ -131,8 +131,9 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .bxh button.b{margin:0;padding:8px 14px}
 .bxt{flex:1;text-align:center;line-height:1.15;border:2px solid #222;border-radius:8px;padding:4px;background:#fff}.bxt small{display:block;font-size:11px;opacity:.75}
 .enc{border:3px solid #222;border-radius:22px;overflow:hidden;margin:12px 0;background:#cfe8cf center/cover no-repeat}
-.ehd,.ebd{padding:10px 14px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
-.ehd{border-bottom:2px solid #222}.epr .ii,.epr span{filter:drop-shadow(0 0 2px #fff)}.ebd>div{margin:3px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}
+.ehd,.ebd{padding:10px 14px}.enc :is(b,div,span,small):not(button):not(.eic):not(.epr){-webkit-text-stroke:4px #fff;paint-order:stroke fill}
+.enc .b{-webkit-text-stroke:0}.enc .est span{-webkit-text-stroke:4px #fff}.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
+.ehd{border-bottom:2px solid #222}.enc .epr,.enc .eic{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}.epr{margin:2px 6px 2px 0}.ebd>div{margin:3px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}
 .epr{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0}.egl{max-height:260px;overflow:auto;margin:6px 0}
 .bxg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#cfe8cf center/cover no-repeat;border:3px solid #222;border-radius:8px;padding:4px}
 .bxc{position:relative;display:flex;align-items:center;justify-content:center;height:50px;min-width:0;padding:0;margin:0;border:0;border-radius:6px;background:none;cursor:pointer}
@@ -159,11 +160,11 @@ const NAMES="Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle
 // ---- formas regionales: se escriben como número + letra de región (26a = Raichu de Alola) ----
 // REG: letra -> región. Para tu propia región añade aquí su letra (ej. k:'Mi región').
 // fichas de poke5e de las formas de Parashi (fakemon)
-const FAKE={'6par':'WHKJ6DCG6GZ31','25par':'P2DUQSSUR1GG0'};
+const FAKE={'6par':'WHKJ6DCG6GZ31','25par':'P2DUQSSUR1GG0','43par':'RNM4VS1SQ2X2V'};
 const REG={a:'Alola',g:'Galar',h:'Hisui',p:'Paldea',par:'Parashi'};
 // FORM: código -> [id en PokeAPI, casilla en la hoja de iconos, etiqueta opcional, imagen propia opcional]
 // Forma propia: FORM['25k']=[0,0,'','images/formas/25k.png']  (icono de 40x30 px)
-const FORM={'6par':[0,0,'','images/formas/6par.png'],'25par':[0,0,'','images/formas/25par.png','Pikachu Glotón'],'19a':[10091,1151],'20a':[10092,1152],'26a':[10100,1153],'27a':[10101,1154],'28a':[10102,1155],'37a':[10103,1156],'38a':[10104,1157],'50a':[10105,1158],'51a':[10106,1159],'52a':[10107,1160],'52g':[10161,1198],'53a':[10108,1161],'58h':[10229,1238],'59h':[10230,1239],'74a':[10109,1162],'75a':[10110,1163],'76a':[10111,1164],'77g':[10162,1199],'78g':[10163,1200],'79g':[10164,1228],'80g':[10165,1229],'83g':[10166,1201],'88a':[10112,1165],'89a':[10113,1166],'100h':[10231,1240],'101h':[10232,1241],'103a':[10114,1167],'105a':[10115,1168],'110g':[10167,1202],'122g':[10168,1203],'128p':[10250,1256,'Combate'],'128p2':[10251,1257,'Fuego'],'128p3':[10252,1258,'Agua'],'144g':[10169,1232],'145g':[10170,1233],'146g':[10171,1234],'157h':[10233,1242],'194p':[10253,1259],'199g':[10172,1235],'211h':[10234,1243],'215h':[10235,1244],'222g':[10173,1204],'263g':[10174,1205],'264g':[10175,1206],'503h':[10236,1245],'549h':[10237,1246],'554g':[10176,1207],'555g':[10177,1208],'555g2':[10178,1209,'Zen'],'562g':[10179,1210],'570h':[10238,1247],'571h':[10239,1248],'618g':[10180,1211],'628h':[10240,1249],'705h':[10241,1250],'706h':[10242,1251],'713h':[10243,1252],'724h':[10244,1253]};
+const FORM={'6par':[0,0,'','images/formas/6par.png'],'43par':[0,0,'','images/formas/43par.png'],'25par':[0,0,'','images/formas/25par.png','Pikachu Glotón'],'19a':[10091,1151],'20a':[10092,1152],'26a':[10100,1153],'27a':[10101,1154],'28a':[10102,1155],'37a':[10103,1156],'38a':[10104,1157],'50a':[10105,1158],'51a':[10106,1159],'52a':[10107,1160],'52g':[10161,1198],'53a':[10108,1161],'58h':[10229,1238],'59h':[10230,1239],'74a':[10109,1162],'75a':[10110,1163],'76a':[10111,1164],'77g':[10162,1199],'78g':[10163,1200],'79g':[10164,1228],'80g':[10165,1229],'83g':[10166,1201],'88a':[10112,1165],'89a':[10113,1166],'100h':[10231,1240],'101h':[10232,1241],'103a':[10114,1167],'105a':[10115,1168],'110g':[10167,1202],'122g':[10168,1203],'128p':[10250,1256,'Combate'],'128p2':[10251,1257,'Fuego'],'128p3':[10252,1258,'Agua'],'144g':[10169,1232],'145g':[10170,1233],'146g':[10171,1234],'157h':[10233,1242],'194p':[10253,1259],'199g':[10172,1235],'211h':[10234,1243],'215h':[10235,1244],'222g':[10173,1204],'263g':[10174,1205],'264g':[10175,1206],'503h':[10236,1245],'549h':[10237,1246],'554g':[10176,1207],'555g':[10177,1208],'555g2':[10178,1209,'Zen'],'562g':[10179,1210],'570h':[10238,1247],'571h':[10239,1248],'618g':[10180,1211],'628h':[10240,1249],'705h':[10241,1250],'706h':[10242,1251],'713h':[10243,1252],'724h':[10244,1253]};
 const pi=p=>p.f?p.i+p.f:p.i;
 const base=p=>NAMES[p.i-1]||p.n;
 const nm=p=>{const b=base(p);if(!p.f)return b;const F=FORM[pi(p)]||[];if(F[4])return F[4];return b+' de '+(REG[p.f]||REG[p.f[0]]||p.f[0])+(F[2]?' ('+F[2]+')':'')};
@@ -219,10 +220,10 @@ async function bolSync(){const m=$('#bsm');if(m)m.textContent='Sincronizando…'
  if(cur=='bol')bol()}
 function bolAuto(){if(!S.cred||Date.now()-(window.bsl||0)<20000)return;window.bsl=Date.now();const b=JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length]);sync().then(ok=>{if(ok&&cur=='bol'&&JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length])!==b)bol()})}
 function bol(){bolAuto();const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
- $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small><br><small>El dinero se actualiza con lo que te da tu DM y con los Poké encargos. Las fichas se compran en la Tragaperras (pestaña Juegos).</small>
+ $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small>
  ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en la pestaña Entrenador con tu nombre y código.</small>'}
  <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(typeof window.bsm=='string'?window.bsm:'')}</small></div>
- ${przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:''}<div class="card"><b>Objetos</b>${window.gmsg?`<br><small><b>${esc(window.gmsg)}</b></small>`:''}${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b>${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
+ ${przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:''}<div class="card"><b>Objetos</b>${window.gmsg?`<br><small><b>${esc(window.gmsg)}</b></small>`:''}${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span>${UNI.includes(id)?'':`<b>×${q}</b>`}${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:id!='teraorbe'&&itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
 // ---- encargos: tipos con dificultad (1-6 estrellas), duración fija y premios ----
 const STAR=[{h:1,f:0,it:[1,2],s:[1,5],m:[1,3],l:[0,0],p:500,a:2},{h:3,f:10,it:[3,4],s:[5,9],m:[1,3],l:[0,1],p:1000,a:3},{h:6,f:20,it:[3,6],s:[7,12],m:[3,5],l:[2,4],p:1500,a:6},
  {h:9,f:35,it:[4,6],s:[12,17],m:[5,9],l:[4,6],p:2500,a:10},{h:12,f:40,it:[4,6],s:[17,30],m:[9,17],l:[6,11],p:3500,a:15},{h:15,f:90,it:[5,6],s:[45,51],m:[19,27],l:[11,22],p:9000,a:20}];
@@ -242,8 +243,8 @@ function egBg(){document.querySelectorAll('.ebg').forEach(e=>{const v=cut('box',
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function egFail(E,ps){let f=STAR[E.st-1].f;ps.forEach(p=>{const l=lv(p);let r=.5;if(l>=20)r=10;else if(l>=15)r=5;else if(l>=10)r=2;else if(l>=5)r=1;if((stat(p.u).p||0)>=MAXP)r=Math.max(r,2);f-=r});return Math.max(0,Math.round(f*10)/10)}
 function egRoll(E){const T=STAR[E.st-1],r={m:T.p,s:ri(T.s[0],T.s[1]),md:ri(T.m[0],T.m[1]),l:ri(T.l[0],T.l[1]),a:T.a,it:{},pz:[]};
- (E.g||[]).forEach(k=>r.it[k]=(r.it[k]||0)+1);
- for(let i=0,n=ri(T.it[0],T.it[1]);i<n;i++){const av=E.pr.filter(x=>!(x[0]=='pk'&&(r.pz.some(z=>z.k==x[2].k)||(S.pzg||[]).includes(x[2].k)))),tot=av.reduce((a,x)=>a+x[1],0);let v=Math.random()*tot;const x=av.find(y=>(v-=y[1])<0)||av[av.length-1];
+ (E.g||[]).forEach(k=>{if(k=='teraorbe'&&((S.items&&S.items.teraorbe)||(S.pzg||[]).includes('teraorbe')))return;r.it[k]=(r.it[k]||0)+1});
+ for(let i=0,n=ri(T.it[0],T.it[1]);i<n;i++){const av=E.pr.filter(x=>!(x[0]=='pk'&&(r.pz.some(z=>z.k==x[2].k)||(S.pzg||[]).includes(x[2].k)))&&!(x[0]=='masterball'&&((S.items&&S.items.masterball)||r.it.masterball))),tot=av.reduce((a,x)=>a+x[1],0);let v=Math.random()*tot;const x=av.find(y=>(v-=y[1])<0)||av[av.length-1];
   if(x[0]=='pk')r.pz.push(Object.assign({id:rnd()},x[2]));else{const k=x[0]=='tera?'?TERA[Math.floor(Math.random()*TERA.length)]:x[0];r.it[k]=(r.it[k]||0)+1}}
  return r}
 const przOf=()=>(S.prz||[]).filter(x=>!S.roster.some(r=>r.u==x.id));
@@ -260,7 +261,7 @@ async function egCollect(){if(gp()){try{await pullP()}catch(e){}}const j=S.job;i
  else{const r=egRoll(E);S.items=S.items||{};S.b.s+=r.s;S.b.m+=r.md;S.b.l+=r.l;addEarn(r.m);
   Object.keys(r.it).forEach(k=>S.items[k]=(S.items[k]||0)+r.it[k]);
   ps.forEach(p=>{const q=stat(p.u);q.p=Math.min(MAXP,q.p+r.a);q.pt=Date.now()});
-  S.prz=(S.prz||[]).concat(r.pz.map(z=>({id:z.id,i:z.i,l:z.l,k:z.k})));S.pzg=(S.pzg||[]).concat(r.pz.map(z=>z.k));
+  S.prz=(S.prz||[]).concat(r.pz.map(z=>({id:z.id,i:z.i,l:z.l,k:z.k})));S.pzg=(S.pzg||[]).concat(r.pz.map(z=>z.k),r.it.teraorbe?['teraorbe']:[]);
   window.egm='<b>'+esc(E.n)+'</b> completado. Has recibido '+[r.m+'P',[[r.s,BER[0]],[r.md,BER[1]],[r.l,BER[2]]].filter(x=>x[0]>0).map(x=>bi(x[1])+' ×'+x[0]).join(' '),
    Object.keys(r.it).map(k=>itIcon(k)+' '+esc(itName(k))+' ×'+r.it[k]).join(', '),r.pz.map(z=>'¡<b>'+esc(z.k)+'</b> (Nv. '+z.l+')! Tu DM te lo entregará').join(', '),'afecto +'+r.a+' a cada Pokémon'].filter(Boolean).join(' · ')+'.'}
  S.job=null;touch();eg()}
@@ -286,7 +287,7 @@ function eg(){
   ${open?`<div class="egl" id="egl">${S.roster.map(p=>`<label style="display:block;margin:4px 0"><input type="checkbox" style="width:auto;margin-right:6px" data-u="${p.u}" ${ESEL.has(p.u)?'checked':''}>${ic(pi(p),1)} ${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</label>`).join('')}</div>
    <small id="egr"></small><div><button class="b" id="egs">Enviar</button> <button class="b" onclick="egSel('${E.id}')">Cancelar</button></div>`
   :`<div style="text-align:right"><button class="b" onclick="egSel('${E.id}')">Enviar Pokémon</button></div>`}</div></div>`};
- $('#v').innerHTML=`${mh}<div class="card"><b>Poké encargos</b><br><small>Elige un encargo y manda hasta 5 Pokémon. Cuanto más difícil, mejores premios, pero más posibilidad de fallar. Cada Pokémon enviado reduce el fallo: más con nivel alto, y también con 1000 puntos de afecto. El tiempo pasa aunque cierres la web.</small></div>${ENC.map(card).join('')}`;
+ $('#v').innerHTML=`${mh}<div class="card"><b>Poké encargos</b><br><small>Elige un encargo y manda hasta 5 Pokémon. Cuanto más difícil, mejores premios, pero más posibilidad de fallar. Cada Pokémon enviado reduce el fallo.</small></div>${ENC.map(card).join('')}`;
  egBg();
  const E=ENC.find(x=>x.id==EOPEN);if(E){const upd=()=>{const n=ESEL.size,ps=[...ESEL].map(u=>S.roster.find(x=>x.u==u)).filter(Boolean);$('#egr').innerHTML=n?'Probabilidad de fallo: <b>'+egFail(E,ps)+'%</b>':'Elige al menos un Pokémon (máximo 5).';$('#egs').disabled=!n;
   document.querySelectorAll('#egl input').forEach(c=>{c.disabled=!c.checked&&n>=5})};
@@ -948,10 +949,12 @@ const SHOP=[['pokeball','Poké Ball',200,'poke-ball',0,0],['superball','Super Ba
  ['antidoto','Antídoto',200,'antidote',0,1],['antiparalizador','Antiparalizador',200,'paralyze-heal',0,1],['despertar','Despertar',200,'awakening',0,1],['antiquemar','Antiquemar',200,'burn-heal',0,1],['antihielo','Antihielo',200,'ice-heal',0,1],['curatotal','Cura total',400,'full-heal',6,1],
  ['repelente','Repelente',400,'repel',3,2],['superrepelente','Superrepelente',700,'super-repel',5,2],['repelentemax','Repelente máximo',900,'max-repel',7,2],['pokemuneco','Poké muñeco',300,'poke-doll',2,2],['revivir','Revivir',2000,'revive',0,2]];
 const SHOPX=[['honorball','Honor Ball',0,'premier-ball',0,0],['mumu','Leche Mu-Mu',0,'moomoo-milk',0,0],['aguafresca','Agua fresca',0,'fresh-water',0,0],['zumobayas','Zumo de bayas',0,'berry-juice',0,0],['masterball','Master Ball',0,'master-ball',0,0],['revivirmax','Revivir máximo',0,'max-revive',0,0],['teraorbe','Orbe Teracristal',0,'tera-orb',0,0],['tera_stellar','Teralito Estelar',0,'stellar-tera-shard',0,0],['tera_normal','Teralito Normal',0,'normal-tera-shard',0,0],['tera_fire','Teralito Fuego',0,'fire-tera-shard',0,0],['tera_water','Teralito Agua',0,'water-tera-shard',0,0],['tera_grass','Teralito Planta',0,'grass-tera-shard',0,0],['tera_electric','Teralito Eléctrico',0,'electric-tera-shard',0,0],['tera_ice','Teralito Hielo',0,'ice-tera-shard',0,0],['tera_fighting','Teralito Lucha',0,'fighting-tera-shard',0,0],['tera_poison','Teralito Veneno',0,'poison-tera-shard',0,0],['tera_ground','Teralito Tierra',0,'ground-tera-shard',0,0],['tera_flying','Teralito Volador',0,'flying-tera-shard',0,0],['tera_psychic','Teralito Psíquico',0,'psychic-tera-shard',0,0],['tera_bug','Teralito Bicho',0,'bug-tera-shard',0,0],['tera_rock','Teralito Roca',0,'rock-tera-shard',0,0],['tera_ghost','Teralito Fantasma',0,'ghost-tera-shard',0,0],['tera_dragon','Teralito Dragón',0,'dragon-tera-shard',0,0],['tera_dark','Teralito Siniestro',0,'dark-tera-shard',0,0],['tera_steel','Teralito Acero',0,'steel-tera-shard',0,0],['tera_fairy','Teralito Hada',0,'fairy-tera-shard',0,0]];
+const UNI=['teraorbe','masterball']; // solo se tiene uno (el orbe además solo se consigue una vez)
 const TERA=['tera_normal','tera_fire','tera_water','tera_grass','tera_electric','tera_ice','tera_fighting','tera_poison','tera_ground','tera_flying','tera_psychic','tera_bug','tera_rock','tera_ghost','tera_dragon','tera_dark','tera_steel','tera_fairy']; // solo se consigue de regalo
 const itRec=id=>PRI.find(x=>x[0]==id)||SHOP.find(x=>x[0]==id)||SHOPX.find(x=>x[0]==id)||[];
 const itName=id=>id.startsWith('pk')?'Vale: '+NAMES[+id.slice(2)-1]:(itRec(id)[1]||id);
-const itIcon=(id,z=1)=>id.startsWith('pk')?ic(+id.slice(2),z):`<img class="ii" alt="" src="${ITM}${itRec(id)[3]}.png" onerror="itf(this)">`;
+const ITL={tera_stellar:'images/objetos/tera_stellar.png'}; // imágenes propias (si la API no las tiene)
+const itIcon=(id,z=1)=>id.startsWith('pk')?ic(+id.slice(2),z):ITL[id]?`<img class="ii" alt="" src="${ITL[id]}" onerror="this.onerror=function(){this.style.visibility='hidden'};this.src='${ITM}${itRec(id)[3]}.png'">`:`<img class="ii" alt="" src="${ITM}${itRec(id)[3]}.png" onerror="itf(this)">`;
 const MEDN=['Medalla 1','Medalla 2','Medalla 3','Medalla 4','Medalla 5','Medalla 6','Medalla 7','Medalla 8'];
 const mcount=()=>{let m=+S.md||0,n=0;while(m){n+=m&1;m>>=1}return n};
 const SHCAT=['Poké Balls','Medicinas','Otros objetos'];let SHQ=1,SHM='';
@@ -1178,7 +1181,7 @@ async function socSync(full,fresh){
   const add=n=>{const k=slugOf(n);if(k&&k!=me)names.set(k,n)};
   s.fr.forEach(add);s.rq.forEach(r=>add(r.n));s.tx.forEach(t=>add(t.w));
   if(full){try{(await plist()).forEach(add)}catch(e){}}
-  await Promise.all([...names].map(async([k,n])=>{if(npcOf(k)){SD[k]={n:npcOf(k).n,o:{}};return}const o=await peer(k,full||fresh);if(o===null){allok=false;if(!SD[k])SD[k]={n,o:null}}else SD[k]={n,o}}));
+  await Promise.all([...names].map(async([k,n])=>{if(npcOf(k)){const o=await peer(k,full||fresh);SD[k]={n:npcOf(k).n,o:o||{}};return}const o=await peer(k,full||fresh);if(o===null){allok=false;if(!SD[k])SD[k]={n,o:null}}else SD[k]={n,o}}));
   const get=k=>SD[k]&&SD[k].o;
   // amigos que ya no te tienen
   s.fr=s.fr.filter(f=>{if(npcOf(slugOf(f)))return true;const o=get(slugOf(f));if(!o)return true;const p=scOf(o);if(hasMe(p.fr)||hasMe(p.rq))return true;ch=true;return false});
@@ -1239,7 +1242,7 @@ function sBer(b,k){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;bres()
  if(!(S.b&&S.b[b]>0)){smsg('No te quedan bayas de ese tamaño.');return}
  S.b[b]--;if(!s.bn)s.bt=Date.now();s.bn++;s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
  SMSG='Has enviado 1 baya '+BER.find(x=>x[0]==b)[2]+' a '+f+'.';sTouch();socUI()}
-function sGift(k,id){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f||npcOf(k))return;
+function sGift(k,id){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;
  if(s.gd==dayK()){smsg('Hoy ya has enviado tu regalo.');return}
  if(!(S.items&&S.items[id]>0)||id.startsWith('pk')){smsg('No te quedan de ese objeto.');return}
  S.items[id]--;if(!S.items[id])delete S.items[id];s.gd=dayK();s.gv.push({id:rnd(),to:f,k:id,q:1,t:Date.now()});CT={};
@@ -1276,7 +1279,7 @@ function socUI(){const el=g('soc');if(!el)return;
  if(s.rq.length)h+=`<hr><b>Peticiones enviadas</b>`+s.rq.map(r=>row(slugOf(r.n),`<small>pendiente</small><button class="b" onclick="sCan('${slugOf(r.n)}')">Cancelar</button>`)).join('');
  h+=`<hr><b>Amigos</b> <small>(${s.fr.length})</small>`;
  if(!s.fr.length)h+='<br><small>Todavía no tienes amigos añadidos.</small>';
- s.fr.forEach(f=>{const k=slugOf(f);if(npcOf(k)){h+=row(k,'<small>NPC</small>')+`<div style="margin:-4px 0 8px 48px"><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;return}h+=row(k,'')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button><button class="b" onclick="cOpen('${k}','t')">Intercambio</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
+ s.fr.forEach(f=>{const k=slugOf(f);if(npcOf(k)){h+=row(k,'<small>NPC</small>')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`}else h+=row(k,'')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button><button class="b" onclick="cOpen('${k}','t')">Intercambio</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
   if(CT.k==k&&CT.m=='b'){const left=864e5-(Date.now()-s.bt),lt=s.bn?` Se reinicia en ${Math.floor(Math.ceil(left/6e4)/60)} h ${Math.ceil(left/6e4)%60} min.`:'';
    h+=`<div style="margin:0 0 8px 48px"><small>Enviadas hoy: ${s.bn}/5.${lt} Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${s.bn>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
   if(CT.k==k&&CT.m=='g'){const its=Object.keys(S.items||{}).filter(i=>S.items[i]>0&&!i.startsWith('pk')),dn=s.gd==dayK();
