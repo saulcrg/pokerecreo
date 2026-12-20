@@ -181,13 +181,13 @@ const ic=(i,z=1,c='',st='')=>{
  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}versions/generation-viii/icons/${i}.png" onerror="icf(this,${i})">`};
 function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'versions/generation-vii/icons/'+i+'.png';else if(s==1)e.src=PA+i+'.png';else e.onerror=null}
 let tmr=null;
-const tabs=[['rec','Recreo'],['caj','Cajas'],['eq','Equipo'],['eg','Encargos'],['jue','Juegos'],['est','Estilos'],['bol','Bolsa'],['tie','Tienda'],['pk','Pokédex'],['ent','Entrenador'],['dm','DM']];
+const tabs=[['rec','Recreo'],['caj','Cajas'],['eq','Equipo'],['eg','Encargos'],['jue','Juegos'],['est','Estilos'],['bol','Bolsa'],['tie','Tienda'],['coc','Cocina'],['pk','Pokédex'],['ent','Entrenador'],['dm','DM']];
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
  clearInterval(tmr);GM=null;cur=t;
  const bt=tabs.map(([k,n])=>`<button class="${k==t?'on':''}" onclick="go('${k}')"><span class="ar">&gt;</span><span class="ib">${tic(TI[k])}</span><span>${n}</span></button>`);
  $('#nav').innerHTML=`<div class="ng">${bt.join('')}</div>`;
- ({rec,caj,eq,eg,jue,est,bol,tie,ent,dm})[t]();}
-const TI={rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
+ ({rec,caj,eq,eg,jue,est,bol,tie,coc,ent,dm})[t]();}
+const TI={rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
 const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
 // recorta el borde transparente para que todos los iconos ocupen lo mismo
 const TRIM={};
@@ -198,7 +198,7 @@ function fitIcon(e){const k=e.getAttribute('src');if(!k||k.startsWith('data:'))r
   if(r<0)return;const m=Math.max(r-l+1,b-t+1),o=document.createElement('canvas');o.width=o.height=m;
   o.getContext('2d').drawImage(c,l,t,r-l+1,b-t+1,Math.floor((m-(r-l+1))/2),Math.floor((m-(b-t+1))/2),r-l+1,b-t+1);TRIM[k]=o.toDataURL()}catch(x){return}}
  e.src=TRIM[k]}
-const tic=n=>{if(TIOK[n]===null)return '';const f='images/'+encodeURI(TIOK[n]||cand(n)[0])+'.png';
+const tic=n=>{if(n&&n.startsWith('it:'))return `<img alt="" src="${ITM}${n.slice(3)}.png" style="image-rendering:pixelated" onerror="this.remove()">`;if(TIOK[n]===null)return '';const f='images/'+encodeURI(TIOK[n]||cand(n)[0])+'.png';
  return `<img alt="" src="${TRIM[f]||f}" onload="if(!this.src.startsWith('data:')){TIOK['${n}']=decodeURI(this.getAttribute('src')).slice(7,-4);fitIcon(this)}" onerror="tif(this,'${n}')">`};
 function tif(e,n){const c=cand(n),k=(+e.dataset.s||0)+1;if(k<c.length){e.dataset.s=k;e.src='images/'+encodeURI(c[k])+'.png'}else{TIOK[n]=null;e.remove()}}
 const JH=[3,6,9];let EH=3;const ESEL=new Set();
@@ -223,7 +223,7 @@ function bol(){bolAuto();const it=Object.entries(S.items||{}).filter(x=>x[1]>0).
  $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small>
  ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en la pestaña Entrenador con tu nombre y código.</small>'}
  <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(typeof window.bsm=='string'?window.bsm:'')}</small></div>
- ${przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:''}<div class="card"><b>Objetos</b>${window.gmsg?`<br><small><b>${esc(window.gmsg)}</b></small>`:''}${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span>${UNI.includes(id)?'':`<b>×${q}</b>`}${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:id!='teraorbe'&&itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
+ ${przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:''}${UPK?`<div class="card"><b>Usar ${esc(itName(UPK))}</b><br><small>${esc(ITD[UPK]||'Elige en qué Pokémon lo usas. Tu DM recibirá el aviso.')}</small>${S.roster.filter(p=>!away(p.u)).map(p=>`<div class="bg"><span class="bn">${ic(pi(p),1)}${esc(p.k||nm(p))}</span><button class="b" onclick="itUse2('${UPK}','${p.u}')">Usar aquí</button></div>`).join('')}<div style="margin-top:8px">${AFFI[UPK]?'':`<button class="b" onclick="itUse2('${UPK}','')">Sin Pokémon concreto</button> `}<button class="b" onclick="UPK=null;bol()">Cancelar</button></div></div>`:''}${window.umsg?`<div class="card"><small><b>${esc(window.umsg)}</b></small></div>`:''}<div class="card"><b>Objetos</b>${window.gmsg?`<br><small><b>${esc(window.gmsg)}</b></small>`:''}${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}<span>${esc(itName(id))}${ITD[id]?`<br><small>${esc(ITD[id])}</small>`:''}</span></span>${UNI.includes(id)?'':`<b>×${q}</b>`}${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:id!='teraorbe'&&itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
 // ---- encargos: tipos con dificultad (1-6 estrellas), duración fija y premios ----
 const STAR=[{h:1,f:0,it:[1,2],s:[1,5],m:[1,3],l:[0,0],p:500,a:2},{h:3,f:10,it:[3,4],s:[5,9],m:[1,3],l:[0,1],p:1000,a:3},{h:6,f:20,it:[3,6],s:[7,12],m:[3,5],l:[2,4],p:1500,a:6},
  {h:9,f:35,it:[4,6],s:[12,17],m:[5,9],l:[4,6],p:2500,a:10},{h:12,f:40,it:[4,6],s:[17,30],m:[9,17],l:[6,11],p:3500,a:15},{h:15,f:90,it:[5,6],s:[45,51],m:[19,27],l:[11,22],p:9000,a:20}];
@@ -247,6 +247,22 @@ function egRoll(E){const T=STAR[E.st-1],r={m:T.p,s:ri(T.s[0],T.s[1]),md:ri(T.m[0
  for(let i=0,n=ri(T.it[0],T.it[1]);i<n;i++){const av=E.pr.filter(x=>!(x[0]=='pk'&&(r.pz.some(z=>z.k==x[2].k)||(S.pzg||[]).includes(x[2].k)))&&!(x[0]=='masterball'&&((S.items&&S.items.masterball)||r.it.masterball))),tot=av.reduce((a,x)=>a+x[1],0);let v=Math.random()*tot;const x=av.find(y=>(v-=y[1])<0)||av[av.length-1];
   if(x[0]=='pk')r.pz.push(Object.assign({id:rnd()},x[2]));else{const k=x[0]=='tera?'?TERA[Math.floor(Math.random()*TERA.length)]:x[0];r.it[k]=(r.it[k]||0)+1}}
  return r}
+// logros: [id, nombre, descripción, icono (objeto de PokéAPI), condición]
+const itIcon_=slug=>`<img class="ii" alt="" src="${ITM}${slug}.png" onerror="itf(this)">`;
+const mxA=()=>Math.max(0,...S.roster.map(p=>(S.st[p.u]||{}).p||0));
+const ACH=[['enc1','Primer encargo','Completa un encargo.','escape-rope',()=>(S.cnt||{}).enc>=1],['enc10','Aventurero','Completa 10 encargos.','town-map',()=>(S.cnt||{}).enc>=10],['enc30','Veterano','Completa 30 encargos.','exp-share',()=>(S.cnt||{}).enc>=30],
+ ['fail3','Mala racha','Falla 3 encargos.','cleanse-tag',()=>(S.cnt||{}).encF>=3],['leg','Leyenda de Laqua','Completa el encargo legendario.','master-ball',()=>(S.cnt||{}).leg>=1],['orb','Poder teracristal','Consigue el Orbe Teracristal.','tera-orb',()=>(S.items&&S.items.teraorbe>0)||(S.pzg||[]).includes('teraorbe')],
+ ['aff100','Buenos amigos','Un Pokémon con 100 de afecto.','soothe-bell',()=>mxA()>=100],['aff1000','Vínculo total','Un Pokémon con 1000 de afecto.','heart-scale',()=>mxA()>=1000],['aff3','Entrenador cariñoso','3 Pokémon con 250 de afecto o más.','amulet-coin',()=>S.roster.filter(p=>((S.st[p.u]||{}).p||0)>=250).length>=3],
+ ['med1','Primera medalla','Consigue 1 medalla.','star-piece',()=>mcount()>=1],['med4','A mitad de camino','Consigue 4 medallas.','big-pearl',()=>mcount()>=4],['med8','Campeón de la liga','Consigue las 8 medallas.','nugget',()=>mcount()>=8],
+ ['ber10','Generoso','Envía 10 bayas a amigos.','oran-berry',()=>(S.cnt||{}).ber>=10],['ber50','Repartidor de bayas','Envía 50 bayas a amigos.','sitrus-berry',()=>(S.cnt||{}).ber>=50],['gft','Detallista','Envía un regalo a un amigo.','lucky-egg',()=>(S.cnt||{}).gft>=1],['gft10','Papá Noel','Envía 10 regalos.','everstone',()=>(S.cnt||{}).gft>=10],
+ ['buy1','Primera compra','Compra algo en la tienda.','poke-ball',()=>(S.cnt||{}).buy>=1],['buy50','Cliente fiel','Compra 50 objetos en la tienda.','ultra-ball',()=>(S.cnt||{}).buy>=50],['use','Manos a la obra','Usa un objeto de la Bolsa.','potion',()=>(S.cnt||{}).use>=1],
+ ['cook1','Aprendiz de cocina','Cocina una receta.','lava-cookie',()=>(S.cnt||{}).cook>=1],['cook10','Chef','Cocina 10 recetas.','old-gateau',()=>(S.cnt||{}).cook>=10],['trd','Buen trato','Completa un intercambio.','revive',()=>(S.cnt||{}).trd>=1],
+ ['ros10','Coleccionista','Ten 10 Pokémon.','rare-candy',()=>S.roster.length>=10],['ros20','Gran colección','Ten 20 Pokémon.','max-revive',()=>S.roster.length>=20],['gam','Jugón','Termina 10 partidas de los juegos.','poke-flute',()=>(S.cnt||{}).gam>=10],
+ ['vf5','Voltorb experto','Llega al nivel 5 de Gira Voltorb.','big-nugget',()=>(S.vl||1)>=5],['rich','Ahorrador','Ten 10000P a la vez.','amulet-coin',()=>dinero()>=10000],['soc3','Sociable','Ten 3 amigos.','sweet-heart',()=>((S.soc||{}).fr||[]).length>=3],['pz','Premio gordo','Gana un Pokémon con mote en un encargo.','star-piece',()=>(S.pzg||[]).some(k=>k!='teraorbe')]];
+function achCheck(){try{S.ach=S.ach||{};let n=0;ACH.forEach(([id,nm_,d,ic_,f])=>{if(!S.ach[id]&&f()){S.ach[id]=Date.now();(S.nt=S.nt||[]).push({a:1,x:nm_});n++}});return n}catch(e){return 0}}
+let ACHO=false;
+function achSet(id){if(!(S.ach||{})[id])return;S.ttl=S.ttl==id?'':id;touch('titulo');ent()}
+const achName=id=>{const a=ACH.find(x=>x[0]==id);return a?a[1]:''};
 const przOf=()=>(S.prz||[]).filter(x=>!S.roster.some(r=>r.u==x.id));
 async function egStart(id){if(gp()){try{await pullP()}catch(e){}}if(S.job)return eg();const E=ENC.find(x=>x.id==id);if(!E)return;
  const u=[...ESEL].filter(x=>S.roster.some(r=>r.u==x)).slice(0,5);if(!u.length)return;
@@ -257,8 +273,8 @@ async function egCollect(){if(gp()){try{await pullP()}catch(e){}}const j=S.job;i
   j.u.forEach(u=>{if(S.roster.some(x=>x.u==u)){const q=stat(u);q.p=Math.min(MAXP,q.p+j.r.a);q.pt=Date.now()}});
   window.egm='Has recibido '+rtxt(j.r)+'.';S.job=null;touch();return eg()}
  const E=ENC.find(x=>x.id==j.e)||ENC[0],ps=j.u.map(u=>S.roster.find(x=>x.u==u)).filter(Boolean);
- if(Math.random()*100<egFail(E,ps)){window.egm='<b>'+esc(E.n)+'</b> ha fallado. Tus Pokémon han vuelto sin recompensas.'}
- else{const r=egRoll(E);S.items=S.items||{};S.b.s+=r.s;S.b.m+=r.md;S.b.l+=r.l;addEarn(r.m);
+ if(Math.random()*100<egFail(E,ps)){cn('encF');window.egm='<b>'+esc(E.n)+'</b> ha fallado. Tus Pokémon han vuelto sin recompensas.'}
+ else{const r=egRoll(E);cn('enc');if(E.id=='laqua')cn('leg');S.items=S.items||{};S.b.s+=r.s;S.b.m+=r.md;S.b.l+=r.l;addEarn(r.m);
   Object.keys(r.it).forEach(k=>S.items[k]=(S.items[k]||0)+r.it[k]);
   ps.forEach(p=>{const q=stat(p.u);q.p=Math.min(MAXP,q.p+r.a);q.pt=Date.now()});
   S.prz=(S.prz||[]).concat(r.pz.map(z=>({id:z.id,i:z.i,l:z.l,k:z.k})));S.pzg=(S.pzg||[]).concat(r.pz.map(z=>z.k),r.it.teraorbe?['teraorbe']:[]);
@@ -295,7 +311,8 @@ function eg(){
   upd();$('#egs').onclick=()=>egStart(E.id)}}
 const MAXP=1000,HT=[30,100,250,500,750],BM=3;const bm=r=>r;
 // bayas de los juegos según el resultado (f de 0 a 1); un juego perfecto vale como un encargo de 1-2 estrellas
-const gbr=f=>({s:f>0?Math.max(1,Math.round(5*f)):0,m:f>=.9?2:f>=.5?1:0,l:f>=1?1:0});
+const cn=(k,d=1)=>{S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+d};
+const gbr=f=>(cn('gam'),{s:f>0?Math.max(1,Math.round(5*f)):0,m:f>=.9?2:f>=.5?1:0,l:f>=1?1:0});
 const nh=p=>HT.filter(t=>p>=t).length;
 // afecto: el DM guarda el total de cada Pokémon (p) con su fecha (pt); gana el más reciente
 function applyAff(r){let ch=false;(r||[]).forEach(u=>{if(u&&u.p!=null){const q=S.st[u.u]=S.st[u.u]||{};if((u.pt||0)>(q.pt||0)){q.p=Math.min(MAXP,Math.max(0,+u.p||0));q.pt=u.pt;ch=true}}});return ch}
@@ -509,9 +526,10 @@ function caj(){
   e.style.transform=`translate(-50%,-100%) scaleX(${x>old?-1:1})`;px[k]=x});
  mv();tmr=setInterval(mv,3200);}
 function ent(){
- const li=!!(S.cred&&S.player);
- $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>${ntBub()}</div>
- <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div></div>`+(li?`<div id="soc"></div>
+ if(achCheck())touch();const li=!!(S.cred&&S.player);
+ $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small>${S.ttl&&S.ach&&S.ach[S.ttl]?`<br><small><b>${esc(achName(S.ttl))}</b></small>`:''}<br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>${ntBub()}</div>
+ <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div></div>
+ <div class="card"><b>Logros</b> <small>${Object.keys(S.ach||{}).filter(k=>ACH.some(a=>a[0]==k)).length}/${ACH.length}</small> <button class="b" onclick="ACHO=!ACHO;ent()">${ACHO?'Ocultar':'Ver todos'}</button>${ACHO?'<br><small>Pulsa un logro conseguido para usarlo como título bajo tu nombre.</small>':''}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${ACHO?'':ACH.filter(a=>(S.ach||{})[a[0]]).slice(0,12).map(a=>itIcon_(a[3])).join('')||'<small>Aún no tienes logros.</small>'}</div>${ACHO?ACH.map(a=>{const on=(S.ach||{})[a[0]];return `<div class="bg" style="${on?'':'opacity:.5'}"><span class="bn"><span style="${on?'':'filter:grayscale(1)'}">${itIcon_(a[3])}</span><span>${esc(a[1])}<br><small>${esc(a[2])}</small></span></span>${on?`<button class="b ${S.ttl==a[0]?'on':''}" onclick="achSet('${a[0]}')">${S.ttl==a[0]?'Título ✓':'Título'}</button>`:''}</div>`}).join(''):''}</div>`+(li?`<div id="soc"></div>
  <div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
  <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`);
  bkp();if(li){socUI();socSync(true).then(()=>{if(cur=='ent')socUI()})}
@@ -534,6 +552,7 @@ function dm(){
  <div>Medallas: ${MEDN.map((nm_,b)=>`<button class="mdl dmb ${(D.medals&&D.medals[n]||0)&(1<<b)?'on':''}" title="${nm_}" onclick="dmd(${i},${b})" aria-label="${nm_}"></button>`).join('')}</div>
  <div><label><input type="checkbox" ${D.npc&&D.npc[n]?'checked':''} onchange="dnp(${i})"> Es un NPC</label> <small>(acepta amistades solo, manda bayas cada día y un regalo a la semana)</small></div>
  ${D.npc&&D.npc[n]?`<div>Regalos del NPC: ${((D.npg&&D.npg[n])||[]).map((k,j)=>`<button class="b" onclick="dnr(${i},${j})" title="Quitar">${esc(itName(k))} ✕</button>`).join(' ')||'<small>(ninguno todavía)</small>'}<br><select id="ni_${i}">${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <button class="b" onclick="dna(${i})">Añadir a su lista</button></div>`:''}
+ <div id="dus_${i}">${dusHtml(i)}</div>
  <div>Dar objeto: <select id="gi_${i}">${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <input id="gq_${i}" type="number" min="1" max="99" value="1" style="width:70px"> <button class="b" onclick="dgv(${i})">Dar</button><br><small id="gm_${i}"></small></div>
  <div>Dinero del jugador: <b id="mt_${i}">${tot(n)}</b>P <button class="b" onclick="dmr()">↻</button><br><small id="mn_${i}">Calculando…</small></div>
  <input id="mo_${i}" type="number" min="0" placeholder="Cantidad de dinero"><button class="b" onclick="dmo(${i},1)">＋ Sumar</button><button class="b" onclick="dmo(${i},-1)">− Restar</button><button class="b" onclick="dms(${i})">＝ Fijar total</button>
@@ -770,12 +789,12 @@ const ghH=c=>({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'}
 const slugOf=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const slug=()=>slugOf(S.player);
 const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
-function touch(){S.ts=Date.now();wr('p5d',S);pushP()}
+function touch(){achCheck();S.ts=Date.now();wr('p5d',S);pushP()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
 
@@ -794,7 +813,7 @@ async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)ret
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
@@ -807,7 +826,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -830,11 +849,11 @@ async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;cons
  try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
   if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
   if(!r.ok)throw new Error('GitHub '+r.status);
-  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[],av:(x.o.est&&x.o.est.av!=null)?x.o.est.av:-1,st:x.o.st||{},prz:x.o.prz||[]};return e}catch(e){return null}}
+  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[],av:(x.o.est&&x.o.est.av!=null)?x.o.est.av:-1,st:x.o.st||{},prz:x.o.prz||[],uses:x.o.uses||[]};return e}catch(e){return null}}
 const ek=n=>DE[n]?DE[n].e:0;const epOf=n=>(D.ep&&+D.ep[n])||0;
 const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
 function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
- const av=g('dav_'+i);if(av&&DE[n]&&DE[n].av!=null)av.innerHTML=avBox(DE[n].av,1);if(h)h.textContent=tot(n);if(t)t.textContent=tot(n);
+ const du=g('dus_'+i);if(du)du.innerHTML=dusHtml(i);const av=g('dav_'+i);if(av&&DE[n]&&DE[n].av!=null)av.innerHTML=avBox(DE[n].av,1);if(h)h.textContent=tot(n);if(t)t.textContent=tot(n);
  if(m)m.textContent=DE[n]?(DE[n].nf?'Aún no hay datos de progreso del jugador: se usa solo lo que le has dado ('+mon(n)+').':'= '+mon(n)+' que le has dado '+(ek(n)>=0?'+ ':'− ')+Math.abs(ek(n))+' que ha ganado o gastado él (encargos, fichas)'+(DE[n].ts?'. Último guardado del jugador: '+new Date(DE[n].ts).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'.'):(gd().t?'No se pudo leer el progreso del jugador: se muestra solo lo que le has dado ('+mon(n)+').':'Falta el token de datos en este dispositivo: se muestra solo lo que le has dado ('+mon(n)+').')}
 async function dmRefresh(force){let fix=false;for(let i=0;i<pls().length;i++){const n=pls()[i];if(!n)continue;await dmEarn(n,force);
   dmShow(i)}
@@ -866,6 +885,11 @@ async function dmo(i,sg){const n=pls()[i],v=Math.floor(+g('mo_'+i).value);if(!(v
  const nt=Math.min(MAXM,Math.max(0,tot(n)+sg*v));D.money[n]=nt;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
 async function dms(i){const n=pls()[i],r=g('mo_'+i).value;if(r===''||!isFinite(+r))return;const v=Math.min(MAXM,Math.max(0,Math.floor(+r)));
  D.money[n]=v;(D.ep=D.ep||{})[n]=Date.now();delete DE[n];sv();dm()}
+function dusHtml(i){const n=pls()[i],seen=(D.usv&&D.usv[n])||[],l=((DE[n]&&DE[n].uses)||[]).filter(u=>!seen.includes(u.id)).slice(-12).reverse();
+ if(!l.length)return '';return `<div style="border:2px solid #b27a12;border-radius:10px;padding:6px 8px;margin:6px 0"><b>Objetos usados (${l.length})</b> <button class="b" onclick="dvs(${i},'*')">Marcar todo visto</button>${l.map(u=>`<div class="bg"><span class="bn">${itIcon(u.k)}<span>${esc(itName(u.k))}${u.pn?' en '+esc(u.pn):''}${u.a?' <small>(+'+u.a+' afecto ya aplicado)</small>':''}<br><small>${new Date(u.t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span></span><button class="b" onclick="dvs(${i},'${u.id}')">Visto</button></div>`).join('')}</div>`}
+function dvs(i,id){const n=pls()[i];D.usv=D.usv||{};const l=D.usv[n]=D.usv[n]||[];
+ if(id=='*')((DE[n]&&DE[n].uses)||[]).forEach(u=>{if(!l.includes(u.id))l.push(u.id)});else if(!l.includes(id))l.push(id);
+ if(l.length>200)l.splice(0,l.length-200);sv();dmShow(i)}
 function dnp(i){const n=pls()[i];D.npc=D.npc||{};if(D.npc[n])delete D.npc[n];else D.npc[n]=1;sv();dm()}
 function dna(i){const n=pls()[i],k=g('ni_'+i).value;D.npg=D.npg||{};const l=D.npg[n]=D.npg[n]||[];if(k&&!l.includes(k))l.push(k);sv();dm()}
 function dnr(i,j){const n=pls()[i];if(D.npg&&D.npg[n])D.npg[n].splice(j,1);sv();dm()}
@@ -878,7 +902,7 @@ async function dmRebuild(){if(pls().length&&!confirm('Ya hay entrenadores en est
   const nd={players:{},codes:{},money:{},ep:{},old:{},ts:Date.now()};
   o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d};if(x.md){nd.medals=nd.medals||{};nd.medals[x.p]=x.md}if(x.g&&x.g.length){nd.gifts=nd.gifts||{};nd.gifts[x.p]=x.g}if(x.np){nd.npc=nd.npc||{};nd.npc[x.p]=1;nd.npg=nd.npg||{};nd.npg[x.p]=x.ng||[]}});
   dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.npg)delete D.npg[n];sv();dm()}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.npg)delete D.npg[n];sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]{1,3}\d?)?$/);
@@ -948,8 +972,11 @@ const SHOP=[['pokeball','Poké Ball',200,'poke-ball',0,0],['superball','Super Ba
  ['pocion','Poción',300,'potion',0,1],['superpocion','Superpoción',700,'super-potion',1,1],['hiperpocion','Hiperpoción',1500,'hyper-potion',4,1],['pocionmax','Poción máxima',2500,'max-potion',7,1],['restaurartodo','Restaurar todo',3000,'full-restore',8,1],
  ['antidoto','Antídoto',200,'antidote',0,1],['antiparalizador','Antiparalizador',200,'paralyze-heal',0,1],['despertar','Despertar',200,'awakening',0,1],['antiquemar','Antiquemar',200,'burn-heal',0,1],['antihielo','Antihielo',200,'ice-heal',0,1],['curatotal','Cura total',400,'full-heal',6,1],
  ['repelente','Repelente',400,'repel',3,2],['superrepelente','Superrepelente',700,'super-repel',5,2],['repelentemax','Repelente máximo',900,'max-repel',7,2],['pokemuneco','Poké muñeco',300,'poke-doll',2,2],['revivir','Revivir',2000,'revive',0,2]];
-const SHOPX=[['honorball','Honor Ball',0,'premier-ball',0,0],['mumu','Leche Mu-Mu',0,'moomoo-milk',0,0],['aguafresca','Agua fresca',0,'fresh-water',0,0],['zumobayas','Zumo de bayas',0,'berry-juice',0,0],['masterball','Master Ball',0,'master-ball',0,0],['revivirmax','Revivir máximo',0,'max-revive',0,0],['teraorbe','Orbe Teracristal',0,'tera-orb',0,0],['tera_stellar','Teralito Estelar',0,'stellar-tera-shard',0,0],['tera_normal','Teralito Normal',0,'normal-tera-shard',0,0],['tera_fire','Teralito Fuego',0,'fire-tera-shard',0,0],['tera_water','Teralito Agua',0,'water-tera-shard',0,0],['tera_grass','Teralito Planta',0,'grass-tera-shard',0,0],['tera_electric','Teralito Eléctrico',0,'electric-tera-shard',0,0],['tera_ice','Teralito Hielo',0,'ice-tera-shard',0,0],['tera_fighting','Teralito Lucha',0,'fighting-tera-shard',0,0],['tera_poison','Teralito Veneno',0,'poison-tera-shard',0,0],['tera_ground','Teralito Tierra',0,'ground-tera-shard',0,0],['tera_flying','Teralito Volador',0,'flying-tera-shard',0,0],['tera_psychic','Teralito Psíquico',0,'psychic-tera-shard',0,0],['tera_bug','Teralito Bicho',0,'bug-tera-shard',0,0],['tera_rock','Teralito Roca',0,'rock-tera-shard',0,0],['tera_ghost','Teralito Fantasma',0,'ghost-tera-shard',0,0],['tera_dragon','Teralito Dragón',0,'dragon-tera-shard',0,0],['tera_dark','Teralito Siniestro',0,'dark-tera-shard',0,0],['tera_steel','Teralito Acero',0,'steel-tera-shard',0,0],['tera_fairy','Teralito Hada',0,'fairy-tera-shard',0,0]];
+const COOKI=[['lava_cookie','Galleta Lava',0,'lava-cookie',0,0],['old_gateau','Barquillo añejo',0,'old-gateau',0,0],['sweet_heart','Corazón dulce',0,'sweet-heart',0,0],['love_sweet','Caramelo de cariño',0,'love-sweet',0,0],['banquete','Gran banquete',0,'big-malasada',0,0],['rage_candy','Barrita de rabia',0,'rage-candy-bar',0,0],['helado','Helado de bayas',0,'casteliacone',0,0]];
+const SHOPX=[['honorball','Honor Ball',0,'premier-ball',0,0],...COOKI,['mumu','Leche Mu-Mu',0,'moomoo-milk',0,0],['aguafresca','Agua fresca',0,'fresh-water',0,0],['zumobayas','Zumo de bayas',0,'berry-juice',0,0],['masterball','Master Ball',0,'master-ball',0,0],['revivirmax','Revivir máximo',0,'max-revive',0,0],['teraorbe','Orbe Teracristal',0,'tera-orb',0,0],['tera_stellar','Teralito Estelar',0,'stellar-tera-shard',0,0],['tera_normal','Teralito Normal',0,'normal-tera-shard',0,0],['tera_fire','Teralito Fuego',0,'fire-tera-shard',0,0],['tera_water','Teralito Agua',0,'water-tera-shard',0,0],['tera_grass','Teralito Planta',0,'grass-tera-shard',0,0],['tera_electric','Teralito Eléctrico',0,'electric-tera-shard',0,0],['tera_ice','Teralito Hielo',0,'ice-tera-shard',0,0],['tera_fighting','Teralito Lucha',0,'fighting-tera-shard',0,0],['tera_poison','Teralito Veneno',0,'poison-tera-shard',0,0],['tera_ground','Teralito Tierra',0,'ground-tera-shard',0,0],['tera_flying','Teralito Volador',0,'flying-tera-shard',0,0],['tera_psychic','Teralito Psíquico',0,'psychic-tera-shard',0,0],['tera_bug','Teralito Bicho',0,'bug-tera-shard',0,0],['tera_rock','Teralito Roca',0,'rock-tera-shard',0,0],['tera_ghost','Teralito Fantasma',0,'ghost-tera-shard',0,0],['tera_dragon','Teralito Dragón',0,'dragon-tera-shard',0,0],['tera_dark','Teralito Siniestro',0,'dark-tera-shard',0,0],['tera_steel','Teralito Acero',0,'steel-tera-shard',0,0],['tera_fairy','Teralito Hada',0,'fairy-tera-shard',0,0]];
 const UNI=['teraorbe','masterball']; // solo se tiene uno (el orbe además solo se consigue una vez)
+const ITD={zumobayas:'Restaura vigor (lo aplica el DM).',lava_cookie:'Cura un estado alterado de un Pokémon (lo aplica el DM).',old_gateau:'Cura todos los estados alterados de un Pokémon (lo aplica el DM).',sweet_heart:'Da +10 de afecto a un Pokémon al usarlo.',love_sweet:'Da +30 de afecto a un Pokémon al usarlo.',banquete:'Da +100 de afecto a un Pokémon al usarlo.',rage_candy:'Ventaja en una tirada de la próxima sesión (lo aplica el DM).',helado:'Recupera todos los PG de un Pokémon (lo aplica el DM).'};
+const AFFI={sweet_heart:10,love_sweet:30,banquete:100};
 const TERA=['tera_normal','tera_fire','tera_water','tera_grass','tera_electric','tera_ice','tera_fighting','tera_poison','tera_ground','tera_flying','tera_psychic','tera_bug','tera_rock','tera_ghost','tera_dragon','tera_dark','tera_steel','tera_fairy']; // solo se consigue de regalo
 const itRec=id=>PRI.find(x=>x[0]==id)||SHOP.find(x=>x[0]==id)||SHOPX.find(x=>x[0]==id)||[];
 const itName=id=>id.startsWith('pk')?'Vale: '+NAMES[+id.slice(2)-1]:(itRec(id)[1]||id);
@@ -967,14 +994,30 @@ function tie(){const mc=mcount(),din=dinero();
 function shopBuy(id){const x=SHOP.find(y=>y[0]==id);if(!x)return;const q=SHQ,tot=x[2]*q;
  if(x[4]>mcount()){SHM='Necesitas '+x[4]+' medallas.';tie();return}
  if(dinero()<tot){SHM='No tienes suficiente dinero.';tie();return}
- addEarn(-tot);S.items=S.items||{};S.items[id]=(S.items[id]||0)+q;let t='Has comprado '+q+' × '+x[1]+' por '+tot+'P.';
+ addEarn(-tot);cn('buy',q);S.items=S.items||{};S.items[id]=(S.items[id]||0)+q;let t='Has comprado '+q+' × '+x[1]+' por '+tot+'P.';
  if(id=='pokeball'&&q>=10){const h=Math.floor(q/10);S.items.honorball=(S.items.honorball||0)+h;t+=' ¡Y '+h+' Honor Ball de regalo!'}
  SHM=t;touch('compra');pushNow();tie()}
-function ntBub(){const l=S.nt||[];if(!l.length)return '';const b=l.filter(x=>!x.i),it=l.filter(x=>x.i);let h='';
- if(b.length){const k=['l','m','s'].find(c=>b.some(x=>x.k==c)),fr=[...new Set(b.map(x=>x.f))];h+=`${bi(BER.find(x=>x[0]==k))}<br>${esc(fr.join(', '))}: ¡te ha enviado bayas!`}
+function ntBub(){const l=S.nt||[];if(!l.length)return '';const b=l.filter(x=>!x.i&&!x.a),it=l.filter(x=>x.i),ac=l.filter(x=>x.a);let h='';if(ac.length)h+='Logro: <b>'+esc(ac.map(x=>x.x).join(', '))+'</b>';
+ if(b.length){h+=h?'<br>':'';const k=['l','m','s'].find(c=>b.some(x=>x.k==c)),fr=[...new Set(b.map(x=>x.f))];h+=`${bi(BER.find(x=>x[0]==k))}<br>${esc(fr.join(', '))}: ¡te ha enviado bayas!`}
  if(it.length)h+=(h?'<br>':'')+it.map(x=>'🎁 '+esc(x.f||'Tu DM')+' te ha dado: '+esc(x.x)).join('<br>');
  return `<div class="bub" onclick="S.nt=[];wr('p5d',S);ent()">${h}</div>`}
-function itUse(id){if(!confirm('¿Usar 1 × '+itName(id)+'?'))return;if((S.items[id]||0)>0){S.items[id]--;if(!S.items[id])delete S.items[id]}touch('uso');bol()}
+let UPK=null;
+function itUse(id){UPK=id;bol()}
+// cocina: [resultado, ingredientes {s,m,l = bayas; otro = objeto}]
+const RCP=[['zumobayas',{s:3}],['lava_cookie',{s:4,m:1}],['old_gateau',{s:2,m:2}],['sweet_heart',{m:2}],['love_sweet',{m:2,l:1}],['rage_candy',{s:3,l:2}],['helado',{l:1,aguafresca:1}],['banquete',{m:2,l:3,mumu:1}]];
+const haveI=k=>BER.some(b=>b[0]==k)?((S.b&&S.b[k])||0):((S.items&&S.items[k])||0);
+function coc(){const ok=r=>Object.keys(r).every(k=>haveI(k)>=r[k]);
+ const ing=r=>Object.keys(r).map(k=>{const b=BER.find(x=>x[0]==k),h=haveI(k),bad=h<r[k];return `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:10px;${bad?'color:#c03a2b':''}">${b?bi(b):itIcon(k)} ${r[k]} <small>(tienes ${h})</small></span>`}).join('');
+ $('#v').innerHTML=`<div class="card"><b>Cocina</b><br><small>Gasta bayas y algunos objetos para preparar comida. La comida de afecto se usa desde la Bolsa y sube el cariño de un Pokémon al momento. El resto avisa a tu DM, que aplica el efecto.</small>${window.cmsg?`<br><small><b>${esc(window.cmsg)}</b></small>`:''}</div>`+
+ RCP.map(([id,r],i)=>`<div class="card"><div style="display:flex;align-items:center;gap:8px">${itIcon(id)}<b>${esc(itName(id))}</b></div><small>${esc(ITD[id]||'')}</small><div style="margin:6px 0">${ing(r)}</div><button class="b" ${ok(r)?'':'disabled'} onclick="cook(${i})">Cocinar</button></div>`).join('');window.cmsg=null}
+function cook(i){const [id,r]=RCP[i];if(!Object.keys(r).every(k=>haveI(k)>=r[k]))return;
+ Object.keys(r).forEach(k=>{if(BER.some(b=>b[0]==k))S.b[k]-=r[k];else{S.items[k]-=r[k];if(!S.items[k])delete S.items[k]}});
+ S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;cn('cook');window.cmsg='Has cocinado 1 × '+itName(id)+'. Está en tu Bolsa.';touch('cocina');coc()}
+function itUse2(id,u){if(!(S.items[id]>0))return;const p=u&&S.roster.find(x=>x.u==u),a=AFFI[id]||0;
+ S.items[id]--;if(!S.items[id])delete S.items[id];cn('use');let t='Has usado 1 × '+itName(id)+(p?' en '+(p.k||nm(p)):'')+'.';
+ if(a&&p){const q=stat(p.u);const antes=q.p;q.p=Math.min(MAXP,q.p+a);q.pt=Date.now();t+=' Afecto +'+(q.p-antes)+' ('+q.p+'/'+MAXP+').'}
+ S.uses=(S.uses||[]).concat([{id:rnd(),k:id,u:p?p.u:'',pn:p?(p.k||nm(p)):'',a:p?a:0,t:Date.now()}]).slice(-40);
+ window.umsg=t+' Tu DM verá el aviso.';UPK=null;touch('uso');bol()}
 function giftApply(g){if(!(S.ts>0||!gp()))return;S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
  g.forEach(x=>{if(x&&x.id&&!S.gr.includes(x.id)){const q=Math.max(1,Math.min(99,+x.q||1));S.items=S.items||{};S.items[x.k]=(S.items[x.k]||0)+q;S.gr.push(x.id);m.push(q+' × '+itName(x.k));ch=true}});
  const keep=S.gr.filter(id=>g.some(x=>x.id==id));if(keep.length!=S.gr.length){S.gr=keep;ch=true}
@@ -1208,7 +1251,7 @@ async function socSync(full,fresh){
    if(!s.fr.some(f=>slugOf(f)==slugOf(t.w))){t.x=1;t.t=Date.now();ch=true;return}
    const pt=pEnt(t);
    if(pt&&pt.x){t.x=1;t.t=Date.now();ch=true;return}
-   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){txGive(t.m.u);txGet(pt.m);t.done=1;t.r=pt.m;t.t=Date.now();ch=true;ros=true;
+   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){txGive(t.m.u);txGet(pt.m);t.done=1;t.r=pt.m;t.t=Date.now();cn('trd');ch=true;ros=true;
     msg.push('Intercambio completado con '+t.w+': recibes a '+(pt.m.k||nm(pt.m))+'.')}});
   const now=Date.now(),n0=s.tx.length+s.gv.length;
   s.tx=s.tx.filter(t=>!(t.done||t.x)||now-(t.t||0)<14*864e5);s.gv=s.gv.filter(g=>now-g.t<30*864e5);if(s.tx.length+s.gv.length!=n0)ch=true;
@@ -1240,12 +1283,12 @@ function cOpen(k,m){CT=CT.k==k&&CT.m==m?{}:{k,m};socUI()}
 function sBer(b,k){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;bres();
  if(s.bn>=5){smsg('Hoy ya has enviado tus 5 bayas.');return}
  if(!(S.b&&S.b[b]>0)){smsg('No te quedan bayas de ese tamaño.');return}
- S.b[b]--;if(!s.bn)s.bt=Date.now();s.bn++;s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
+ S.b[b]--;cn('ber');if(!s.bn)s.bt=Date.now();s.bn++;s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
  SMSG='Has enviado 1 baya '+BER.find(x=>x[0]==b)[2]+' a '+f+'.';sTouch();socUI()}
 function sGift(k,id){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;
  if(s.gd==dayK()){smsg('Hoy ya has enviado tu regalo.');return}
  if(!(S.items&&S.items[id]>0)||id.startsWith('pk')){smsg('No te quedan de ese objeto.');return}
- S.items[id]--;if(!S.items[id])delete S.items[id];s.gd=dayK();s.gv.push({id:rnd(),to:f,k:id,q:1,t:Date.now()});CT={};
+ S.items[id]--;cn('gft');if(!S.items[id])delete S.items[id];s.gd=dayK();s.gv.push({id:rnd(),to:f,k:id,q:1,t:Date.now()});CT={};
  SMSG='Has regalado 1 × '+itName(id)+' a '+f+'.';sTouch();socUI()}
 const tBusy=u=>so().tx.some(t=>!t.done&&!t.x&&t.m&&t.m.u==u);
 const tOpts=()=>S.roster.filter(p=>!away(p.u)&&!tBusy(p.u));
@@ -1270,7 +1313,7 @@ function socUI(){const el=g('soc');if(!el)return;
  const nmOf=k=>(SD[k]||{}).n||k;
  const inc=Object.keys(SD).filter(k=>{const r=(scOf(SD[k].o).rq||[]).find(x=>slugOf(x.n)==me);
   if(!r||s.fr.some(f=>slugOf(f)==k))return false;const no=s.no.find(x=>slugOf(x.n)==k);return !(no&&no.t>=r.t)});
- const row=(k,btn)=>`<div class="bg"><span class="bn">${av(k)}<b style="margin-left:8px">${esc(nmOf(k))}</b></span>${btn}</div>`;
+ const row=(k,btn)=>`<div class="bg"><span class="bn">${av(k)}<span style="margin-left:8px"><b>${esc(nmOf(k))}</b>${((SD[k]||{}).o||{}).ttl?`<br><small>${esc(achName(SD[k].o.ttl))}</small>`:''}</span></span>${btn}</div>`;
  let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Contactos</b><button class="b" onclick="socRef()" aria-label="Actualizar">↻</button></div>
  <small>Añade a otros entrenadores con su nombre de usuario. Tus amigos se guardan con tus datos.</small>
  <div style="display:flex;gap:6px;align-items:center"><input id="sn_in" placeholder="Nombre de usuario" autocapitalize="off" value="${esc(keep)}" onkeydown="if(event.key=='Enter')sAdd()"><button class="b" style="white-space:nowrap" onclick="sAdd()">Añadir</button></div>
