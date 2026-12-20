@@ -1002,7 +1002,8 @@ function ntBub(){const l=S.nt||[];if(!l.length)return '';const b=l.filter(x=>!x.
  if(it.length)h+=(h?'<br>':'')+it.map(x=>'🎁 '+esc(x.f||'Tu DM')+' te ha dado: '+esc(x.x)).join('<br>');
  return `<div class="bub" onclick="S.nt=[];wr('p5d',S);ent()">${h}</div>`}
 let UPK=null;
-function itUse(id){UPK=id;bol()}
+const NOPK=['pokeball','superball','ultraball','honorball','masterball','repelente','superrepelente','repelentemax','pokemuneco']; // no se usan sobre un Pokémon concreto
+function itUse(id){if(NOPK.includes(id)){if(confirm('¿Usar 1 × '+itName(id)+'?'))itUse2(id,'');return}UPK=id;bol()}
 // cocina: [resultado, ingredientes {s,m,l = bayas; otro = objeto}]
 const RCP=[['zumobayas',{s:3}],['lava_cookie',{s:4,m:1}],['old_gateau',{s:2,m:2}],['sweet_heart',{m:2}],['love_sweet',{m:2,l:1}],['rage_candy',{s:3,l:2}],['helado',{l:1,aguafresca:1}],['banquete',{m:2,l:3,mumu:1}]];
 const haveI=k=>BER.some(b=>b[0]==k)?((S.b&&S.b[k])||0):((S.items&&S.items[k])||0);
