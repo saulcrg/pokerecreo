@@ -31,8 +31,8 @@ input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid 
 .heart img{height:28px;image-rendering:pixelated;display:block}
 .hi{height:32px;width:auto;image-rendering:pixelated;margin:0 2px;vertical-align:middle}
 .gi{height:24px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:4px}
-html.fr .card,html.fr .scene,html.fr .sea{border:16px solid transparent;border-image:var(--frame) 8 / 16px stretch;border-radius:0;padding:2px;image-rendering:pixelated}
-html.fr .card{padding:8px 8px}html.fr .scene{height:292px}html.fr .sea{height:372px}
+html.fr .scene{border:16px solid transparent;border-image:var(--frame) 8 / 16px stretch;border-radius:0;padding:2px;image-rendering:pixelated}
+html.fr .scene{height:292px}
 @keyframes up{to{transform:translateY(-80px);opacity:0}}
 .sea{position:relative;height:340px;border-radius:12px;background:var(--fondo-mar);overflow:hidden}
 .isle{position:absolute;left:5%;top:12%;width:90%;height:76%;border-radius:50%;background:radial-gradient(#8fd35a 55%,#e8d28a 75%);box-shadow:0 14px 0 #b99a5a}
@@ -42,12 +42,10 @@ html.fr .card{padding:8px 8px}html.fr .scene{height:292px}html.fr .sea{height:37
 .hop{animation:hop .5s infinite alternate ease-in-out}@keyframes hop{to{transform:translateY(-6px)}}
 small{opacity:.7}
 .scene{background-size:cover;background-position:center;background-repeat:no-repeat}
-html.fr2 nav{border:16px solid transparent;border-image:var(--frame2) 8 / 16px stretch;margin:4px 4px 0;padding:0;image-rendering:pixelated}
 html.fr2 nav button{padding:4px 2px}
 html.fr .scene{background-clip:padding-box}
 #wp{position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center;image-rendering:auto}
 /* interior de los marcos siempre blanco; fuera del marco se ve el fondo de la web */
-html.fr .card{background:linear-gradient(#fff,#fff) center/calc(100% - 16px) calc(100% - 16px) no-repeat;background-origin:border-box}
 html.fr2 nav{background:linear-gradient(#fff,#fff) center/calc(100% - 16px) calc(100% - 16px) no-repeat;background-origin:border-box}
 html.fr .scene,html.fr .sea{background-clip:padding-box}
 .scene{background-color:#fff}
@@ -170,6 +168,51 @@ main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 button.b{background:var(--h2,#c0392b);border-radius:99px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 button.b:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 button.b.red{background:#7d1d24}
+
+/* ===== recuadros minimalistas (HUD3) ===== */
+.card{background:rgba(255,255,255,.93);border:0;border-radius:18px;padding:14px 16px;box-shadow:0 2px 0 rgba(120,30,30,.12)}
+.card>b:first-child{color:var(--h2)}
+input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a1a}
+.hda{margin-left:-2px;width:30px}
+.hda .avp{border:0;background:none;border-radius:0;padding:0;box-sizing:border-box}
+.hdl{padding-left:6px;gap:6px}
+.eqbig{display:none}
+
+.rcn{display:flex;justify-content:flex-end;margin-bottom:8px}
+.rbell{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.94);box-shadow:0 3px 0 rgba(120,30,30,.18);padding:0;cursor:pointer}
+.rbell img{width:30px;height:30px;image-rendering:pixelated}
+.rbell i{position:absolute;right:-3px;top:-3px;background:#d9433b;color:#fff;border-radius:99px;font-style:normal;font-size:12px;min-width:20px;padding:0 5px;line-height:20px}
+.rsts{margin:12px 0 4px;text-align:center}.rnm{font-size:15px}.rsts #hr{display:flex;justify-content:center}
+.rbr{max-width:280px;margin:4px auto 6px}
+.rbs{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.rbg{position:relative;flex:1;max-width:110px;aspect-ratio:1;border-radius:24px;background:rgba(255,255,255,.94);box-shadow:0 3px 0 rgba(120,30,30,.15);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.rbg img{width:68px;height:68px;image-rendering:pixelated;pointer-events:none}
+.rbq{position:absolute;right:10px;bottom:6px;font-size:15px;color:#8f1f28}
+.rbg.off{opacity:.45;cursor:default}
+.rfl{position:fixed;z-index:3000;pointer-events:none;width:64px;height:64px;image-rendering:pixelated;transform:translate(-50%,-50%)}
+.bite{animation:bt .3s 3}@keyframes bt{50%{transform:scale(1.1,.86)}}
+.nt{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0dcd8;font-size:14px}
+.bxbd{position:absolute;left:1px;bottom:1px;line-height:0;pointer-events:none}.bxbd img{height:14px;image-rendering:pixelated}
+
+.chap{display:inline-block;border-radius:99px;padding:0 9px;font-size:11px;color:#fff;line-height:19px;margin-left:6px;text-shadow:0 1px 0 rgba(0,0,0,.35);white-space:nowrap;flex:none;vertical-align:middle}
+.chap.led{box-shadow:inset 0 0 0 2px #ffd34d}
+.hdl .chap{margin-left:0}
+.amh{display:flex;gap:8px;margin:2px 0 8px}.amb{flex:1;padding:11px}.amr{width:46px}
+.amt{margin:14px 6px 6px;font-size:14px;color:var(--h2)}.amm{display:block;margin:4px 6px}
+.frr{background:rgba(255,255,255,.94);border-radius:30px;margin:8px 0;box-shadow:0 2px 0 rgba(120,30,30,.12);overflow:hidden}
+.frr.op{border-radius:26px}
+.frh{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;cursor:pointer;flex-wrap:wrap}
+.frn{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}.frn .chap{margin-left:0}
+.frc{color:#a06a67}
+.frh .avp{background:none;border:0;border-radius:0}
+.frb{padding:0 14px 12px}.frbt{display:flex;flex-wrap:wrap;gap:6px}.frp{margin-top:10px}
+.lgh{text-align:center;font-size:18px;margin:2px 0 4px;color:var(--h2)}
+.lgt{display:flex;margin-bottom:8px}.lgt button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:9px 2px;font-size:15px;color:#7d5a58;cursor:pointer}.lgt button.on{color:var(--h2);border-color:var(--h2)}
+.lgr{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border-radius:30px;padding:8px 14px 8px 8px;margin:7px 0;box-shadow:0 2px 0 rgba(120,30,30,.12);cursor:pointer}
+.lgr.off{opacity:.6;cursor:default}
+.lgi{flex:none;width:44px;height:44px;border-radius:12px;background:#e6dcda;display:flex;align-items:center;justify-content:center}.lgi .ii{margin:0;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.lgx{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.25}.lgx small{opacity:.75}
+.lgs{font-size:12px;color:#a06a67;white-space:nowrap;text-align:right;max-width:70px}
 /* diorama de Cajas */
 .dio{position:relative;height:260px;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);margin:10px 0;background:#5aaee6 center/cover no-repeat;user-select:none;-webkit-user-select:none}
 .dwv{position:absolute;inset:0;background:url(images/escenario/agua.png) 0 0/64px,linear-gradient(#8fd3f4,#3f98d4);image-rendering:pixelated;animation:dwm 8s steps(16) infinite}
@@ -252,13 +295,13 @@ const ic=(i,z=1,c='',st='')=>{
  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}versions/generation-viii/icons/${i}.png" onerror="icf(this,${i})">`};
 function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'versions/generation-vii/icons/'+i+'.png';else if(s==1)e.src=PA+i+'.png';else e.onerror=null}
 let tmr=null;
-const CATS=[['rin','Rincón','rec',['rec','ent','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
+const CATS=[['rin','Rincón','rec',['rec','amg','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
 const LAST={rin:'rec',pok:'caj',ave:'eg',moc:'bol'};
-const TN={rec:'Recreo',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',jue:'Juegos',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
-const catOf=t=>{const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
+const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',jue:'Juegos',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
+const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
-function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k)LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
- $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.7)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.player?`<span class="hdm">${dinero()}P</span>`:''}</span><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
+function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
+ $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm">${dinero()}P</span>`:''}</span><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
   `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}${x=='pk'?' ↗':''}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
  $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('')}
 // colores de fondo según el tipo del Pokémon del Recreo
@@ -282,14 +325,14 @@ steel:['#a8a8c0','#e8e8f2','linear-gradient(#ffffff66 1px,transparent 1px) 0 0/2
 fairy:['#ee99ac','#ffe3ea','radial-gradient(circle at 25% 25%,#ffffffbb 0 2px,transparent 3px) 0 0/40px 40px,radial-gradient(circle at 75% 70%,#ffffff99 0 3px,transparent 4px) 0 0/52px 52px']};
 const TYP=rd('p5typ',{}),TYQ={};
 function typeOf(p){const d=+p.i||parseInt(pi(p),10)||0;if(!d)return null;if(TYP[d])return TYP[d];
- if(!TYQ[d]){TYQ[d]=1;try{fetch('https://pokeapi.co/api/v2/pokemon/'+d).then(r=>r.json()).then(j=>{TYP[d]=j.types.map(x=>x.type.name);wr('p5typ',TYP);typeBg();if(cur=='eq')eq()}).catch(()=>{})}catch(e){}}
+ if(!TYQ[d]){TYQ[d]=1;try{fetch('https://pokeapi.co/api/v2/pokemon/'+d).then(r=>r.json()).then(j=>{TYP[d]=j.types.map(x=>x.type.name);wr('p5typ',TYP);typeBg();if(cur=='eq')eq();try{if(achCheck())touch()}catch(e){}}).catch(()=>{})}catch(e){}}
  return null}
 function typeBg(){const el=g('tbg');if(!el)return;const p=(S.roster||[]).find(x=>x.u==S.buddy)||(S.roster||[])[0],t=p&&typeOf(p),a=t&&TYC[t[0]],b=t&&t[1]&&TYC[t[1]];
  if(!a){el.style.background='';return}
  el.style.background=a[2]+',linear-gradient(170deg,'+a[0]+' 0%,'+a[1]+' 62%,'+(b?b[0]+'88':a[1])+' 100%)'}
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
  clearInterval(tmr);GM=null;DIO=null;cur=t;hdr(t);
- ({rec,caj,eq,eg,jue,est,bol,tie,coc,ent,dm,log:logr})[t]();typeBg()}
+ ({rec,caj,eq,eg,jue,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
 const TI={rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
 const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
 // recorta el borde transparente para que todos los iconos ocupen lo mismo
@@ -323,7 +366,7 @@ async function bolSync(){const m=$('#bsm');if(m)m.textContent='Sincronizando…'
  if(cur=='bol')bol()}
 function bolAuto(){if(!S.cred||Date.now()-(window.bsl||0)<20000)return;window.bsl=Date.now();const b=JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length]);sync().then(ok=>{if(ok&&cur=='bol'&&JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length])!==b)bol()})}
 function bol(){bolAuto();const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
- $('#v').innerHTML=`<div class="card"><b>Bolsa</b><br><br>Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small>
+ $('#v').innerHTML=`<div class="card">Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small>
  ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en la pestaña Entrenador con tu nombre y código.</small>'}
  <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(typeof window.bsm=='string'?window.bsm:'')}</small></div>
  ${przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:''}${UPK?`<div class="card"><b>Usar ${esc(itName(UPK))}</b><br><small>${esc(ITD[UPK]||'Elige en qué Pokémon lo usas. Tu DM recibirá el aviso.')}</small>${S.roster.filter(p=>!away(p.u)).map(p=>`<div class="bg"><span class="bn">${ic(pi(p),1)}${esc(p.k||nm(p))}</span><button class="b" onclick="itUse2('${UPK}','${p.u}')">Usar aquí</button></div>`).join('')}<div style="margin-top:8px">${AFFI[UPK]?'':`<button class="b" onclick="itUse2('${UPK}','')">Sin Pokémon concreto</button> `}<button class="b" onclick="UPK=null;bol()">Cancelar</button></div></div>`:''}${window.umsg?`<div class="card"><small><b>${esc(window.umsg)}</b></small></div>`:''}<div class="card"><b>Objetos</b>${window.gmsg?`<br><small><b>${esc(window.gmsg)}</b></small>`:''}${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}<span>${esc(itName(id))}${ITD[id]?`<br><small>${esc(ITD[id])}</small>`:''}</span></span>${UNI.includes(id)?'':`<b>×${q}</b>`}${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:id!='teraorbe'&&itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
@@ -351,7 +394,7 @@ function egRoll(E){const T=STAR[E.st-1],r={m:T.p,s:ri(T.s[0],T.s[1]),md:ri(T.m[0
   if(x[0]=='pk')r.pz.push(Object.assign({id:rnd()},x[2]));else{const k=x[0]=='tera?'?TERA[Math.floor(Math.random()*TERA.length)]:x[0];r.it[k]=(r.it[k]||0)+1}}
  return r}
 // logros: [id, nombre, descripción, icono (objeto de PokéAPI), condición]
-const itIcon_=slug=>`<img class="ii" alt="" src="${ITM}${slug}.png" onerror="itf(this)">`;
+const itIcon_=slug=>slug.startsWith('ty:')?`<img class="ii" alt="" src="images/tipos/${slug.slice(3)}.png" style="width:34px;height:30px">`:`<img class="ii" alt="" src="${ITM}${slug}.png" onerror="itf(this)">`;
 const mxA=()=>Math.max(0,...S.roster.map(p=>(S.st[p.u]||{}).p||0));
 const ACH=[['enc1','Primer encargo','Completa un encargo.','escape-rope',()=>(S.cnt||{}).enc>=1],['enc10','Aventurero','Completa 10 encargos.','town-map',()=>(S.cnt||{}).enc>=10],['enc30','Veterano','Completa 30 encargos.','exp-share',()=>(S.cnt||{}).enc>=30],
  ['fail3','Mala racha','Falla 3 encargos.','cleanse-tag',()=>(S.cnt||{}).encF>=3],['leg','Leyenda de Laqua','Completa el encargo legendario.','master-ball',()=>(S.cnt||{}).leg>=1],['orb','Poder teracristal','Consigue el Orbe Teracristal.','tera-orb',()=>(S.items&&S.items.teraorbe>0)||(S.pzg||[]).includes('teraorbe')],
@@ -362,10 +405,18 @@ const ACH=[['enc1','Primer encargo','Completa un encargo.','escape-rope',()=>(S.
  ['cook1','Aprendiz de cocina','Cocina una receta.','lava-cookie',()=>(S.cnt||{}).cook>=1],['cook10','Chef','Cocina 10 recetas.','old-gateau',()=>(S.cnt||{}).cook>=10],['trd','Buen trato','Completa un intercambio.','revive',()=>(S.cnt||{}).trd>=1],
  ['ros10','Coleccionista','Ten 10 Pokémon.','rare-candy',()=>S.roster.length>=10],['ros20','Gran colección','Ten 20 Pokémon.','max-revive',()=>S.roster.length>=20],['gam','Jugón','Termina 10 partidas de los juegos.','poke-flute',()=>(S.cnt||{}).gam>=10],
  ['vf5','Voltorb experto','Llega al nivel 5 de Gira Voltorb.','big-nugget',()=>(S.vl||1)>=5],['rich','Ahorrador','Ten 10000P a la vez.','amulet-coin',()=>dinero()>=10000],['soc3','Sociable','Ten 3 amigos.','sweet-heart',()=>((S.soc||{}).fr||[]).length>=3],['pz','Premio gordo','Gana un Pokémon con mote en un encargo.','star-piece',()=>(S.pzg||[]).some(k=>k!='teraorbe')]];
+
+const TCLS={normal:['Joven','Normal'],fire:['Pirómano','Fuego'],water:['Nadador','Agua'],grass:['Jardinero','Planta'],electric:['Ingeniero','Eléctrico'],ice:['Esquiador','Hielo'],fighting:['Karateka','Lucha'],poison:['Ninja','Veneno'],ground:['Excavador','Tierra'],flying:['Cuidapájaros','Volador'],psychic:['Psíquico','Psíquico'],bug:['Cazabichos','Bicho'],rock:['Montañero','Roca'],ghost:['Médium','Fantasma'],dragon:['Domadragones','Dragón'],dark:['Matón','Siniestro'],steel:['Obrero','Acero'],fairy:['Encantador','Hada']};
+const nTipo=t=>(S.roster||[]).filter(p=>{const x=typeOf(p);return x&&x.includes(t)}).length;
+Object.keys(TCLS).forEach(t=>{ACH.push(['cls_'+t,TCLS[t][0],'Ten 6 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>nTipo(t)>=6]);ACH.push(['led_'+t,'Líder de tipo '+TCLS[t][1],'Consigue las 8 medallas y ten 6 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>mcount()>=8&&nTipo(t)>=6]);});
 function achCheck(){try{S.ach=S.ach||{};let n=0;ACH.forEach(([id,nm_,d,ic_,f])=>{if(!S.ach[id]&&f()){S.ach[id]=Date.now();(S.nt=S.nt||[]).push({a:1,x:nm_});n++}});return n}catch(e){return 0}}
 let ACHO=false;
 function achSet(id){if(!(S.ach||{})[id])return;S.ttl=S.ttl==id?'':id;touch('titulo');(cur=='log'?logr:ent)()}
+const achName_0=0;
 const achName=id=>{const a=ACH.find(x=>x[0]==id);return a?a[1]:''};
+const ACHPAL=['#e0a030','#4a8fd9','#4caf6a','#d9534f','#9b59b6','#e67e22','#2aa6a0'];
+function achCol(id){const m=/^(cls|led)_(\w+)/.exec(id);if(m&&TYC[m[2]])return TYC[m[2]][0];let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ACHPAL[h%ACHPAL.length]}
+const chap=id=>id&&achName(id)?`<span class="chap ${/^led_/.test(id)?'led':''}" style="background:${achCol(id)}">${esc(achName(id))}</span>`:'';
 const przOf=()=>(S.prz||[]).filter(x=>!S.roster.some(r=>r.u==x.id));
 async function egStart(id){if(gp()){try{await pullP()}catch(e){}}if(S.job)return eg();const E=ENC.find(x=>x.id==id);if(!E)return;
  const u=[...ESEL].filter(x=>S.roster.some(r=>r.u==x)).slice(0,5);if(!u.length)return;
@@ -406,7 +457,7 @@ function eg(){
   ${open?`<div class="egl" id="egl">${S.roster.map(p=>`<label style="display:block;margin:4px 0"><input type="checkbox" style="width:auto;margin-right:6px" data-u="${p.u}" ${ESEL.has(p.u)?'checked':''}>${ic(pi(p),1)} ${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</label>`).join('')}</div>
    <small id="egr"></small><div><button class="b" id="egs">Enviar</button> <button class="b" onclick="egSel('${E.id}')">Cancelar</button></div>`
   :`<div style="text-align:right"><button class="b" onclick="egSel('${E.id}')">Enviar Pokémon</button></div>`}</div></div>`};
- $('#v').innerHTML=`${mh}<div class="card"><b>Poké encargos</b><br><small>Elige un encargo y manda hasta 5 Pokémon. Cuanto más difícil, mejores premios, pero más posibilidad de fallar. Cada Pokémon enviado reduce el fallo.</small></div>${ENC.map(card).join('')}`;
+ $('#v').innerHTML=`${mh}${ENC.map(card).join('')}`;
  egBg();
  const E=ENC.find(x=>x.id==EOPEN);if(E){const upd=()=>{const n=ESEL.size,ps=[...ESEL].map(u=>S.roster.find(x=>x.u==u)).filter(Boolean);$('#egr').innerHTML=n?'Probabilidad de fallo: <b>'+egFail(E,ps)+'%</b>':'Elige al menos un Pokémon (máximo 5).';$('#egs').disabled=!n;
   document.querySelectorAll('#egl input').forEach(c=>{c.disabled=!c.checked&&n>=5})};
@@ -459,37 +510,47 @@ function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);ap
 function est(){const t=sty();
  const list=(k,none)=>{const o=SHT[k];return `<div class="grid">${[-1,...o.n.keys()].map(i=>{const u=cut(k,i,k=='web'?240:0);return `<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" onclick="setSty('${k}',${i})"><i style="aspect-ratio:${o.w}/${o.h};${u?`background-image:url(${u})`:''}"></i>${i<0?none:o.n[i]}</button>`}).join('')}</div>`};
  const op=(k,i,x)=>`<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" style="padding:10px 4px" onclick="setSty('${k}',${i})">${x}</button>`;
- $('#v').innerHTML=`<div class="card"><small id="ps">${gp()&&slug()?'Tus estilos se guardan en la nube con tus datos.':'Para guardar tus estilos en la nube, entra con tu código en la pestaña Entrenador.'}</small></div>
+ $('#v').innerHTML=`${gp()&&slug()?'':'<div class="card"><small id="ps">Para guardar tus estilos en la nube, entra con tu código desde tu nombre arriba.</small></div>'}
  <div class="card"><b>Fondo del Recreo</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
  <div class="card"><b>Escena viva de Cajas</b><br><small>Fondo de la escena donde juegan los Pokémon de la caja que estás viendo.</small><div class="grid">${op('dio',1,'Fondo de la caja (aleatorio)')}${op('dio',2,'Fondo del Recreo')}${op('dio',0,'Isla')}</div><small>Movimiento de los Pokémon</small><div class="grid">${op('anim',1,'Activado')}${op('anim',0,'Desactivado')}</div></div>
  <div id="avcard"></div>
  <div class="card"><b>Fondo de la web</b><br><small>Cambia solo: usa el color y el dibujo del tipo de tu Pokémon del Recreo.</small></div>`;avUI()}
+function ntList(){const l=S.nt||[];if(!l.length)return '<div class="card"><small>No hay avisos nuevos.</small></div>';
+ return `<div class="card">${l.map(x=>x.a?`<div class="nt"><span>Logro conseguido: <b>${esc(x.x)}</b></span></div>`:x.i?`<div class="nt"><span><b>${esc(x.f||'Tu DM')}</b> te ha dado: ${esc(x.x)}</span></div>`:`<div class="nt">${bi(BER.find(b=>b[0]==x.k)||BER[0])}<span><b>${esc(x.f||'Alguien')}</b> te ha enviado ${x.q||1} baya${(x.q||1)>1?'s':''} ${(BER.find(b=>b[0]==x.k)||BER[0])[2]}${(x.q||1)>1?'s':''}</span></div>`).join('')}<button class="b" onclick="S.nt=[];wr('p5d',S);rec()">Marcar como leídos</button></div>`}
+function ntTog(){const e=$('#ntp');if(!e)return;const on=e.style.display=='none';e.style.display=on?'block':'none';if(on)e.innerHTML=ntList()}
 function rec(){
- if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo en la pestaña Entrenador.</div>';return}
- const av=S.roster.filter(x=>!away(x.u));
- if(!av.length){$('#v').innerHTML='<div class="card">Todos tus Pokémon están de encargo. Vuelven cuando termine el tiempo (pestaña Encargos).</div>';return}
- const p=av.find(x=>x.u==S.buddy)||av[0];S.buddy=p.u;
- $('#v').innerHTML=`<select onchange="S.buddy=this.value;wr('p5d',S);rec()">${av.map(x=>`<option value="${x.u}" ${x.u==p.u?'selected':''}>${esc(x.k||nm(x))}</option>`).join('')}</select>
- <div class="scene" id="sc"><span id="sp">${ic(pi(p),5)}</span></div>
- <div class="card"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}
- <div id="hr"></div><small id="pt"></small><div class="bar"><i id="bar" style="background:#e85a8f"></i></div>
- <small id="pe"></small><div>${BER.map(b=>`<button class="b" id="b_${b[0]}"></button>`).join('')}</div>
- <small>Acaricia con el dedo o el ratón. Las bayas dan más puntos; se ganan en la pestaña Juegos.</small></div>`;
- const sp=$('#sp');
- const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);{const n=nh(s.p);$('#pt').textContent='Puntos de afecto: '+s.p+(s.p>=MAXP?' (¡máximo!)':' / '+MAXP+' · '+(n<5?'siguiente corazón: ':'corazones dorados: ')+(n<5?HT[n]:MAXP));
-  const lo=n?HT[n-1]:0,hi=n<5?HT[n]:MAXP;$('#bar').style.width=(s.p>=MAXP?100:(s.p-lo)/(hi-lo)*100)+'%'}
-  $('#pe').textContent=S.pets>0?'Caricias que puntúan: '+S.pets+' / 5':'Sin caricias que puntúen: juega a un juego para recargarlas.';
-  BER.forEach(b=>{const e=$('#b_'+b[0]);e.innerHTML=bi(b)+' '+b[2]+' ×'+S.b[b[0]]+' (+'+b[3]+')';e.disabled=S.b[b[0]]<1});wr('p5d',S)};
- const heart=(x,y)=>{const r=$('#sc').getBoundingClientRect(),h=document.createElement('div');h.className='heart';h.innerHTML='<img src="images/corazon.png" alt="">';h.style.left=(x-r.left-12)+'px';h.style.top=(y-r.top-20)+'px';$('#sc').appendChild(h);setTimeout(()=>h.remove(),1000)};
- const wig=()=>{sp.classList.add('hap');setTimeout(()=>sp.classList.remove('hap'),300)};
- let lx=null,ly=0,acc=0,dist=0;
- sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
-  const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
-  if(acc>50){acc=0;heart(e.clientX,e.clientY);wig()}
-  if(dist>=500){dist=0;if(S.pets>0){const s=stat(p.u);if(s.p<MAXP){S.pets--;s.p++;s.pt=Date.now();touch();draw()}}}};
- sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
- BER.forEach(b=>{$('#b_'+b[0]).onclick=()=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();const r=sp.getBoundingClientRect();heart(r.left+r.width/2,r.top+10);wig();touch();draw()}});
- draw();applyStyle();typeBg();}
+  if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo desde tu nombre, arriba.</div>';return}
+  const av=S.roster.filter(x=>!away(x.u));
+  if(!av.length){$('#v').innerHTML='<div class="card">Todos tus Pokémon están de encargo. Vuelven cuando termine el tiempo (pestaña Encargos).</div>';return}
+  const p=av.find(x=>x.u==S.buddy)||av[0];S.buddy=p.u;const nn=(S.nt||[]).length;
+  $('#v').innerHTML=`<div class="rcn"><button class="rbell" onclick="ntTog()" aria-label="Avisos"><img src="${ITM}shell-bell.png" alt="">${nn?`<i>${nn}</i>`:''}</button></div><div id="ntp" style="display:none"></div>
+  <div class="scene" id="sc"><span id="sp">${ic(pi(p),5)}</span></div>
+  <div class="rsts"><div class="rnm">${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</div><div id="hr"></div><div class="bar rbr"><i id="bar" style="background:#e85a8f"></i></div></div>
+  <div class="rbs">${BER.map(b=>`<div class="rbg" id="b_${b[0]}">${bi(b)}<span class="rbq"></span></div>`).join('')}</div>`;
+  const sp=$('#sp');
+  const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);{const n=nh(s.p),lo=n?HT[n-1]:0,hi=n<5?HT[n]:MAXP;$('#bar').style.width=(s.p>=MAXP?100:(s.p-lo)/(hi-lo)*100)+'%'}
+   BER.forEach(b=>{const e=$('#b_'+b[0]);e.querySelector('.rbq').textContent='×'+S.b[b[0]];e.classList.toggle('off',S.b[b[0]]<1||s.p>=MAXP)});wr('p5d',S)};
+  const fx=(x,y,h)=>{const r=$('#sc').getBoundingClientRect(),d=document.createElement('div');d.className='heart';d.innerHTML=h;d.style.left=(x-r.left-14)+'px';d.style.top=(y-r.top-20)+'px';$('#sc').appendChild(d);setTimeout(()=>d.remove(),1000)};
+  const heart=(x,y)=>fx(x,y,'<img src="images/corazon.png" alt="">');
+  const note=(x,y)=>fx(x,y,'<img src="images/emociones/nota_a.png" alt="" style="width:30px;height:32px;image-rendering:pixelated">');
+  const burst=(n,x,y)=>{for(let i=0;i<n;i++)setTimeout(()=>heart(x+(i-(n-1)/2)*26,y-(i%2)*8),i*110)};
+  const wig=()=>{sp.classList.add('hap');setTimeout(()=>sp.classList.remove('hap'),300)};
+  let lx=null,ly=0,acc=0,dist=0;
+  sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
+   const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
+   const s=stat(p.u),can=S.pets>0&&s.p<MAXP;
+   if(acc>50){acc=0;wig();if(!can)note(e.clientX,e.clientY)}
+   if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));S.pets--;s.p++;s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
+  sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
+  const feed=b=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();touch();draw();sp.classList.remove('bite');void sp.offsetWidth;sp.classList.add('bite');const r=sp.getBoundingClientRect();setTimeout(()=>{sp.classList.remove('bite');heart(r.left+r.width/2,r.top+20)},900)};
+  BER.forEach(b=>{const el=$('#b_'+b[0]);let fl=null,x0=0,y0=0,mv=false;
+   el.onpointerdown=e=>{if(S.b[b[0]]<1||stat(p.u).p>=MAXP)return;e.preventDefault();el.setPointerCapture(e.pointerId);x0=e.clientX;y0=e.clientY;mv=false;
+    fl=el.querySelector('img').cloneNode();fl.className='rfl';fl.style.left=e.clientX+'px';fl.style.top=e.clientY+'px';document.body.appendChild(fl)};
+   el.onpointermove=e=>{if(!fl)return;if(Math.hypot(e.clientX-x0,e.clientY-y0)>8)mv=true;fl.style.left=e.clientX+'px';fl.style.top=e.clientY+'px'};
+   const up=e=>{if(!fl)return;fl.remove();fl=null;const r=sp.getBoundingClientRect(),m=24;
+    if(!mv||(e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m))feed(b)};
+   el.onpointerup=up;el.onpointercancel=()=>{if(fl){fl.remove();fl=null}}});
+  draw();applyStyle();typeBg();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
@@ -681,17 +742,21 @@ function dioInit(){
   if(acc>=1/30&&!document.hidden){const d=acc;acc=0;M.forEach(m=>{tick(m,d);place(m)});BR.forEach(b=>{if(!b.ok){b.t-=d;if(b.t<=0)bpos(b)}});sw+=d;if(sw>25){sw=0;swap()}}
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
-function logr(){const n=Object.keys(S.ach||{}).filter(k=>ACH.some(a=>a[0]==k)).length;
- $('#v').innerHTML=`<div class="card"><b>Logros</b> <small>${n}/${ACH.length}</small><br><small>Pulsa un logro conseguido para usarlo como título bajo tu nombre.</small></div><div class="card">${ACH.map(a=>{const on=(S.ach||{})[a[0]];return `<div class="bg" style="${on?'':'opacity:.5'}"><span class="bn"><span style="${on?'':'filter:grayscale(1)'}">${itIcon_(a[3])}</span><span>${esc(a[1])}<br><small>${esc(a[2])}</small></span></span>${on?`<button class="b ${S.ttl==a[0]?'on':''}" onclick="achSet('${a[0]}')">${S.ttl==a[0]?'Título ✓':'Título'}</button>`:''}</div>`}).join('')}</div>`}
+let LGT=0;
+const LGC=id=>/^(enc|fail|leg|orb|gam|vf|med|rich)/.test(id)?0:/^(aff|ros|pz|cls_|led_)/.test(id)?1:2;
+function logSet(t){LGT=t;logr()}
+function logr(){const L=ACH.filter(a=>LGC(a[0])==LGT),n=ACH.filter(a=>(S.ach||{})[a[0]]).length;
+ $('#v').innerHTML=`<div class="lgh"><b>Logros</b> <small>${n}/${ACH.length}</small></div><div class="lgt">${['Aventura','Pokémon','Otros'].map((x,i)=>`<button class="${i==LGT?'on':''}" onclick="logSet(${i})">${x}</button>`).join('')}</div>`+
+ L.map(a=>{const on=(S.ach||{})[a[0]],tt=S.ttl==a[0];return `<div class="lgr ${on?'':'off'}" ${on?`onclick="achSet('${a[0]}')"`:''}><span class="lgi" style="${on?'background:'+achCol(a[0]):''}">${itIcon_(a[3])}</span><span class="lgx"><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span>${on?`<span class="lgs">${tt?'Título ✓':'Usar como título'}</span>`:'<span class="lgs">Bloqueado</span>'}</div>`}).join('')}
 function ent(){
  if(achCheck())touch();const li=!!(S.cred&&S.player);
- $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small>${S.ttl&&S.ach&&S.ach[S.ttl]?`<br><small><b>${esc(achName(S.ttl))}</b></small>`:''}<br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div>${ntBub()}</div>
- <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div></div>
- <div class="card"><b>Logros</b> <small>${Object.keys(S.ach||{}).filter(k=>ACH.some(a=>a[0]==k)).length}/${ACH.length}</small> <button class="b" onclick="go('log')">Ver todos</button><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${ACH.filter(a=>(S.ach||{})[a[0]]).slice(0,12).map(a=>itIcon_(a[3])).join('')||'<small>Aún no tienes logros.</small>'}</div></div>`+(li?`<div id="soc"></div>
- <div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
+ $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
+ <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div></div>`+(li?`<div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
  <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`);
- bkp();if(li){socUI();socSync(true).then(()=>{if(cur=='ent')socUI()})}
+ bkp()
 }
+function amg(){const li=!!(S.cred&&S.player);$('#v').innerHTML=li?'<div id="soc"></div>':'<div class="card">Para ver tus amigos, entra con tu código desde tu nombre, arriba.</div>';
+ if(li){socUI();socSync(true).then(()=>{if(cur=='amg')socUI()})}}
 const g=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pls=()=>Object.keys(D.players);
@@ -885,16 +950,17 @@ function bxView(R,st,fs,fp,hold){
  const N=Math.max(1,Math.ceil(R.length/BXP));st.p=Math.min(Math.max(0,st.p),N-1);
  const w=hold?bxw(st.p):st.p%SHT.box.n.length,cells=[];
  for(let c=0;c<BXP;c++){const k=st.p*BXP+c,p=R[k];
-  cells.push(p?`<button class="bxc ${k==st.sel?'on':''}" onclick="${fs(k)}" title="${esc(p.k||nm(p))}">${ic(pi(p),1,k==st.sel?'hop':'',away(p.u)&&hold?'opacity:.5':'')}${hold&&S.hold&&S.hold[p.u]?`<span class="bxit">${eqIt(S.hold[p.u],16)}</span>`:''}</button>`:'<div class="bxc"></div>')}
+  cells.push(p?`<button class="bxc ${k==st.sel?'on':''}" onclick="${fs(k)}" title="${esc(p.k||nm(p))}">${ic(pi(p),1,k==st.sel?'hop':'',away(p.u)&&hold?'opacity:.5':'')}${hold&&S.hold&&S.hold[p.u]?`<span class="bxit">${eqIt(S.hold[p.u],16)}</span>`:''}${hold&&S.buddy==p.u?'<span class="bxbd"><img src="images/recreo.png" alt=""></span>':''}</button>`:'<div class="bxc"></div>')}
  return `<div class="bxh"><button class="b" ${st.p<=0?'disabled':''} onclick="${fp(-1)}">◀</button><div class="bxt">CAJA ${st.p+1}<small>${esc(SHT.box.n[w])} · ${R.length} Pokémon</small></div><button class="b" ${st.p>=N-1?'disabled':''} onclick="${fp(1)}">▶</button></div><div class="bxg" data-w="${w}">${cells.join('')}</div>`}
 function bxR(){const el=$('#bxc');if(!el)return;
  let h=bxView(S.roster,BX,k=>`bxSel(${k})`,d=>`bxPage(${d})`,true);
  const p=S.roster[BX.sel];let info='<small>Pulsa un Pokémon para ver sus opciones.</small>';
  if(p){S.hold=S.hold||{};const ho=S.hold[p.u];
-  info=`<b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}${p.k?` <small>(${esc(nm(p))})</small>`:''}${away(p.u)?' <small>(en encargo)</small>':''}${ho?`<br><small>Lleva: ${itIcon(ho)}${esc(itName(ho))}</small>`:''}<br><button class="b" onclick="bxData()">Datos</button><button class="b" onclick="bxItem()">Objeto</button><button class="b" onclick="bxSel(${BX.sel})">Cancelar</button>`;
+  info=`<b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}${p.k?` <small>(${esc(nm(p))})</small>`:''}${away(p.u)?' <small>(en encargo)</small>':''}${ho?`<br><small>Lleva: ${itIcon(ho)}${esc(itName(ho))}</small>`:''}<br><button class="b" onclick="bxData()">Datos</button><button class="b" onclick="bxItem()">Objeto</button>${hold&&!away(p.u)?`<button class="b ${S.buddy==p.u?'on':''}" onclick="bxBuddy()">${S.buddy==p.u?'Es tu compañero':'Compañero'}</button>`:''}<button class="b" onclick="bxSel(${BX.sel})">Cancelar</button>`;
   if(BX.itm){const it=Object.entries(S.items||{}).filter(x=>x[1]>0&&!x[0].startsWith('pk')).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
    info+=`<hr><b>Dar un objeto</b>${ho?`<div class="bg"><span class="bn">${itIcon(ho)}${esc(itName(ho))} <small>(lo lleva ahora)</small></span><button class="b" onclick="bxTake()">Quitar</button></div>`:''}`+(it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b><button class="b" onclick="bxGive('${id}')">Dar</button></div>`).join(''):'<br><small>No tienes objetos que dar (los vales del casino no se pueden equipar).</small>')}}
  el.innerHTML=h+`<div class="bxi">${info}</div>`;bxBg()}
+function bxBuddy(){const p=S.roster[BX.sel];if(!p||away(p.u))return;S.buddy=p.u;wr('p5d',S);typeBg();bxR()}
 function bxSel(k){BX.sel=BX.sel==k&&!BX.itm?-1:k;BX.itm=false;bxR()}
 function bxPage(d){BX.p+=d;BX.sel=-1;BX.itm=false;bxR();if(g('dio'))dioInit()}
 function bxData(){const p=S.roster[BX.sel];if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
@@ -913,7 +979,7 @@ function eq(){
  const rows=[0,1,2,3,4,5].map(k=>{const p=T[k];if(!p)return `<div class="eqr emp" onclick="eqEmpty()"><span>Hueco libre · pulsa para añadir</span></div>`;
   const l=lv(p),h=hpOf(l),ho=S.hold[p.u];
   return `<div class="eqr ${EQ.sel==k?'sel':''} ${away(p.u)?'aw':''}" onclick="eqClick(${k})"><span class="eqi">${ic(pi(p),1.3)}</span><div class="eqm"><div class="eqt"><b>${esc(p.k||nm(p))}</b>${gi(p)}<span style="margin-left:auto;display:flex;align-items:center;gap:2px">${(typeOf(p)||[]).map(x=>`<img class="tyi" alt="${x}" src="images/tipos/${x}.png" onerror="this.style.display='none'">`).join('')}${ho?eqIt(ho,16):''}</span></div><div class="hpb"><i style="width:100%"></i></div><div class="eqf2"><span>${h}/${h}${away(p.u)?' · en encargo':''}</span><span>Nv. ${l}</span></div></div></div>`}).join('');
- const sp=T[EQ.sel];let info='<small>Pulsa un hueco vacío para añadir un Pokémon de tus cajas, o un Pokémon para ver sus opciones.</small>';
+ const sp=T[EQ.sel];let info='';
  if(EQ.pick){const av=S.roster.filter(x=>!S.team.includes(x.u)&&!away(x.u));
   info=`<b>Tus cajas</b> <small>(${T.length}/6 en el equipo)</small>`+(T.length>=6?'<br><small>Tu equipo está completo. Quita a alguien primero.</small>':av.length?`<div style="max-height:260px;overflow:auto">${av.map(x=>`<div class="bg"><span class="bn">${ic(pi(x),1)} ${esc(x.k||nm(x))} <small>Nv. ${lv(x)}</small>${gi(x)}</span><button class="b" onclick="eqAdd('${x.u}')">Añadir</button></div>`).join('')}</div>`:'<br><small>No tienes más Pokémon disponibles.</small>')}
  else if(sp){const ho=S.hold[sp.u];
@@ -922,7 +988,7 @@ function eq(){
   if(EQ.itm){const it=Object.entries(S.items||{}).filter(x=>x[1]>0&&!x[0].startsWith('pk')).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
    info+=`<hr><b>Dar un objeto</b>${ho?`<div class="bg"><span class="bn">${itIcon(ho)}${esc(itName(ho))} <small>(lo lleva ahora)</small></span><button class="b" onclick="eqTake()">Quitar</button></div>`:''}`+(it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b><button class="b" onclick="eqGive('${id}')">Dar</button></div>`).join(''):'<br><small>No tienes objetos que dar (los vales del casino no se pueden equipar).</small>')}}
  const hero=sp||T[0];
- $('#v').innerHTML=`<div class="eqscr"><div class="eqhd"><b>EQUIPO</b><small>${T.length}/6</small><span class="eqbig">${hero?ic(pi(hero),2.4):''}</span></div>${rows}</div><div class="card">${info}</div>`}
+ $('#v').innerHTML=`<div class="eqscr"><div class="eqhd"><b>EQUIPO</b><small>${T.length}/6</small><span class="eqbig">${hero?ic(pi(hero),2.4):''}</span></div>${rows}</div>${info?`<div class="card">${info}</div>`:''}`}
 function dlv(i,k,sg){const p=D.players[pls()[i]][k];p.l=Math.min(LVMAX,Math.max(1,lv(p)+(sg||1)));sv();dm()}
 function dgn(i,k){const p=D.players[pls()[i]][k],c=gen(p);p.g=c=='M'?'F':c=='F'?'N':'M';sv();dm()}
 async function getJ(){
@@ -1136,8 +1202,7 @@ const SHCAT=['Poké Balls','Medicinas','Otros objetos'];let SHQ=1,SHM='';
 function tie(){const mc=mcount(),din=dinero();
  const row=x=>{const lk=x[4]>mc,tot=x[2]*SHQ,no=lk||din<tot;
   return `<div class="bg" style="${lk?'opacity:.55':''}"><span class="bn">${itIcon(x[0])}${esc(x[1])}</span><small style="white-space:nowrap">${lk?x[4]+(x[4]==1?' medalla':' medallas'):x[2]+'P'}</small><button class="b" ${no?'disabled':''} onclick="shopBuy('${x[0]}')">${lk?'🔒':'Comprar'}</button></div>`};
- $('#v').innerHTML=`<div class="card"><b>Tienda</b><br><small>Tienes <b>${din}P</b> y <b>${mc}</b> de 8 medallas. La tienda ofrece más objetos cuantas más medallas consigas. Los objetos comprados se guardan en tu Bolsa.</small>
- <br><small>Cantidad por compra:</small> ${[1,5,10].map(q=>`<button class="b ${SHQ==q?'on':''}" onclick="SHQ=${q};tie()">×${q}</button>`).join('')}<div id="shm" style="min-height:20px"><small>${esc(SHM)}</small></div></div>`+
+ $('#v').innerHTML=`<div class="card"><small>Medallas <b>${mc}/8</b> · Cantidad por compra:</small> ${[1,5,10].map(q=>`<button class="b ${SHQ==q?'on':''}" onclick="SHQ=${q};tie()">×${q}</button>`).join('')}<div id="shm" style="min-height:20px"><small>${esc(SHM)}</small></div></div>`+
  SHCAT.map((c,i)=>`<div class="card"><b>${c}</b>${i==0?'<br><small>Si compras 10 Poké Balls de una vez, te regalan 1 Honor Ball.</small>':''}${SHOP.filter(x=>x[5]==i).map(row).join('')}</div>`).join('')}
 function shopBuy(id){const x=SHOP.find(y=>y[0]==id);if(!x)return;const q=SHQ,tot=x[2]*q;
  if(x[4]>mcount()){SHM='Necesitas '+x[4]+' medallas.';tie();return}
@@ -1157,7 +1222,7 @@ const RCP=[['zumobayas',{s:3}],['lava_cookie',{s:4,m:1}],['old_gateau',{s:2,m:2}
 const haveI=k=>BER.some(b=>b[0]==k)?((S.b&&S.b[k])||0):((S.items&&S.items[k])||0);
 function coc(){const ok=r=>Object.keys(r).every(k=>haveI(k)>=r[k]);
  const ing=r=>Object.keys(r).map(k=>{const b=BER.find(x=>x[0]==k),h=haveI(k),bad=h<r[k];return `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:10px;${bad?'color:#c03a2b':''}">${b?bi(b):itIcon(k)} ${r[k]} <small>(tienes ${h})</small></span>`}).join('');
- $('#v').innerHTML=`<div class="card"><b>Cocina</b><br><small>Gasta bayas y algunos objetos para preparar comida. La comida de afecto se usa desde la Bolsa y sube el cariño de un Pokémon al momento. El resto avisa a tu DM, que aplica el efecto.</small>${window.cmsg?`<br><small><b>${esc(window.cmsg)}</b></small>`:''}</div>`+
+ $('#v').innerHTML=`${window.cmsg?`<div class="card"><small><b>${esc(window.cmsg)}</b></small></div>`:''}`+
  RCP.map(([id,r],i)=>`<div class="card"><div style="display:flex;align-items:center;gap:8px">${itIcon(id)}<b>${esc(itName(id))}</b></div><small>${esc(ITD[id]||'')}</small><div style="margin:6px 0">${ing(r)}</div><button class="b" ${ok(r)?'':'disabled'} onclick="cook(${i})">Cocinar</button></div>`).join('');window.cmsg=null}
 function cook(i){const [id,r]=RCP[i];if(!Object.keys(r).every(k=>haveI(k)>=r[k]))return;
  Object.keys(r).forEach(k=>{if(BER.some(b=>b[0]==k))S.b[k]-=r[k];else{S.items[k]-=r[k];if(!S.items[k])delete S.items[k]}});
@@ -1428,7 +1493,9 @@ function sRej(k){const s=so();s.no=s.no.filter(x=>slugOf(x.n)!=k);s.no.push({n:(
 function sCan(k){const s=so();s.rq=s.rq.filter(r=>slugOf(r.n)!=k);SMSG='Petición cancelada.';sTouch();socUI()}
 function sDel(k){const s=so(),n=s.fr.find(f=>slugOf(f)==k);if(!n||!confirm('¿Eliminar a '+n+' de tus amigos? Se cancelarán los intercambios pendientes.'))return;
  s.fr=s.fr.filter(f=>slugOf(f)!=k);s.tx.forEach(t=>{if(slugOf(t.w)==k&&!t.done&&!t.x){t.x=1;t.t=Date.now()}});if(CT.k==k)CT={};SMSG=n+' ya no está en tus amigos.';sTouch();socUI()}
-function cOpen(k,m){CT=CT.k==k&&CT.m==m?{}:{k,m};socUI()}
+let ADD=false;
+function cOpen(k,m){CT=CT.k==k&&CT.m==m?{k,m:''}:{k,m};socUI()}
+function cTog(k){CT=CT.k==k?{}:{k,m:''};socUI()}
 function sBer(b,k){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;bres();
  if(s.bn>=5){smsg('Hoy ya has enviado tus 5 bayas.');return}
  if(!(S.b&&S.b[b]>0)){smsg('No te quedan bayas de ese tamaño.');return}
@@ -1452,33 +1519,35 @@ function tNo(id,k){const s=so(),t=s.tx.find(x=>x.id==id);
  SMSG='Intercambio cancelado.';sTouch();socUI()}
 function tOk(id){const s=so(),t=s.tx.find(x=>x.id==id);if(!t||t.x||t.done||t.ok)return;const pt=pEnt(t);if(!pt||!pt.m||pt.x||!t.m)return;
  if(!S.roster.some(x=>x.u==t.m.u)){t.x=1;t.t=Date.now();SMSG='Ese Pokémon ya no está en tu equipo de cajas.';sTouch();socUI();return}
- t.ok=1;SMSG='Has aceptado. Esperando a que '+t.w+' acepte.';sTouch();socUI();socSync(false,true).then(()=>{if(cur=='ent')socUI()})}
-async function socRef(){smsg('Actualizando…');await socSync(true);if(cur=='ent')socUI()}
+ t.ok=1;SMSG='Has aceptado. Esperando a que '+t.w+' acepte.';sTouch();socUI();socSync(false,true).then(()=>{if(cur=='ent'||cur=='amg')socUI()})}
+async function socRef(){smsg('Actualizando…');await socSync(true);if(cur=='ent'||cur=='amg')socUI()}
 const mRow=m=>`${ic(pi(m),1)} ${esc(m.k||nm(m))} <small>Nv. ${lv(m)}</small>${gi(m)}`;
 function socUI(){const el=g('soc');if(!el)return;
  if(!gp()||!gp().t){el.innerHTML='<div class="card"><b>Contactos</b><br><small>Los contactos necesitan la conexión a la nube, que se activa al entrar con el código de tu DM.</small></div>';return}
  bres();const s=so(),me=slugOf(S.player),keep=g('sn_in')?g('sn_in').value:'';
- const av=k=>{const o=(SD[k]||{}).o,a=o&&o.est?o.est.av:null;return avBox(a,1)||'<span class="avp" style="display:inline-block;width:40px;height:40px;box-sizing:border-box"></span>'};
+ const av=k=>{const o=(SD[k]||{}).o,a=o&&o.est?o.est.av:null;return avBox(a,1)||'<span style="display:inline-block;width:40px;height:40px"></span>'};
  const nmOf=k=>(SD[k]||{}).n||k;
  const inc=Object.keys(SD).filter(k=>{const r=(scOf(SD[k].o).rq||[]).find(x=>slugOf(x.n)==me);
   if(!r||s.fr.some(f=>slugOf(f)==k))return false;const no=s.no.find(x=>slugOf(x.n)==k);return !(no&&no.t>=r.t)});
- const row=(k,btn)=>`<div class="bg"><span class="bn">${av(k)}<span style="margin-left:8px"><b>${esc(nmOf(k))}</b>${((SD[k]||{}).o||{}).ttl?`<br><small>${esc(achName(SD[k].o.ttl))}</small>`:''}</span></span>${btn}</div>`;
- let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Contactos</b><button class="b" onclick="socRef()" aria-label="Actualizar">↻</button></div>
- <small>Añade a otros entrenadores con su nombre de usuario. Tus amigos se guardan con tus datos.</small>
- <div style="display:flex;gap:6px;align-items:center"><input id="sn_in" placeholder="Nombre de usuario" autocapitalize="off" value="${esc(keep)}" onkeydown="if(event.key=='Enter')sAdd()"><button class="b" style="white-space:nowrap" onclick="sAdd()">Añadir</button></div>
- <small id="sm">${esc(SMSG)}</small>`;
- if(inc.length)h+=`<hr><b>Peticiones recibidas</b>`+inc.map(k=>row(k,`<button class="b" onclick="sAcc('${k}')">Aceptar</button><button class="b red" onclick="sRej('${k}')">Rechazar</button>`)).join('');
- if(s.rq.length)h+=`<hr><b>Peticiones enviadas</b>`+s.rq.map(r=>row(slugOf(r.n),`<small>pendiente</small><button class="b" onclick="sCan('${slugOf(r.n)}')">Cancelar</button>`)).join('');
- h+=`<hr><b>Amigos</b> <small>(${s.fr.length})</small>`;
- if(!s.fr.length)h+='<br><small>Todavía no tienes amigos añadidos.</small>';
- s.fr.forEach(f=>{const k=slugOf(f);if(npcOf(k)){h+=row(k,'<small>NPC</small>')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`}else h+=row(k,'')+`<div style="margin:-4px 0 8px 48px"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button><button class="b" onclick="cOpen('${k}','t')">Intercambio</button><button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
+ const ttl=k=>{const o=(SD[k]||{}).o;return o&&o.ttl?chap(o.ttl):''};
+ const row=(k,btn)=>`<div class="frr"><div class="frh">${av(k)}<span class="frn"><b>${esc(nmOf(k))}</b>${ttl(k)}</span>${btn}</div></div>`;
+ let h=`<div class="amh"><button class="b amb" onclick="ADD=!ADD;socUI()">Añadir amigos</button><button class="b amr" onclick="socRef()" aria-label="Actualizar">↻</button></div>`+(ADD?`<div class="card"><div style="display:flex;gap:6px;align-items:center"><input id="sn_in" placeholder="Nombre de usuario" autocapitalize="off" value="${esc(keep)}" onkeydown="if(event.key=='Enter')sAdd()"><button class="b" style="white-space:nowrap" onclick="sAdd()">Añadir</button></div></div>`:'')+`<small id="sm" class="amm">${esc(SMSG)}</small>`;
+ if(inc.length)h+=`<div class="amt">Peticiones recibidas</div>`+inc.map(k=>row(k,`<button class="b" onclick="sAcc('${k}')">Aceptar</button><button class="b red" onclick="sRej('${k}')">Rechazar</button>`)).join('');
+ if(s.rq.length)h+=`<div class="amt">Peticiones enviadas</div>`+s.rq.map(r=>row(slugOf(r.n),`<small>pendiente</small><button class="b" onclick="sCan('${slugOf(r.n)}')">Cancelar</button>`)).join('');
+ h+=`<div class="amt">Amigos (${s.fr.length})</div>`;
+ if(!s.fr.length)h+='<small class="amm">Todavía no tienes amigos añadidos.</small>';
+ s.fr.forEach(f=>{const k=slugOf(f),np=npcOf(k),op=CT.k==k;
+  let bd='';
+  if(op){bd=`<div class="frbt"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button>${np?'':`<button class="b" onclick="cOpen('${k}','t')">Intercambio</button>`}<button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
   if(CT.k==k&&CT.m=='b'){const left=864e5-(Date.now()-s.bt),lt=s.bn?` Se reinicia en ${Math.floor(Math.ceil(left/6e4)/60)} h ${Math.ceil(left/6e4)%60} min.`:'';
-   h+=`<div style="margin:0 0 8px 48px"><small>Enviadas hoy: ${s.bn}/5.${lt} Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${s.bn>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
+   bd+=`<div class="frp"><small>Enviadas hoy: ${s.bn}/5.${lt} Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${s.bn>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
   if(CT.k==k&&CT.m=='g'){const its=Object.keys(S.items||{}).filter(i=>S.items[i]>0&&!i.startsWith('pk')),dn=s.gd==dayK();
-   h+=`<div style="margin:0 0 8px 48px"><small>${dn?'Hoy ya has enviado tu regalo (uno al día).':'Puedes enviar 1 regalo al día. Elige un objeto de tu bolsa:'}</small><br>${its.length?its.map(i=>`<button class="b" ${dn?'style="opacity:.5"':''} onclick="sGift('${k}','${i}')">${itIcon(i)} ${esc(itName(i))} ×${S.items[i]}</button>`).join(''):'<small>No tienes objetos para regalar.</small>'}</div>`}
+   bd+=`<div class="frp"><small>${dn?'Hoy ya has enviado tu regalo (uno al día).':'Puedes enviar 1 regalo al día. Elige un objeto de tu bolsa:'}</small><br>${its.length?its.map(i=>`<button class="b" ${dn?'style="opacity:.5"':''} onclick="sGift('${k}','${i}')">${itIcon(i)} ${esc(itName(i))} ×${S.items[i]}</button>`).join(''):'<small>No tienes objetos para regalar.</small>'}</div>`}
   if(CT.k==k&&CT.m=='t'){const busy=s.tx.some(t=>slugOf(t.w)==k&&!t.done&&!t.x),o=tOpts();
-   h+=`<div style="margin:0 0 8px 48px">`+(busy?'<small>Ya tienes un intercambio en curso con este amigo.</small>':o.length?`<small>Elige el Pokémon que ofreces:</small><div style="max-height:220px;overflow:auto">${o.map(p=>`<div class="bg"><span class="bn">${mRow(p)}</span><button class="b" onclick="tNew('${k}','${p.u}')">Ofrecer</button></div>`).join('')}</div>`:'<small>No tienes Pokémon disponibles para intercambiar.</small>')+`</div>`}});
- h+='</div>';
+   bd+=`<div class="frp">`+(busy?'<small>Ya tienes un intercambio en curso con este amigo.</small>':o.length?`<small>Elige el Pokémon que ofreces:</small><div style="max-height:220px;overflow:auto">${o.map(p=>`<div class="bg"><span class="bn">${mRow(p)}</span><button class="b" onclick="tNew('${k}','${p.u}')">Ofrecer</button></div>`).join('')}</div>`:'<small>No tienes Pokémon disponibles para intercambiar.</small>')+`</div>`}
+  }
+  h+=`<div class="frr ${op?'op':''}"><div class="frh" onclick="cTog('${k}')">${av(k)}<span class="frn"><b>${esc(nmOf(k))}</b>${ttl(k)}</span>${np?'<small>NPC</small>':''}<span class="frc">${op?'▴':'▾'}</span></div>${op?`<div class="frb">${bd}</div>`:''}</div>`});
+ 
  // intercambios
  const items=[];
  s.tx.forEach(t=>{const k=slugOf(t.w),pt=pEnt(t);items.push({t,k,pt})});
@@ -1503,8 +1572,8 @@ async function logout(){if(!confirm('¿Cerrar sesión? Tu progreso está en la n
  clearTimeout(ppt);try{await pushNow()}catch(e){}
  if((window.pstt||'').startsWith('⚠')&&!confirm('No se pudo guardar el último progreso en la nube. ¿Cerrar sesión igualmente?'))return;
  S={roster:[],buddy:null,st:{},player:''};wr('p5d',S);wr('p5gp',null);wr('p5est',null);window.pstt='';SD={};PC&&Object.keys(PC).forEach(k=>delete PC[k]);SMSG='';CT={};applyStyle();ent()}
-setInterval(()=>{if(document.hidden||!S.cred||!S.player)return;socSync(cur=='ent').then(r=>{if(cur=='ent')socUI()})},180000);
-setInterval(()=>{if(!S.cred||document.hidden||cur=='ent')return;const b=JSON.stringify([S.roster,S.mdm]);sync().then(ok=>{if(ok&&JSON.stringify([S.roster,S.mdm])!==b&&['rec','caj','eg','bol'].includes(cur))go(cur)})},120000);
+setInterval(()=>{if(document.hidden||!S.cred||!S.player)return;socSync(cur=='ent'||cur=='amg').then(r=>{if(cur=='ent'||cur=='amg')socUI()})},180000);
+setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;const b=JSON.stringify([S.roster,S.mdm]);sync().then(ok=>{if(ok&&JSON.stringify([S.roster,S.mdm])!==b&&['rec','caj','eg','bol'].includes(cur))go(cur)})},120000);
 (async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}try{ch=(await socSync(false))||ch}catch(e){}try{giftApply(window.JG)}catch(e){}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&['rec','caj','eg','bol'].includes(cur))go(cur)}catch(e){}try{await socSync(false);if(cur=='ent')socUI()}catch(e){}});
 </script></body></html>
