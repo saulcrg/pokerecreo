@@ -520,7 +520,7 @@ function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.i
   x.drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,W,H);return o.c[key]=c.toDataURL()}catch(e){return o.c[key]=null}}
 function drawWeb(i){const o=SHT.web,c=$('#wp'),ok=i>=0&&i<o.n.length&&o.img.complete&&o.img.naturalWidth;c.style.display=ok?'':'none';if(!ok)return;
  c.width=o.w;c.height=o.h;const f=o.off||2;c.getContext('2d').drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h)}
-function applyStyle(){const t=sty();bxBg();if(cur=='eg')egBg();if(cur=='caj'&&g('dio')){const w=t.dio>=1&&cut('box',t.dio==2?t.box:bxw(Math.min(BX.p,Math.max(0,Math.ceil(S.roster.length/BXP)-1))))?1:0;if(w!=(g('dio').classList.contains('dbx')?1:0))dioInit()}
+function applyStyle(){const t=sty();bxBg();if(cur=='eg'||cur=='jue')egBg();if(cur=='caj'&&g('dio')){const w=t.dio>=1&&cut('box',t.dio==2?t.box:bxw(Math.min(BX.p,Math.max(0,Math.ceil(S.roster.length/BXP)-1))))?1:0;if(w!=(g('dio').classList.contains('dbx')?1:0))dioInit()}
  const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none'}
 const mark=()=>{const t=sty();document.querySelectorAll('.opt[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
 function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);applyStyle();mark();pushP(1500)}
@@ -570,11 +570,13 @@ function rec(){
   draw();applyStyle();typeBg();}
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
-let gsel='ek';
+let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
-function jue(){if(gsel=='sl')gsel='ek';if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button><button class="t sel ${gsel=='du'?'on':''}" onclick="gsel='du';jue()">${DI()}¿Quién gana?</button></div><div id="gg"></div>`;
- ({ek:jueEk,q:jueQ,me:jueMe,sl:jueSl,du:jueDu})[gsel]()}
+const JG=[['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
+function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
+ if(!gsel){$('#v').innerHTML=JG.map(([k,n,im,d,w])=>`<div class="enc ebg" data-w="${w}"><div class="ehd"><span class="eic"><img class="gi" src="${im}" alt="" onload="fitIcon(this)"></span><b>${esc(n)}</b></div><div class="ebd"><div style="font-weight:600;-webkit-text-stroke:3px #fff">${esc(d)}</div><div style="text-align:right"><button class="b" onclick="gsel='${k}';jue()">Jugar</button></div></div></div>`).join('');egBg();return}
+ $('#v').innerHTML=`<div style="margin:6px 0"><button class="b" onclick="gsel=null;jue()">◀ Juegos</button></div><div id="gg"></div>`;
+ ({ek:jueEk,q:jueQ,me:jueMe,du:jueDu})[gsel]()}
 const DI=()=>`<img class="gi" src="images/juegos/quiengana.png" alt="" onload="fitIcon(this)">`;
 const MI=()=>`<img class="gi" alt="" src="images/juegos/memo.png" onload="fitIcon(this)">`;
 function jueQ(){
