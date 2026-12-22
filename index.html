@@ -233,7 +233,7 @@ input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a
 .dtree::after{content:"";position:absolute;left:0;top:0;width:56px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd45a,#3f9d3a 70%);box-shadow:-10px 14px 0 -6px #3f9d3a,12px 14px 0 -6px #3f9d3a}
 .dm{position:absolute;transform:translate(-50%,-100%);cursor:pointer;will-change:left,top}
 .dm .dsh{position:absolute;left:20%;bottom:-3px;width:60%;height:9px;background:rgba(0,0,0,.28);border-radius:50%}
-.dm .dfl,.dm .dj{display:block;position:relative}
+.dm .dfl,.dm .dj{display:block;position:relative}.dm .dj{top:9px}
 .dj1{animation:djh .45s ease-out}@keyframes djh{40%{transform:translateY(-16px)}}
 .demo{position:absolute;left:50%;top:-22px;width:30px;height:32px;margin-left:-15px;font-size:20px;line-height:32px;text-align:center;color:#e0405a;opacity:0;pointer-events:none}
 .demo img{position:absolute;left:0;top:0;width:30px;height:32px;image-rendering:pixelated}
@@ -332,9 +332,10 @@ const TYP=rd('p5typ',{}),TYQ={};
 function typeOf(p){const d=+p.i||parseInt(pi(p),10)||0;if(!d)return null;if(TYP[d])return TYP[d];
  if(!TYQ[d]){TYQ[d]=1;try{fetch('https://pokeapi.co/api/v2/pokemon/'+d).then(r=>r.json()).then(j=>{TYP[d]=j.types.map(x=>x.type.name);wr('p5typ',TYP);typeBg();if(cur=='eq')eq();try{if(achCheck())touch()}catch(e){}}).catch(()=>{})}catch(e){}}
  return null}
-function typeBg(){const el=g('tbg');if(!el)return;const p=(S.roster||[]).find(x=>x.u==S.buddy)||(S.roster||[])[0],t=p&&typeOf(p),a=t&&TYC[t[0]],b=t&&t[1]&&TYC[t[1]];
- if(!a){el.style.background='';return}
- el.style.background=a[2]+',linear-gradient(170deg,'+a[0]+' 0%,'+a[1]+' 62%,'+(b?b[0]+'88':a[1])+' 100%)'}
+const TYM={fire:'<path d="M24 6c4 8 10 11 10 20a10 10 0 0 1-20 0c0-5 3-7 4-11 2 3 3 4 4 5 1-4 1-9 2-14z"/>',water:'<path d="M24 6c6 9 11 15 11 22a11 11 0 0 1-22 0c0-7 5-13 11-22z"/>',grass:'<path d="M8 40C8 20 20 8 42 8c0 20-12 32-34 32z"/><path d="M8 40L30 18" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>',electric:'<path d="M28 4L12 28h10l-4 16 18-26H26z"/>',ice:'<g stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M24 5v38M7 14l34 20M7 34l34-20"/></g>',fighting:'<path d="M24 4l5 14 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/>',poison:'<circle cx="16" cy="30" r="9"/><circle cx="34" cy="16" r="6"/><circle cx="35" cy="36" r="4"/>',ground:'<path d="M3 42L18 14l8 14 6-8 13 22z"/>',flying:'<path d="M3 30q10-16 21 0q11-16 21 0q-10-8-21 6q-11-14-21-6z"/>',psychic:'<g stroke="#fff" stroke-width="3" fill="none"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="20"/></g>',bug:'<path d="M24 5l15 9v19l-15 10-15-10V14z" stroke="#fff" stroke-width="3.5" fill="none"/>',rock:'<path d="M24 4l14 15-14 25L10 19z"/>',ghost:'<path d="M9 43V22a15 15 0 0 1 30 0v21l-5-5-5 5-5-5-5 5-5-5z"/>',dragon:'<g stroke="#fff" stroke-width="3" fill="none"><path d="M4 26a10 10 0 0 1 20 0a10 10 0 0 1 20 0M14 38a10 10 0 0 1 20 0"/></g>',dark:'<path d="M30 6a18 18 0 1 0 12 28A15 15 0 0 1 30 6z"/>',steel:'<rect x="9" y="9" width="30" height="30" rx="5" stroke="#fff" stroke-width="3.5" fill="none"/><circle cx="24" cy="24" r="5"/>',fairy:'<path d="M24 3q2 19 21 21-19 2-21 21-2-19-21-21 19-2 21-21z"/>',normal:'<circle cx="16" cy="16" r="6"/><circle cx="36" cy="34" r="8"/>'};
+function tyBg(t){const a=TYC[t];if(!a)return '';const m=TYM[t]||'',svg=`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><g fill="#fff" opacity=".38"><g transform="translate(4,4) scale(.8)">${m}</g><g transform="translate(52,52) scale(.8) rotate(8 24 24)">${m}</g></g></svg>`;
+ return "url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"') 0 0/84px 84px,linear-gradient(170deg,"+a[0]+" 0%,"+a[1]+" 70%,"+a[1]+" 100%)"}
+function typeBg(){const el=g('tbg');if(!el)return;const t=sty().tp;el.style.background=t&&TYC[t]?tyBg(t):''}
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
  clearInterval(tmr);GM=null;DIO=null;cur=t;hdr(t);
  ({rec,caj,eq,eg,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
@@ -512,7 +513,7 @@ for(const k in SHT){if(k=='web')continue;const o=SHT[k];o.c={};o.img=new Image()
  o.img.onload=()=>{if(o.base){const z=o.img.naturalWidth/o.base;o.w=320*z;o.h=240*z;o.dx=322*z;o.dy=242*z;o.off=2*z}applyStyle();if(cur=='est')est()};
  o.img.onerror=()=>{o.fail=true;if(cur=='est')est()};o.img.src=o.f+(o.base?'?v=3':'')}
 if(!S.est){const o=rd('p5est',null);if(o){S.est=o;S.et=1;wr('p5d',S)}}
-const sty=()=>Object.assign({box:0,web:1,av:-1,dio:1,anim:1},S.est);
+const sty=()=>Object.assign({box:0,web:1,av:-1,tp:'',anim:1},S.est,{dio:0});
 function bxw(p){const t=sty(),m=t.bx&&typeof t.bx=='object'?t.bx:{},n=SHT.box.n.length;if(m[p]==null||m[p]>=n){m[p]=Math.floor(Math.random()*n);t.bx=m;S.est=t;S.et=Date.now();wr('p5d',S);pushP(1500)}return m[p]}
 function bxRe(p){const t=sty(),m=t.bx&&typeof t.bx=='object'?t.bx:{},n=SHT.box.n.length;let v=m[p];while(n>1&&v==m[p])v=Math.floor(Math.random()*n);m[p]=v;t.bx=m;S.est=t;S.et=Date.now();wr('p5d',S);pushP(1500);bxR();dioInit()}
 function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.img.naturalWidth)return null;const key=tw?'t'+i:i;if(key in o.c)return o.c[key];
@@ -520,7 +521,7 @@ function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.i
   x.drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,W,H);return o.c[key]=c.toDataURL()}catch(e){return o.c[key]=null}}
 function drawWeb(i){const o=SHT.web,c=$('#wp'),ok=i>=0&&i<o.n.length&&o.img.complete&&o.img.naturalWidth;c.style.display=ok?'':'none';if(!ok)return;
  c.width=o.w;c.height=o.h;const f=o.off||2;c.getContext('2d').drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h)}
-function applyStyle(){const t=sty();bxBg();if(cur=='eg'||cur=='jue')egBg();if(cur=='caj'&&g('dio')){const w=t.dio>=1&&cut('box',t.dio==2?t.box:bxw(Math.min(BX.p,Math.max(0,Math.ceil(S.roster.length/BXP)-1))))?1:0;if(w!=(g('dio').classList.contains('dbx')?1:0))dioInit()}
+function applyStyle(){const t=sty();bxBg();typeBg();if(cur=='eg'||cur=='jue')egBg();if(cur=='caj'&&g('dio')){const w=t.dio>=1&&cut('box',t.dio==2?t.box:bxw(Math.min(BX.p,Math.max(0,Math.ceil(S.roster.length/BXP)-1))))?1:0;if(w!=(g('dio').classList.contains('dbx')?1:0))dioInit()}
  const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none'}
 const mark=()=>{const t=sty();document.querySelectorAll('.opt[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
 function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);applyStyle();mark();pushP(1500)}
@@ -529,9 +530,9 @@ function est(){const t=sty();
  const op=(k,i,x)=>`<button class="opt ${t[k]==i?'on':''}" data-k="${k}" data-i="${i}" style="padding:10px 4px" onclick="setSty('${k}',${i})">${x}</button>`;
  $('#v').innerHTML=`${gp()&&slug()?'':'<div class="card"><small id="ps">Para guardar tus estilos en la nube, entra con tu código desde tu nombre arriba.</small></div>'}
  <div class="card"><b>Fondo del Recreo</b><br><small>Se ve detrás de tu Pokémon en Recreo.</small>${list('box','Sin fondo')}</div>
- <div class="card"><b>Escena viva de Cajas</b><br><small>Fondo de la escena donde juegan los Pokémon de la caja que estás viendo.</small><div class="grid">${op('dio',1,'Fondo de la caja (aleatorio)')}${op('dio',2,'Fondo del Recreo')}${op('dio',0,'Isla')}</div><small>Movimiento de los Pokémon</small><div class="grid">${op('anim',1,'Activado')}${op('anim',0,'Desactivado')}</div></div>
+ <div class="card"><b>Isla de Cajas</b><br><small>Los Pokémon de la caja que estás viendo juegan en la isla.</small><small>Movimiento de los Pokémon</small><div class="grid">${op('anim',1,'Activado')}${op('anim',0,'Desactivado')}</div></div>
  <div id="avcard"></div>
- <div class="card"><b>Fondo de la web</b><br><small>Cambia solo: usa el color y el dibujo del tipo de tu Pokémon del Recreo.</small></div>`;avUI()}
+ <div class="card"><b>Fondo de la web</b><br><small>Elige el fondo de cada tipo de Pokémon.</small><div class="grid">${['',...Object.keys(TYC)].map(k=>`<button class="opt ${(t.tp||'')==k?'on':''}" onclick="setSty('tp','${k}');est()"><i style="aspect-ratio:1.4;${k?`background:${tyBg(k)}`:'background:#f1e6e3'}"></i>${k?`<span style="display:flex;align-items:center;gap:4px"><img src="images/tipos/${k}.png" alt="" style="width:18px;height:18px" onerror="this.style.display='none'">${TCLS[k][1]}</span>`:'Predeterminado'}</button>`).join('')}</div></div>`;avUI()}
 function ntList(){const l=S.nt||[];if(!l.length)return '<div class="card"><small>No hay avisos nuevos.</small></div>';
  return `<div class="card">${l.map(x=>x.a?`<div class="nt"><span>Logro conseguido: <b>${esc(x.x)}</b></span></div>`:x.i?`<div class="nt"><span><b>${esc(x.f||'Tu DM')}</b> te ha dado: ${esc(x.x)}</span></div>`:`<div class="nt">${bi(BER.find(b=>b[0]==x.k)||BER[0])}<span><b>${esc(x.f||'Alguien')}</b> te ha enviado ${x.q||1} baya${(x.q||1)>1?'s':''} ${(BER.find(b=>b[0]==x.k)||BER[0])[2]}${(x.q||1)>1?'s':''}</span></div>`).join('')}<button class="b" onclick="S.nt=[];wr('p5d',S);rec()">Marcar como leídos</button></div>`}
 function ntTog(){const e=$('#ntp');if(!e)return;const on=e.style.display=='none';e.style.display=on?'block':'none';if(on)e.innerHTML=ntList()}
