@@ -38,7 +38,7 @@ html.fr .scene{height:292px}
 .isle{position:absolute;left:5%;top:12%;width:90%;height:76%;border-radius:50%;background:radial-gradient(#8fd35a 55%,#e8d28a 75%);box-shadow:0 14px 0 #b99a5a}
 .mon{position:absolute;transition:left 3s linear,top 3s linear}
 #sp{display:inline-block;margin-bottom:30px;touch-action:none;cursor:grab;user-select:none}
-.hap{animation:wig .3s}@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.wob{animation:wob .9s ease-in-out}@keyframes wob{0%,100%{transform:rotate(0)}15%{transform:rotate(-11deg)}35%{transform:rotate(10deg)}55%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}.hap{animation:wig .3s}@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .hop{animation:hop .5s infinite alternate ease-in-out}@keyframes hop{to{transform:translateY(-6px)}}
 small{opacity:.7}
 .scene{background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -129,11 +129,12 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .bxh button.b{margin:0;padding:8px 14px}
 .bxt{flex:1;text-align:center;line-height:1.15;border:2px solid #222;border-radius:8px;padding:4px;background:#fff}.bxt small{display:block;font-size:11px;opacity:.75}
 .enc{border-radius:24px;overflow:hidden;margin:12px 0;background:#cfe8cf center/cover no-repeat;padding:8px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
-.enc .ehd,.enc .ebd{background:rgba(22,22,26,.9);color:#fff;border-radius:22px;padding:9px 16px}.enc .ebd{margin-top:6px;border-radius:20px}.enc small{color:#e8dede}
-.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
-.enc .epr,.enc .eic{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}.ebd>div{margin:4px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}.enc .est span{color:#777!important}
-.enc .b{background:#fff;color:#1a1a1e;box-shadow:0 2px 0 rgba(0,0,0,.35)}.enc .b.red{background:#e04a3a;color:#fff}
-.enc .lgr{box-shadow:none;background:rgba(255,255,255,.12);margin:5px 0;padding:6px 12px 6px 6px}.enc .lgr .lgx b{color:#fff}.enc .lgi{width:38px;height:38px}
+.enc .ehd{background:rgba(22,22,26,.92);color:#fff;border-radius:26px;padding:16px 18px}
+.enc .ebd{padding:8px 6px 4px;color:#1a1a1e}.enc .ebd>div:not(.egl):not(.lgr){-webkit-text-stroke:3px #fff;paint-order:stroke fill;font-weight:bold}.enc .est span{-webkit-text-stroke:3px #fff}
+.ehd{display:flex;align-items:center;gap:10px}.ehd b{flex:1;font-size:18px}.eh{font-weight:bold;font-size:18px}
+.enc .epr,.enc .eic{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}.ebd>div{margin:4px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}
+.enc .b{background:#fff;color:#1a1a1e;box-shadow:0 2px 0 rgba(0,0,0,.35);-webkit-text-stroke:0}.enc .b.red{background:#e04a3a;color:#fff}
+.enc .lgr{box-shadow:none;background:rgba(22,22,26,.92);margin:5px 0;padding:6px 12px 6px 6px;-webkit-text-stroke:0}.enc .lgr .lgx b{color:#fff}.enc .lgi{width:38px;height:38px}
 .epr{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0}
 .egl{max-height:260px;overflow:auto;margin:6px 0}
 .bxg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#cfe8cf center/cover no-repeat;border:3px solid #222;border-radius:8px;padding:4px}
@@ -299,9 +300,9 @@ const ic=(i,z=1,c='',st='')=>{
  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}versions/generation-viii/icons/${i}.png" onerror="icf(this,${i})">`};
 function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'versions/generation-vii/icons/'+i+'.png';else if(s==1)e.src=PA+i+'.png';else e.onerror=null}
 let tmr=null;
-const CATS=[['rin','Rincón','rec',['rec','amg','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
+const CATS=[['rin','Rincón','rec',['rec','amg','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','cas','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
 const LAST={rin:'rec',pok:'caj',ave:'eg',moc:'bol'};
-const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',jue:'Juegos',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
+const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',jue:'Juegos',cas:'Casino',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
 const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
@@ -336,8 +337,8 @@ function typeBg(){const el=g('tbg');if(!el)return;const p=(S.roster||[]).find(x=
  el.style.background=a[2]+',linear-gradient(170deg,'+a[0]+' 0%,'+a[1]+' 62%,'+(b?b[0]+'88':a[1])+' 100%)'}
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
  clearInterval(tmr);GM=null;DIO=null;cur=t;hdr(t);
- ({rec,caj,eq,eg,jue,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
-const TI={rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
+ ({rec,caj,eq,eg,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
+const TI={cas:'it:coin-case',rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
 const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
 // recorta el borde transparente para que todos los iconos ocupen lo mismo
 const TRIM={};
@@ -398,7 +399,7 @@ const ENC=[
   ['pk',5,{i:906,l:4,k:'Sprigatito de Liko'}],['pk',5,{i:909,l:4,k:'Fuecoco de Rod'}],['pk',5,{i:912,l:4,k:'Quaxly de Doti'}],['pk',5,{i:25,l:10,k:'Capi'}],['tera?',19.5],['pk',.5,{i:1024,l:20,k:'Pagogo',s:1}]]}];
 const ECOL=['#2f9e44','#8cb82e','#d6b315','#e8861a','#d6402a','#8f1020'];
 const eStars=n=>`<span class="est" style="color:${n==6?'#d01818':'#e0a800'}">${'★'.repeat(n)}<span style="color:#bbb">${'☆'.repeat(6-n)}</span></span>`;
-const ePk=E=>`<span class="eic">${ic(E.pk,1.3)}</span>`;
+const ePk=E=>`<span class="eic">${ic(E.pk,1.6)}</span>`;
 const rg=(a,b)=>a==b?a:a+'-'+b;
 let EOPEN=null,PRZ=null;
 function egBg(){document.querySelectorAll('.ebg').forEach(e=>{const v=cut('box',+e.dataset.w);e.style.backgroundImage=v?'url('+v+')':'none'})}
@@ -551,11 +552,11 @@ function rec(){
   const note=(x,y)=>fx(x,y,'<img src="images/emociones/nota_a.png" alt="" style="width:30px;height:32px;image-rendering:pixelated">');
   const burst=(n,x,y)=>{for(let i=0;i<n;i++)setTimeout(()=>heart(x+(i-(n-1)/2)*26,y-(i%2)*8),i*110)};
   const wig=()=>{sp.classList.add('hap');setTimeout(()=>sp.classList.remove('hap'),300)};
-  let lx=null,ly=0,acc=0,dist=0;
+  let lx=null,ly=0,acc=0,dist=0,NT0=0;
   sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
    const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
    const s=stat(p.u),can=S.pets>0&&s.p<MAXP;
-   if(acc>50){acc=0;wig();if(!can)note(e.clientX,e.clientY)}
+   if(acc>50){acc=0;if(can)wig();else if(Date.now()-NT0>2200){NT0=Date.now();sp.classList.remove('wob');void sp.offsetWidth;sp.classList.add('wob');setTimeout(()=>sp.classList.remove('wob'),900);const r=sp.getBoundingClientRect();note(r.left+r.width/2,r.top+8)}}
    if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));S.pets--;s.p++;s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
   sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
   const feed=b=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();touch();draw();sp.classList.remove('bite');void sp.offsetWidth;sp.classList.add('bite');const r=sp.getBoundingClientRect();setTimeout(()=>{sp.classList.remove('bite');heart(r.left+r.width/2,r.top+20)},900)};
@@ -570,8 +571,9 @@ function rec(){
 const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel='ek';
-function jue(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
- $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='sl'?'on':''}" onclick="gsel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Casino</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button><button class="t sel ${gsel=='du'?'on':''}" onclick="gsel='du';jue()">${DI()}¿Quién gana?</button></div><div id="gg"></div>`;
+function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
+function jue(){if(gsel=='sl')gsel='ek';if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
+ $('#v').innerHTML=`<div class="card gsm"><button class="t sel ${gsel=='ek'?'on':''}" onclick="gsel='ek';jue()"><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</button><button class="t sel ${gsel=='q'?'on':''}" onclick="gsel='q';jue()"><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</button><button class="t sel ${gsel=='me'?'on':''}" onclick="gsel='me';jue()">${MI()}Memorama</button><button class="t sel ${gsel=='du'?'on':''}" onclick="gsel='du';jue()">${DI()}¿Quién gana?</button></div><div id="gg"></div>`;
  ({ek:jueEk,q:jueQ,me:jueMe,sl:jueSl,du:jueDu})[gsel]()}
 const DI=()=>`<img class="gi" src="images/juegos/quiengana.png" alt="" onload="fitIcon(this)">`;
 const MI=()=>`<img class="gi" alt="" src="images/juegos/memo.png" onload="fitIcon(this)">`;
@@ -663,29 +665,29 @@ function jueDu(){
     tmr=setTimeout(next,1500)})};
   next()}}
 function jueEk(){
- $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</b><br><small>Guía a Ekans para comer bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
- <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:8px;background:#9fd37a;touch-action:none"></canvas>
+ $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/ekans.png" alt="" onload="fitIcon(this)">Ekans</b><br><small>Desliza el dedo sobre el tablero para guiar a Ekans, come bayas sin chocar con la pared ni contigo. Récord en este dispositivo: <b id="hi">${S.hi}</b></small>
+ <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:18px;background:#9fd37a;touch-action:none;box-shadow:0 3px 0 rgba(0,60,0,.25)"></canvas>
  <div id="gm" style="text-align:center;min-height:40px"></div>
- <div style="text-align:center"><button class="b" id="gu">▲</button><br><button class="b" id="gl">◀</button><button class="b" id="gd">▼</button><button class="b" id="gr">▶</button></div>
  <div style="text-align:center"><button class="b" id="gs">Jugar</button></div></div>
  <div class="card"><small>Premios según los puntos: hasta 5 bayas pequeñas, 1-2 medianas y 1 grande con 24 puntos o más. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const N=15,C=20,cv=$('#cv'),x=cv.getContext('2d');
  const mv=d=>GM&&GM.set(d);
- $('#gu').onclick=()=>mv(DIRS.ArrowUp);$('#gd').onclick=()=>mv(DIRS.ArrowDown);$('#gl').onclick=()=>mv(DIRS.ArrowLeft);$('#gr').onclick=()=>mv(DIRS.ArrowRight);
- let sx=0,sy=0;cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
- cv.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?DIRS.ArrowRight:DIRS.ArrowLeft):(dy>0?DIRS.ArrowDown:DIRS.ArrowUp))};
+ let sx=0,sy=0,sw=false;cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;sw=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ cv.onpointermove=e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?DIRS.ArrowRight:DIRS.ArrowLeft):(dy>0?DIRS.ArrowDown:DIRS.ArrowUp));sx=e.clientX;sy=e.clientY};
+ cv.onpointerup=cv.onpointercancel=()=>{sw=false};
+ const bg=()=>{for(let i=0;i<N;i++)for(let j=0;j<N;j++){x.fillStyle=(i+j)%2?'#a8d97f':'#9fd276';x.fillRect(i*C,j*C,C,C)}};
  $('#gs').onclick=()=>{
   clearInterval(tmr);$('#gs').style.display='none';
   let sn=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir={x:1,y:0},nd=dir,food=null,sc=0;
   const nf=()=>{let f;do{f={x:Math.random()*N|0,y:Math.random()*N|0}}while(sn.some(q=>q.x==f.x&&q.y==f.y));return f};
   food=nf();
   GM={set:d=>{if(d.x!=-dir.x||d.y!=-dir.y)nd=d}};
-  const draw=()=>{x.clearRect(0,0,300,300);x.imageSmoothingEnabled=false;x.font='18px serif';x.textBaseline='top';
+  const draw=()=>{x.clearRect(0,0,300,300);bg();x.imageSmoothingEnabled=false;x.font='18px serif';x.textBaseline='top';
    if(FI.complete&&FI.naturalWidth)x.drawImage(FI,food.x*C,food.y*C,C,C);else x.fillText('🍑',food.x*C,food.y*C+1);
    x.lineWidth=2;x.strokeStyle='#3d2257';
    sn.forEach((q,k)=>{const cx=q.x*C+10,cy=q.y*C+10;
-    x.fillStyle=k&&k%3==0?'#f2d96b':'#7d4fa3';x.beginPath();x.arc(cx,cy,k?9:10,0,7);x.fill();x.stroke();
+    x.fillStyle='#7d4fa3';x.beginPath();x.arc(cx,cy,k?9:10.5,0,7);x.fill();x.stroke();if(k){x.fillStyle=k%2?'#f2d96b':'#a77bd0';x.beginPath();x.moveTo(cx,cy-5);x.lineTo(cx+4,cy);x.lineTo(cx,cy+5);x.lineTo(cx-4,cy);x.fill()}
     if(!k){[1,-1].forEach(m=>{const ex=cx+dir.x*3-m*dir.y*4,ey=cy+dir.y*3+m*dir.x*4;
      x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,2.6,0,7);x.fill();
      x.fillStyle='#000';x.beginPath();x.arc(ex+dir.x,ey+dir.y,1.2,0,7);x.fill()})}});
@@ -1294,8 +1296,8 @@ function slPrize(kind,i){if(SL.run)return;let cost,id,t;
  slMsg('Has canjeado '+cost+' fichas por: <b>'+esc(t)+'</b>'+(kind=='m'?'. Es un vale: tu DM te dará el Pokémon.':kind=='i'?'. Míralo en la Bolsa.':'.'))}
 function jueSl(){clearInterval(SL.ci);
  const ti=(a,txt)=>`<div class="slt">${a.map(k=>`<img alt="" src="images/tragaperras/${SLN[k]}.png">`).join('')}<b>${txt}</b></div>`;
- const row=(ic,n,c,kind,i)=>`<div class="bg"><span class="bn">${ic}${esc(n)}</span><small>${c} fichas</small><button class="b" data-nc="${c}" ${kind!='b'?`data-w="${kind=='m'?'pk'+PRM[i][0]:PRI[i][0]}"`:''} onclick="slPrize('${kind}',${i})">Canjear</button></div>`;
- const SW=`<div class="card gsm"><button class="t sel ${csel=='sl'?'on':''}" onclick="csel='sl';jue()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</button><button class="t sel ${csel=='vf'?'on':''}" onclick="csel='vf';jue()"><img class="gi" src="${VFLG}" alt="" onload="fitIcon(this)" onerror="this.onerror=null;this.src='${VFF}'">Gira Voltorb</button></div>`,MA=`<div class="card"><b><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</b><br><small>Apuesta 1 ficha (fila central), 2 (las tres filas) o 3 (también las diagonales).</small>
+ const row=(ic,n,c,kind,i)=>`<div class="lgr" style="cursor:default"><span class="lgi">${ic}</span><span class="lgx"><b>${esc(n)}</b><small>${c} fichas</small></span><button class="b" data-nc="${c}" ${kind!='b'?`data-w="${kind=='m'?'pk'+PRM[i][0]:PRI[i][0]}"`:''} onclick="slPrize('${kind}',${i})">Canjear</button></div>`;
+ const SW=`<div class="card gsm"><button class="t sel ${csel=='sl'?'on':''}" onclick="csel='sl';cas()"><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</button><button class="t sel ${csel=='vf'?'on':''}" onclick="csel='vf';cas()"><img class="gi" src="${VFLG}" alt="" onload="fitIcon(this)" onerror="this.onerror=null;this.src='${VFF}'">Gira Voltorb</button></div>`,MA=`<div class="card"><b><img class="gi" src="images/tragaperras/cerezas.png" alt="" onload="fitIcon(this)">Tragaperras</b><br><small>Apuesta 1 ficha (fila central), 2 (las tres filas) o 3 (también las diagonales).</small>
  <div class="slwrap" id="slw"><div class="slm" id="slm">
   ${[0,1,2].map(r=>`<div class="slw" id="sr${r}" style="left:${65+40*r}px"><img alt=""><img alt=""><img alt=""><img alt=""></div>`).join('')}
   <div class="sld" id="slc" style="left:82px"></div><div class="sld" id="slp" style="left:130px"></div>
