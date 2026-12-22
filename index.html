@@ -521,7 +521,7 @@ function cut(k,i,tw){const o=SHT[k];if(i<0||i>=o.n.length||!o.img.complete||!o.i
   x.drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,W,H);return o.c[key]=c.toDataURL()}catch(e){return o.c[key]=null}}
 function drawWeb(i){const o=SHT.web,c=$('#wp'),ok=i>=0&&i<o.n.length&&o.img.complete&&o.img.naturalWidth;c.style.display=ok?'':'none';if(!ok)return;
  c.width=o.w;c.height=o.h;const f=o.off||2;c.getContext('2d').drawImage(o.img,f+(i%3)*o.dx,f+Math.floor(i/3)*o.dy,o.w,o.h,0,0,o.w,o.h)}
-function applyStyle(){const t=sty();bxBg();typeBg();if(cur=='eg'||cur=='jue')egBg();if(cur=='caj'&&g('dio')){const w=t.dio>=1&&cut('box',t.dio==2?t.box:bxw(Math.min(BX.p,Math.max(0,Math.ceil(S.roster.length/BXP)-1))))?1:0;if(w!=(g('dio').classList.contains('dbx')?1:0))dioInit()}
+function applyStyle(){const t=sty();if(t.bd&&S.roster.some(x=>x.u==t.bd)&&S.buddy!==t.bd)S.buddy=t.bd;bxBg();typeBg();if(cur=='eg'||cur=='jue')egBg();if(cur=='caj'&&g('dio')){const w=t.dio>=1&&cut('box',t.dio==2?t.box:bxw(Math.min(BX.p,Math.max(0,Math.ceil(S.roster.length/BXP)-1))))?1:0;if(w!=(g('dio').classList.contains('dbx')?1:0))dioInit()}
  const el=$('#sc');if(!el)return;const v=cut('box',t.box);el.style.backgroundImage=v?'url('+v+')':'none'}
 const mark=()=>{const t=sty();document.querySelectorAll('.opt[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.i==t[b.dataset.k]))};
 function setSty(k,i){const t=sty();t[k]=i;S.est=t;S.et=Date.now();wr('p5d',S);applyStyle();mark();pushP(1500)}
@@ -985,7 +985,7 @@ function bxR(){const el=$('#bxc');if(!el)return;
   if(BX.itm){const it=Object.entries(S.items||{}).filter(x=>x[1]>0&&!x[0].startsWith('pk')).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
    info+=`<hr><b>Dar un objeto</b>${ho?`<div class="bg"><span class="bn">${itIcon(ho)}${esc(itName(ho))} <small>(lo lleva ahora)</small></span><button class="b" onclick="bxTake()">Quitar</button></div>`:''}`+(it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b><button class="b" onclick="bxGive('${id}')">Dar</button></div>`).join(''):'<br><small>No tienes objetos que dar (los vales del casino no se pueden equipar).</small>')}}
  el.innerHTML=h+`<div class="bxi">${info}</div>`;bxBg()}
-function bxBuddy(){const p=S.roster[BX.sel];if(!p||away(p.u))return;S.buddy=p.u;wr('p5d',S);typeBg();bxR()}
+function bxBuddy(){const p=S.roster[BX.sel];if(!p||away(p.u))return;S.buddy=p.u;const t=sty();t.bd=p.u;S.est=t;S.et=Date.now();wr('p5d',S);pushP(1500);bxR()}
 function bxSel(k){BX.sel=BX.sel==k&&!BX.itm?-1:k;BX.itm=false;bxR()}
 function bxPage(d){BX.p+=d;BX.sel=-1;BX.itm=false;bxR();if(g('dio'))dioInit()}
 function bxData(){const p=S.roster[BX.sel];if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
