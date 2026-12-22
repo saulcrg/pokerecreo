@@ -128,11 +128,14 @@ canvas#wp{width:100%;height:100%;object-fit:cover}
 .bxh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
 .bxh button.b{margin:0;padding:8px 14px}
 .bxt{flex:1;text-align:center;line-height:1.15;border:2px solid #222;border-radius:8px;padding:4px;background:#fff}.bxt small{display:block;font-size:11px;opacity:.75}
-.enc{border:3px solid #222;border-radius:22px;overflow:hidden;margin:12px 0;background:#cfe8cf center/cover no-repeat}
-.ehd,.ebd{padding:10px 14px}.enc :is(b,div,span,small):not(button):not(.eic):not(.epr){-webkit-text-stroke:2.5px #fff;paint-order:stroke fill}
-.enc .b{-webkit-text-stroke:0}.enc .est span{-webkit-text-stroke:2.5px #fff}.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
-.ehd{border-bottom:2px solid #222}.enc .epr,.enc .eic{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}.epr{margin:2px 6px 2px 0}.ebd>div{margin:3px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}
-.epr{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0}.egl{max-height:260px;overflow:auto;margin:6px 0}
+.enc{border-radius:24px;overflow:hidden;margin:12px 0;background:#cfe8cf center/cover no-repeat;padding:8px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.enc .ehd,.enc .ebd{background:rgba(22,22,26,.9);color:#fff;border-radius:22px;padding:9px 16px}.enc .ebd{margin-top:6px;border-radius:20px}.enc small{color:#e8dede}
+.ehd{display:flex;align-items:center;gap:8px}.ehd b{flex:1;font-size:17px}.eh{font-weight:bold;font-size:17px}
+.enc .epr,.enc .eic{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}.ebd>div{margin:4px 0}.eic{flex:none;display:inline-flex}.est{letter-spacing:1px}.enc .est span{color:#777!important}
+.enc .b{background:#fff;color:#1a1a1e;box-shadow:0 2px 0 rgba(0,0,0,.35)}.enc .b.red{background:#e04a3a;color:#fff}
+.enc .lgr{box-shadow:none;background:rgba(255,255,255,.12);margin:5px 0;padding:6px 12px 6px 6px}.enc .lgr .lgx b{color:#fff}.enc .lgi{width:38px;height:38px}
+.epr{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0}
+.egl{max-height:260px;overflow:auto;margin:6px 0}
 .bxg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#cfe8cf center/cover no-repeat;border:3px solid #222;border-radius:8px;padding:4px}
 .bxc{position:relative;display:flex;align-items:center;justify-content:center;height:50px;min-width:0;padding:0;margin:0;border:0;border-radius:6px;background:none;cursor:pointer}
 .bxc.on{background:rgba(255,255,255,.6);outline:2px solid #d33}
@@ -208,13 +211,14 @@ input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a
 .frb{padding:0 14px 12px}.frbt{display:flex;flex-wrap:wrap;gap:6px}.frp{margin-top:10px}
 .lgh{text-align:center;font-size:18px;margin:2px 0 4px;color:var(--h2)}
 .lgt{display:flex;margin-bottom:8px}.lgt button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:9px 2px;font-size:15px;color:#7d5a58;cursor:pointer}.lgt button.on{color:var(--h2);border-color:var(--h2)}
-.lgr{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border-radius:30px;padding:8px 14px 8px 8px;margin:7px 0;box-shadow:0 2px 0 rgba(120,30,30,.12);cursor:pointer}
+.lgr{min-width:0;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border-radius:30px;padding:8px 14px 8px 8px;margin:7px 0;box-shadow:0 2px 0 rgba(120,30,30,.12);cursor:pointer}
 .lgr.off{opacity:.6;cursor:default}
 .lgi{flex:none;width:44px;height:44px;border-radius:12px;background:#e6dcda;display:flex;align-items:center;justify-content:center}.lgi .ii{margin:0;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
 .lgx{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.25}.lgx small{opacity:.75}
-.lgs{font-size:12px;color:#a06a67;white-space:nowrap;text-align:right;max-width:70px}
+.lgs{font-size:12px;color:#a06a67;text-align:center;flex:none;width:68px;line-height:1.15}
+.bgt{overflow-x:auto;scrollbar-width:none}.bgt::-webkit-scrollbar{display:none}.bgt button{white-space:nowrap;padding:9px 6px;font-size:14px;flex:1 0 auto}.lgq{flex:none;color:var(--h2)}.lgr .b{flex:none}
 /* diorama de Cajas */
-.dio{position:relative;height:260px;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);margin:10px 0;background:#5aaee6 center/cover no-repeat;user-select:none;-webkit-user-select:none}
+.dio{position:relative;isolation:isolate;height:260px;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);margin:10px 0;background:#5aaee6 center/cover no-repeat;user-select:none;-webkit-user-select:none}
 .dwv{position:absolute;inset:0;background:url(images/escenario/agua.png) 0 0/64px,linear-gradient(#8fd3f4,#3f98d4);image-rendering:pixelated;animation:dwm 8s steps(16) infinite}
 @keyframes dwm{to{background-position:64px 32px,0 0}}
 
@@ -239,7 +243,7 @@ input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a
 .dnm.on{opacity:1}
 .dby{position:absolute;width:26px;height:26px;image-rendering:pixelated;transform:translate(-50%,-100%);transition:opacity .5s;pointer-events:none}.dby.gone{opacity:0}
 .dre{position:absolute;right:8px;top:6px;z-index:2000;margin:0;padding:3px 10px;font-size:12px}
-.dtt{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:2px 10px;font-size:13px;color:#4a1414;z-index:2000;pointer-events:none}
+.dtt{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:2px 10px;font-size:13px;color:#4a1414;z-index:5;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.dwv::after{animation:none}}
 /* equipo estilo juegos modernos */
 .eqscr{position:relative;border-radius:14px;padding:6px 10px 10px;background:linear-gradient(115deg,#e0393f 0 60%,#b92a34 60% 62%,#f7efee 62%);border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);overflow:hidden}
@@ -301,7 +305,7 @@ const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq
 const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
- $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm">${dinero()}P</span>`:''}</span><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
+ $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
   `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}${x=='pk'?' ↗':''}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
  $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('')}
 // colores de fondo según el tipo del Pokémon del Recreo
@@ -365,11 +369,23 @@ async function bolSync(){const m=$('#bsm');if(m)m.textContent='Sincronizando…'
  try{await sync();await pullP();pushP(0);window.bsm='✔ Sincronizado a las '+new Date().toLocaleTimeString()}catch(e){window.bsm='⚠ '+e.message}
  if(cur=='bol')bol()}
 function bolAuto(){if(!S.cred||Date.now()-(window.bsl||0)<20000)return;window.bsl=Date.now();const b=JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length]);sync().then(ok=>{if(ok&&cur=='bol'&&JSON.stringify([S.mdm,S.ep,S.earn,S.roster.length])!==b)bol()})}
-function bol(){bolAuto();const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||itName(a[0]).localeCompare(itName(b[0])));
- $('#v').innerHTML=`<div class="card">Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small>
- ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en la pestaña Entrenador con tu nombre y código.</small>'}
- <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(typeof window.bsm=='string'?window.bsm:'')}</small></div>
- ${przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:''}${UPK?`<div class="card"><b>Usar ${esc(itName(UPK))}</b><br><small>${esc(ITD[UPK]||'Elige en qué Pokémon lo usas. Tu DM recibirá el aviso.')}</small>${S.roster.filter(p=>!away(p.u)).map(p=>`<div class="bg"><span class="bn">${ic(pi(p),1)}${esc(p.k||nm(p))}</span><button class="b" onclick="itUse2('${UPK}','${p.u}')">Usar aquí</button></div>`).join('')}<div style="margin-top:8px">${AFFI[UPK]?'':`<button class="b" onclick="itUse2('${UPK}','')">Sin Pokémon concreto</button> `}<button class="b" onclick="UPK=null;bol()">Cancelar</button></div></div>`:''}${window.umsg?`<div class="card"><small><b>${esc(window.umsg)}</b></small></div>`:''}<div class="card"><b>Objetos</b>${window.gmsg?`<br><small><b>${esc(window.gmsg)}</b></small>`:''}${it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}<span>${esc(itName(id))}${ITD[id]?`<br><small>${esc(ITD[id])}</small>`:''}</span></span>${UNI.includes(id)?'':`<b>×${q}</b>`}${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:id!='teraorbe'&&itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`).join(''):'<br><small>Aún no tienes objetos.</small>'}</div>`}
+function bagTabs(arr,cur,fn){return `<div class="lgt bgt">${arr.map((t,i)=>`<button class="${i==cur?'on':''}" onclick="${fn}(${i})">${t}</button>`).join('')}</div>`}
+let BT=0,TT=0,CK=0;
+const BTAB=['Medicinas','Poké Balls','Otros','Bayas','Cartera'];
+const MEDS=['mumu','aguafresca','zumobayas','revivirmax'];
+function bagCat(id){if(/ball$/.test(id))return 1;if(MEDS.includes(id)||SHOP.some(x=>x[0]==id&&x[5]==1))return 0;return 2}
+function bolT(i){BT=i;bol()}
+function bol(){bolAuto();const it=Object.entries(S.items||{}).filter(x=>x[1]>0).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
+ const rowI=([id,q])=>`<div class="lgr" style="cursor:default"><span class="lgi">${itIcon(id)}</span><span class="lgx"><b>${esc(itName(id))}</b>${ITD[id]?`<small>${esc(ITD[id])}</small>`:''}</span>${UNI.includes(id)?'':`<b class="lgq">×${q}</b>`}${id.startsWith('pk')?`<button class="b" onclick="slGive('${id}')">Entregado</button>`:id!='teraorbe'&&itRec(id)[5]!=null&&!PRI.some(p=>p[0]==id)?`<button class="b" onclick="itUse('${id}')">Usar</button>`:''}</div>`;
+ let body='';
+ if(BT<3){const l=it.filter(x=>bagCat(x[0])==BT);body=(BT==2&&window.gmsg?`<small><b>${esc(window.gmsg)}</b></small>`:'')+(l.length?l.map(rowI).join(''):'<div class="card"><small>No tienes nada en esta sección.</small></div>')}
+ else if(BT==3)body=BER.map(b=>`<div class="lgr" style="cursor:default"><span class="lgi">${bi(b)}</span><span class="lgx"><b>Baya ${esc(b[2])}</b><small>Vale ${b[3]} ${b[3]==1?'punto':'puntos'} de afecto</small></span><b class="lgq">×${(S.b&&S.b[b[0]])||0}</b></div>`).join('');
+ else body=`<div class="card">Dinero: <b>${dinero()}P</b> · Fichas: <b>${S.coins||0}</b><br><small>De tu DM: ${S.mdm==null?3000:S.mdm}P · Ganado o gastado: ${S.earn>=0?'+':'−'}${Math.abs(S.earn||0)}P</small><br><small>Datos del DM publicados: ${window.jt?new Date(window.jt).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}${window.jsrc=='web'?' (copia de la web: puede tardar unos minutos en actualizarse)':''}</small>
+ ${gp()?'':'<br><small><b>⚠ Este dispositivo no sincroniza con GitHub:</b> tu dinero ganado no le llega a tu DM. Entra en Entrenador con tu nombre y código.</small>'}
+ <br><button class="b" onclick="bolSync()">↻ Sincronizar ahora</button> <small id="bsm">${esc(typeof window.bsm=='string'?window.bsm:'')}</small></div>`+
+ (przOf().length?`<div class="card"><b>Pokémon pendientes</b><br><small>Los ha ganado en un encargo: tu DM los añadirá a tu equipo.</small>${przOf().map(x=>`<div class="bg"><span class="bn">${ic(x.i,1)}${esc(x.k||NAMES[x.i-1])}</span><small>Nv. ${x.l}</small></div>`).join('')}</div>`:'');
+ $('#v').innerHTML=bagTabs(BTAB,BT,'bolT')+(UPK?`<div class="card"><b>Usar ${esc(itName(UPK))}</b><br><small>${esc(ITD[UPK]||'Elige en qué Pokémon lo usas. Tu DM recibirá el aviso.')}</small>${S.roster.filter(p=>!away(p.u)).map(p=>`<div class="bg"><span class="bn">${ic(pi(p),1)}${esc(p.k||nm(p))}</span><button class="b" onclick="itUse2('${UPK}','${p.u}')">Usar aquí</button></div>`).join('')}<div style="margin-top:8px">${AFFI[UPK]?'':`<button class="b" onclick="itUse2('${UPK}','')">Sin Pokémon concreto</button> `}<button class="b" onclick="UPK=null;bol()">Cancelar</button></div></div>`:'')+(window.umsg?`<div class="card"><small><b>${esc(window.umsg)}</b></small></div>`:'')+body}
+
 // ---- encargos: tipos con dificultad (1-6 estrellas), duración fija y premios ----
 const STAR=[{h:1,f:0,it:[1,2],s:[1,5],m:[1,3],l:[0,0],p:500,a:2},{h:3,f:10,it:[3,4],s:[5,9],m:[1,3],l:[0,1],p:1000,a:3},{h:6,f:20,it:[3,6],s:[7,12],m:[3,5],l:[2,4],p:1500,a:6},
  {h:9,f:35,it:[4,6],s:[12,17],m:[5,9],l:[4,6],p:2500,a:10},{h:12,f:40,it:[4,6],s:[17,30],m:[9,17],l:[6,11],p:3500,a:15},{h:15,f:90,it:[5,6],s:[45,51],m:[19,27],l:[11,22],p:9000,a:20}];
@@ -384,7 +400,7 @@ const ECOL=['#2f9e44','#8cb82e','#d6b315','#e8861a','#d6402a','#8f1020'];
 const eStars=n=>`<span class="est" style="color:${n==6?'#d01818':'#e0a800'}">${'★'.repeat(n)}<span style="color:#bbb">${'☆'.repeat(6-n)}</span></span>`;
 const ePk=E=>`<span class="eic">${ic(E.pk,1.3)}</span>`;
 const rg=(a,b)=>a==b?a:a+'-'+b;
-let EOPEN=null;
+let EOPEN=null,PRZ=null;
 function egBg(){document.querySelectorAll('.ebg').forEach(e=>{const v=cut('box',+e.dataset.w);e.style.backgroundImage=v?'url('+v+')':'none'})}
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function egFail(E,ps){let f=STAR[E.st-1].f;ps.forEach(p=>{const l=lv(p);let r=.5;if(l>=20)r=10;else if(l>=15)r=5;else if(l>=10)r=2;else if(l>=5)r=1;if((stat(p.u).p||0)>=MAXP)r=Math.max(r,2);f-=r});return Math.max(0,Math.round(f*10)/10)}
@@ -450,10 +466,10 @@ function eg(){
   tick();tmr=setInterval(tick,1000);applyStyle();return}
  if(!S.roster.length){$('#v').innerHTML=mh+'<div class="card">Aún no tienes Pokémon.</div>';return}
  const card=E=>{const T=STAR[E.st-1],open=EOPEN==E.id;
-  const pr=[...(E.g||[]).map(k=>[k]),...E.pr.filter(x=>!(x[2]&&x[2].s))].map(x=>`<span class="epr">${x[0]=='pk'?ic(x[2].i,1):itIcon(x[0]=='tera?'?'tera_normal':x[0])}</span>`).join('');
+  const pro=(PRZ==E.id)?`<div>${[['p',T.p+'P','Dinero'],...(E.g||[]).map(k=>[k]),...E.pr.filter(x=>!(x[2]&&x[2].s)).map(x=>x[0]=='pk'?['pk',x[2].k,'Pokémon',x[2].i]:[x[0]=='tera?'?'tera_normal':x[0],x[0]=='tera?'?'Teralito':null])].map(x=>x[0]=='p'?`<div class="lgr" style="cursor:default"><span class="lgx"><b>${x[1]}</b></span></div>`:x[0]=='pk'?`<div class="lgr" style="cursor:default"><span class="lgi">${ic(x[3],1)}</span><span class="lgx"><b>${esc(x[1])}</b></span></div>`:`<div class="lgr" style="cursor:default"><span class="lgi">${itIcon(x[0])}</span><span class="lgx"><b>${esc(x[1]||itName(x[0]))}</b></span></div>`).join('')}</div>`:'';
   return `<div class="enc ebg" data-w="${E.bg}"><div class="ehd">${ePk(E)}<b>${esc(E.n)}</b><span class="eh">${T.h} h</span></div>
   <div class="ebd"><div>Dificultad: ${eStars(E.st)}</div>
-  <div>Premios: <b>${T.p}P</b> ${pr}</div>
+  <div><button class="b" onclick="PRZ=PRZ=='${E.id}'?null:'${E.id}';eg()">Premios ${PRZ==E.id?'▴':'▾'}</button></div>${pro}
   ${open?`<div class="egl" id="egl">${S.roster.map(p=>`<label style="display:block;margin:4px 0"><input type="checkbox" style="width:auto;margin-right:6px" data-u="${p.u}" ${ESEL.has(p.u)?'checked':''}>${ic(pi(p),1)} ${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</label>`).join('')}</div>
    <small id="egr"></small><div><button class="b" id="egs">Enviar</button> <button class="b" onclick="egSel('${E.id}')">Cancelar</button></div>`
   :`<div style="text-align:right"><button class="b" onclick="egSel('${E.id}')">Enviar Pokémon</button></div>`}</div></div>`};
@@ -956,7 +972,7 @@ function bxR(){const el=$('#bxc');if(!el)return;
  let h=bxView(S.roster,BX,k=>`bxSel(${k})`,d=>`bxPage(${d})`,true);
  const p=S.roster[BX.sel];let info='<small>Pulsa un Pokémon para ver sus opciones.</small>';
  if(p){S.hold=S.hold||{};const ho=S.hold[p.u];
-  info=`<b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}${p.k?` <small>(${esc(nm(p))})</small>`:''}${away(p.u)?' <small>(en encargo)</small>':''}${ho?`<br><small>Lleva: ${itIcon(ho)}${esc(itName(ho))}</small>`:''}<br><button class="b" onclick="bxData()">Datos</button><button class="b" onclick="bxItem()">Objeto</button>${hold&&!away(p.u)?`<button class="b ${S.buddy==p.u?'on':''}" onclick="bxBuddy()">${S.buddy==p.u?'Es tu compañero':'Compañero'}</button>`:''}<button class="b" onclick="bxSel(${BX.sel})">Cancelar</button>`;
+  info=`<b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}</small>${gi(p)}${p.k?` <small>(${esc(nm(p))})</small>`:''}${away(p.u)?' <small>(en encargo)</small>':''}${ho?`<br><small>Lleva: ${itIcon(ho)}${esc(itName(ho))}</small>`:''}<br><button class="b" onclick="bxData()">Datos</button><button class="b" onclick="bxItem()">Objeto</button>${!away(p.u)?`<button class="b ${S.buddy==p.u?'on':''}" onclick="bxBuddy()">${S.buddy==p.u?'Es tu compañero':'Compañero'}</button>`:''}<button class="b" onclick="bxSel(${BX.sel})">Cancelar</button>`;
   if(BX.itm){const it=Object.entries(S.items||{}).filter(x=>x[1]>0&&!x[0].startsWith('pk')).sort((a,b)=>itName(a[0]).localeCompare(itName(b[0])));
    info+=`<hr><b>Dar un objeto</b>${ho?`<div class="bg"><span class="bn">${itIcon(ho)}${esc(itName(ho))} <small>(lo lleva ahora)</small></span><button class="b" onclick="bxTake()">Quitar</button></div>`:''}`+(it.length?it.map(([id,q])=>`<div class="bg"><span class="bn">${itIcon(id)}${esc(itName(id))}</span><b>×${q}</b><button class="b" onclick="bxGive('${id}')">Dar</button></div>`).join(''):'<br><small>No tienes objetos que dar (los vales del casino no se pueden equipar).</small>')}}
  el.innerHTML=h+`<div class="bxi">${info}</div>`;bxBg()}
@@ -1199,11 +1215,12 @@ const itIcon=(id,z=1)=>id.startsWith('pk')?ic(+id.slice(2),z):ITL[id]?`<img clas
 const MEDN=['Medalla 1','Medalla 2','Medalla 3','Medalla 4','Medalla 5','Medalla 6','Medalla 7','Medalla 8'];
 const mcount=()=>{let m=+S.md||0,n=0;while(m){n+=m&1;m>>=1}return n};
 const SHCAT=['Poké Balls','Medicinas','Otros objetos'];let SHQ=1,SHM='';
+function tieT(i){TT=i;tie()}
 function tie(){const mc=mcount(),din=dinero();
  const row=x=>{const lk=x[4]>mc,tot=x[2]*SHQ,no=lk||din<tot;
-  return `<div class="bg" style="${lk?'opacity:.55':''}"><span class="bn">${itIcon(x[0])}${esc(x[1])}</span><small style="white-space:nowrap">${lk?x[4]+(x[4]==1?' medalla':' medallas'):x[2]+'P'}</small><button class="b" ${no?'disabled':''} onclick="shopBuy('${x[0]}')">${lk?'🔒':'Comprar'}</button></div>`};
- $('#v').innerHTML=`<div class="card"><small>Medallas <b>${mc}/8</b> · Cantidad por compra:</small> ${[1,5,10].map(q=>`<button class="b ${SHQ==q?'on':''}" onclick="SHQ=${q};tie()">×${q}</button>`).join('')}<div id="shm" style="min-height:20px"><small>${esc(SHM)}</small></div></div>`+
- SHCAT.map((c,i)=>`<div class="card"><b>${c}</b>${i==0?'<br><small>Si compras 10 Poké Balls de una vez, te regalan 1 Honor Ball.</small>':''}${SHOP.filter(x=>x[5]==i).map(row).join('')}</div>`).join('')}
+  return `<div class="lgr" style="cursor:default;${lk?'opacity:.55':''}"><span class="lgi">${itIcon(x[0])}</span><span class="lgx"><b>${esc(x[1])}</b><small>${lk?x[4]+(x[4]==1?' medalla necesaria':' medallas necesarias'):tot+'P'}</small></span><button class="b" ${no?'disabled':''} onclick="shopBuy('${x[0]}')">${lk?'🔒':'Comprar'}</button></div>`};
+ $('#v').innerHTML=bagTabs(SHCAT,TT,'tieT')+`<div class="card"><small>Medallas <b>${mc}/8</b> · Cantidad por compra:</small> ${[1,5,10].map(q=>`<button class="b ${SHQ==q?'on':''}" onclick="SHQ=${q};tie()">×${q}</button>`).join('')}<div id="shm" style="min-height:20px"><small>${esc(SHM)}</small></div>${TT==0?'<small>Si compras 10 Poké Balls de una vez, te regalan 1 Honor Ball.</small>':''}</div>`+SHOP.filter(x=>x[5]==TT).map(row).join('')}
+
 function shopBuy(id){const x=SHOP.find(y=>y[0]==id);if(!x)return;const q=SHQ,tot=x[2]*q;
  if(x[4]>mcount()){SHM='Necesitas '+x[4]+' medallas.';tie();return}
  if(dinero()<tot){SHM='No tienes suficiente dinero.';tie();return}
@@ -1220,10 +1237,13 @@ function itUse(id){if(NOPK.includes(id)){if(confirm('¿Usar 1 × '+itName(id)+'?
 // cocina: [resultado, ingredientes {s,m,l = bayas; otro = objeto}]
 const RCP=[['zumobayas',{s:3}],['lava_cookie',{s:4,m:1}],['old_gateau',{s:2,m:2}],['sweet_heart',{m:2}],['love_sweet',{m:2,l:1}],['rage_candy',{s:3,l:2}],['helado',{l:1,aguafresca:1}],['banquete',{m:2,l:3,mumu:1}]];
 const haveI=k=>BER.some(b=>b[0]==k)?((S.b&&S.b[k])||0):((S.items&&S.items[k])||0);
+const CTAB=['Dulces','Otros'];const CDUL=['lava_cookie','old_gateau','sweet_heart','love_sweet','rage_candy'];
+function cocT(i){CK=i;coc()}
 function coc(){const ok=r=>Object.keys(r).every(k=>haveI(k)>=r[k]);
  const ing=r=>Object.keys(r).map(k=>{const b=BER.find(x=>x[0]==k),h=haveI(k),bad=h<r[k];return `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:10px;${bad?'color:#c03a2b':''}">${b?bi(b):itIcon(k)} ${r[k]} <small>(tienes ${h})</small></span>`}).join('');
- $('#v').innerHTML=`${window.cmsg?`<div class="card"><small><b>${esc(window.cmsg)}</b></small></div>`:''}`+
- RCP.map(([id,r],i)=>`<div class="card"><div style="display:flex;align-items:center;gap:8px">${itIcon(id)}<b>${esc(itName(id))}</b></div><small>${esc(ITD[id]||'')}</small><div style="margin:6px 0">${ing(r)}</div><button class="b" ${ok(r)?'':'disabled'} onclick="cook(${i})">Cocinar</button></div>`).join('');window.cmsg=null}
+ $('#v').innerHTML=bagTabs(CTAB,CK,'cocT')+`${window.cmsg?`<div class="card"><small><b>${esc(window.cmsg)}</b></small></div>`:''}`+
+ RCP.map(([id,r],i)=>({id,r,i})).filter(x=>(CDUL.includes(x.id)?0:1)==CK).map(({id,r,i})=>`<div class="lgr" style="cursor:default;border-radius:22px"><span class="lgi">${itIcon(id)}</span><span class="lgx"><b>${esc(itName(id))}</b><small>${esc(ITD[id]||'')}</small><span style="margin-top:3px">${ing(r)}</span></span><button class="b" ${ok(r)?'':'disabled'} onclick="cook(${i})">Cocinar</button></div>`).join('');window.cmsg=null}
+
 function cook(i){const [id,r]=RCP[i];if(!Object.keys(r).every(k=>haveI(k)>=r[k]))return;
  Object.keys(r).forEach(k=>{if(BER.some(b=>b[0]==k))S.b[k]-=r[k];else{S.items[k]-=r[k];if(!S.items[k])delete S.items[k]}});
  S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;cn('cook');window.cmsg='Has cocinado 1 × '+itName(id)+'. Está en tu Bolsa.';touch('cocina');coc()}
