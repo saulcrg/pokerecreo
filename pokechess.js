@@ -69,13 +69,19 @@ function think(list,level,cb){
 /* ---------- aspecto ---------- */
 const DEX=[0,624,78,625,623,763,983],GLY=['','♟','♞','♝','♜','♛','♚'],NM=['','Pawniard','Rapidash','Bisharp','Golurk','Tsareena','Kingambit'];
 const CLS=['','Peón','Caballo','Alfil','Torre','Reina','Rey'];
+const HELP=['','Avanza 1 (2 desde su salida) y captura en diagonal. Al llegar al final evoluciona a Bisharp.','Salta en L y pasa por encima de otras piezas.','Se mueve en diagonal las casillas que quiera.','Se mueve en línea recta las casillas que quiera.','Se mueve en recto o en diagonal las casillas que quiera.','Se mueve 1 casilla en cualquier dirección. Si le dan jaque mate, pierdes.'];
 const LV={f:'Fácil',n:'Normal',d:'Difícil'};
 const css=document.createElement('style');
 css.textContent=`#pcb{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:430px;margin:8px auto;border:4px solid rgba(22,22,26,.92);border-radius:14px;overflow:hidden;touch-action:manipulation;user-select:none}
 .pcq{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;background:#f3e8d2;min-width:0;cursor:pointer}.pcq.dk{background:#b9986f}
 .pcq.lm{box-shadow:inset 0 0 0 40px rgba(255,214,64,.38)}.pcq.sel{box-shadow:inset 0 0 0 40px rgba(59,125,221,.5)}.pcq.ck{box-shadow:inset 0 0 0 40px rgba(224,74,58,.7)}
 .pcq .pd{position:absolute;inset:9%;border-radius:50%;background:#fff;border:2px solid #d94b3d}.pcq .pd.op{background:#3a3d4a;border-color:#4d8fe8}
-.pcq img{position:absolute;left:-12%;top:-20%;width:124%;height:124%;object-fit:contain;image-rendering:pixelated;pointer-events:none}.pcq img.op{transform:scaleX(-1)}
+.pcq .pi{position:absolute;left:50%;top:46%;display:flex;transform:translate(-50%,-50%);pointer-events:none;line-height:0}.pcq .pi.op{transform:translate(-50%,-50%) scaleX(-1)}.pcq .pi>*{flex:none}
+.pcwr{position:relative;display:grid;grid-template-columns:14px minmax(0,1fr);max-width:444px;margin:8px auto}.pcwr #pcb{margin:0;max-width:none}
+.pcrk{display:grid;grid-template-rows:repeat(8,1fr);padding:4px 0;font:bold 11px sans-serif;color:#555}.pcrk span{display:flex;align-items:center}
+.pcfl{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);padding:2px 4px 0;font:bold 11px sans-serif;color:#555;text-align:center}
+#pctip{position:absolute;display:none;z-index:5;width:180px;background:rgba(22,22,26,.94);color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;line-height:1.3;pointer-events:none;text-align:center}
+.pcleg{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;align-items:center;font-size:12px}.pcleg span{display:inline-flex;align-items:center;gap:2px}
 .pcq em{position:absolute;right:1px;bottom:0;font:bold 11px/1 sans-serif;font-style:normal;color:#111;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff;pointer-events:none}
 .pcq.mv:after{content:'';position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,90,40,.65);z-index:2}
 .pcq.cp:after{content:'';position:absolute;inset:3%;border-radius:50%;border:4px solid rgba(20,90,40,.75);z-index:2}
@@ -86,7 +92,7 @@ document.head.appendChild(css);
 /* ---------- estado ---------- */
 const me=()=>slugOf(S.player||'');
 let G=wr&&rd('p5pc',null),SEL=-1,BUSY=false,CUR=null;/* CUR = id de la partida en directo abierta */
-let NEXT=null;
+let NEXT=null,TIP=null,TIPT=null,LASTPT='';
 const save=()=>wr('p5pc',G);
 const inView=()=>cur==='jue'&&gsel==='pc'&&!!g('gg');
 const stats=()=>{const p=S.pc=S.pc||{};['w','l','d','bf','bn','bd'].forEach(k=>p[k]=+p[k]||0);p.done=p.done||[];return p};
@@ -114,17 +120,27 @@ function board(){if(!inView())return;const c=ctx();if(!c)return menu();const st=
  let over=st.over;if(x&&x.st==='end')over={win:x.win==='w'?1:x.win==='b'?-1:0,why:x.why};
  const turnMine=!over&&(c.side===0||st.s===c.side);
  const targets=SEL>=0&&turnMine?E.legal(st.b,st.s).filter(m=>m.f===SEL):[];
+ const z=Math.min(1.25,Math.max(.6,(Math.min(430,(g('gg').clientWidth||360)-50)/8)/42));
  let h='';for(let i=0;i<64;i++){const sq=c.flip?63-i:i,p=st.b[sq],t=Math.abs(p),mine=c.side===0?p>0:p*c.side>0,m=targets.find(m=>m.t===sq);
   const cl=['pcq',((sq%8)+(sq>>3))%2?'dk':'',st.last&&(st.last.f===sq||st.last.t===sq)?'lm':'',SEL===sq?'sel':'',st.check&&p===6*st.s?'ck':'',m?(p?'cp':'mv'):''].join(' ');
-  h+=`<button class="${cl}" data-s="${sq}" aria-label="${p?CLS[t]+' '+NM[t]:'casilla'}">${p?`<span class="pd ${mine?'':'op'}"></span><img class="${mine?'':'op'}" src="${png(DEX[t])}" alt=""><em>${GLY[t]}</em>`:''}</button>`}
+  h+=`<button class="${cl}" data-sq="${sq}" aria-label="${p?CLS[t]+' '+NM[t]:'casilla'}">${p?`<span class="pd ${mine?'':'op'}"></span><span class="pi ${mine?'':'op'}">${ic(DEX[t],z)}</span><em>${GLY[t]}</em>`:''}</button>`}
  let msg;
  if(x&&x.st==='inv')msg='Esperando a que '+esc(c.rival)+' acepte…';
  else if(over)msg=over.win===0?'Tablas: '+over.why:c.side===0?'Gana el bando '+(over.win>0?'rojo':'azul')+': '+over.why:(over.win===c.side?'¡Has ganado! ':'Has perdido. ')+over.why;
  else msg=(c.side===0?'Turno del bando '+(st.s>0?'rojo (abajo)':'azul (arriba)'):turnMine?'Tu turno':'Turno de '+esc(c.rival))+(st.check?' · ¡Jaque!':'');
- g('gg').innerHTML=`<div class="card"><b>${c.rival?'Contra '+esc(c.rival):'Dos jugadores'}</b><div id="pcst">${msg}</div><div id="pcb">${h}</div>
+ g('gg').innerHTML=`<div class="card"><b>${c.rival?'Contra '+esc(c.rival):'Dos jugadores'}</b><div id="pcst">${msg}</div><div class="pcwr"><div class="pcrk">${[0,1,2,3,4,5,6,7].map(i=>`<span>${c.flip?i+1:8-i}</span>`).join('')}</div><div id="pcb">${h}</div><div class="pcfl">${[0,1,2,3,4,5,6,7].map(i=>`<span>${'abcdefgh'[c.flip?7-i:i]}</span>`).join('')}</div><div id="pctip"></div></div>
  <div class="pcrow"><button class="b" id="pcm">Menú PokeChess</button>${!over&&c.side!==0&&!(x&&x.st==='inv')?'<button class="b red" id="pcx">Rendirse</button>':''}${x&&x.st==='inv'?'<button class="b red" id="pcx">Cancelar reto</button>':''}${!x&&!over&&c.moves.length?'<button class="b" id="pcu">Deshacer</button>':''}</div>
- <small>${[1,2,3,4,5,6].map(t=>GLY[t]+' '+NM[t]).join(' · ')}</small></div>`;
- g('pcb').onclick=ev=>{const q=ev.target.closest('.pcq');if(!q||!turnMine||BUSY||(x&&x.st!=='play'))return;const sq=+q.dataset.s,m=targets.find(m=>m.t===sq);
+ <div class="pcleg">${[1,2,3,4,5,6].map(t=>`<span>${ic(DEX[t],.7)}${GLY[t]} ${NM[t]}</span>`).join('')}</div></div>`;
+ const tip=(sq,ms)=>{const e=g('pctip'),q=g('pcb').querySelector(`[data-sq="${sq}"]`),p=st.b[sq];clearTimeout(TIPT);if(!p||!q){e.style.display='none';return}const t=Math.abs(p),w=e.parentNode,r=q.getBoundingClientRect(),o=w.getBoundingClientRect();
+  e.innerHTML=`<b>${NM[t]} · ${CLS[t]}</b><br>${HELP[t]}`;e.style.display='block';e.style.left=Math.max(0,Math.min(o.width-180,r.left-o.left+r.width/2-90))+'px';
+  e.style.top=(r.top-o.top<o.height/2?r.bottom-o.top+4:r.top-o.top-e.offsetHeight-4)+'px';if(ms)TIPT=setTimeout(()=>e.style.display='none',ms)};
+ g('pcb').onpointerover=ev=>{if(ev.pointerType!=='mouse')return;const q=ev.target.closest('.pcq');if(q)tip(+q.dataset.sq)};
+ g('pcb').onpointerleave=ev=>{if(ev.pointerType==='mouse')g('pctip').style.display='none'};
+ g('pcb').onpointerup=ev=>{LASTPT=ev.pointerType};
+ if(TIP!=null){tip(TIP,3500);TIP=null}
+ g('pcb').onclick=ev=>{const q=ev.target.closest('.pcq');if(!q)return;const sq=+q.dataset.sq,m=targets.find(m=>m.t===sq),touched=LASTPT!=='mouse';
+  if(!turnMine||BUSY||(x&&x.st!=='play')){if(touched)tip(sq,3500);return}
+  if(!m&&touched&&st.b[sq])TIP=sq;
   if(m){SEL=-1;play(c,m.f+'.'+m.t);return}SEL=st.b[sq]*st.s>0&&SEL!==sq?sq:-1;board()};
  g('pcm').onclick=menu;
  const bx=g('pcx');if(bx)bx.onclick=()=>{if(x){if(x.st==='inv'){if(confirm('¿Cancelar el reto?'))FB.remove(gref(CUR)).then(()=>{CUR=null;menu()})}else if(confirm('¿Rendirte?'))finish(CUR,c.side>0?'b':'w','Rendición')}else if(confirm('¿Rendirte?')){G=null;save();menu()}};
