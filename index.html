@@ -798,7 +798,7 @@ function dm(){
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
  ${mzHtml()}
  ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span id="dav_${i}" style="display:inline-flex">${DE[n]&&DE[n].av!=null?avBox(DE[n].av,1):''}</span><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
- ${op?`<small>Código secreto: ${D.codes[n]?`<b>${esc(D.codes[n])}</b>`:`<b>(el de siempre, conservado)</b> <button class="b" onclick="dnc(${i})">Generar código nuevo</button>`}</small><br>
+ ${op?`<button class="b" onclick="dren(${i})">Cambiar nombre</button> <small>Código secreto: ${D.codes[n]?`<b>${esc(D.codes[n])}</b>`:`<b>(el de siempre, conservado)</b> <button class="b" onclick="dnc(${i})">Generar código nuevo</button>`}</small><br>
  <div>Medallas: ${MEDN.map((nm_,b)=>`<button class="mdl dmb ${(D.medals&&D.medals[n]||0)&(1<<b)?'on':''}" title="${nm_}" onclick="dmd(${i},${b})" aria-label="${nm_}"></button>`).join('')}</div>
  <div><label><input type="checkbox" ${D.npc&&D.npc[n]?'checked':''} onchange="dnp(${i})"> Es un NPC</label> <small>(acepta amistades solo, manda bayas cada día y un regalo a la semana)</small></div>
  ${D.npc&&D.npc[n]?`<div>Regalos del NPC: ${((D.npg&&D.npg[n])||[]).map((k,j)=>`<button class="b" onclick="dnr(${i},${j})" title="Quitar">${esc(itName(k))} ✕</button>`).join(' ')||'<small>(ninguno todavía)</small>'}<br><select id="ni_${i}">${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <button class="b" onclick="dna(${i})">Añadir a su lista</button></div>`:''}
@@ -843,7 +843,7 @@ async function sync(){
  try{
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
-  if(!j){say('Nombre o código incorrectos.');return false}
+  if(!j){say('Nombre o código incorrectos. Si tu DM te cambió el nombre, escribe el nuevo.');return false}
   S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;S.mis={ms:Array.isArray(o.ms)?o.ms:[],d:(o.msd&&o.msd[j.p])||{}};msNotify();window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
@@ -1350,6 +1350,42 @@ function dqHtml(){const l=dqToday(),all=l.every(q=>S.dq.c.includes(q[0])),bo=S.d
  <div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><b>Bonus por completar las 3</b><div class="bwr">${bwTxt(DQB)}${bo?'<small>✓ Reclamado</small>':all?'<button class="b" onclick="dqBonus()">Reclamar</button>':'<small>Reclama las 3 misiones</small>'}</div></div></div>`}
 function msBtn(){dqInit();const n=dqToday().filter(q=>!S.dq.c.includes(q[0])&&dqProg(q)>=q[3]).length+((S.dq.c.length>=3&&!S.dq.c.includes('bonus'))?1:0);
  return `<button class="rbell" onclick="MT=0;go('mis')" aria-label="Misiones" style="margin-right:8px"><img src="${ITM}town-map.png" alt="">${n?`<i>${n}</i>`:''}</button>`}
+
+/* ===== Cambiar el nombre de un jugador (DM) ===== */
+function rnWalk(v,a,b){let ch=false;const w=x=>{if(typeof x=='string'){if(x===a){ch=true;return b}return x}if(Array.isArray(x))return x.map(w);if(x&&typeof x=='object'){const o={};for(const k in x)o[k]=w(x[k]);return o}return x};return [w(v),ch]}
+async function rnFiles(c,old,nn,os,ns){
+ const H=ghH(c),T=()=>'?t='+Date.now(),M='Renombrar '+old+' a '+nn;let warn=0;
+ const n0=await fetch(ghU(c,'progreso/'+ns+'.json')+T(),{headers:H,cache:'no-store'});
+ if(n0.status!=404){if(n0.ok)throw new Error('ya existe progreso guardado con el nombre nuevo');throw new Error('GitHub '+n0.status)}
+ const lr=await fetch(ghU(c,'progreso')+T(),{headers:H,cache:'no-store'});let files=[];
+ if(lr.ok)files=(await lr.json()).filter(f=>/\.json$/.test(f.name));else if(lr.status!=404)throw new Error('GitHub '+lr.status);
+ const g=await fetch(ghU(c,'progreso/'+os+'.json')+T(),{headers:H,cache:'no-store'});
+ if(g.ok){const x=await readP(g);
+  const p=await fetch(ghU(c,'progreso/'+ns+'.json'),{method:'PUT',headers:H,body:JSON.stringify({message:M,content:b64(JSON.stringify(x.o))})});
+  if(!p.ok)throw new Error('GitHub '+p.status);
+  const d=await fetch(ghU(c,'progreso/'+os+'.json'),{method:'DELETE',headers:H,body:JSON.stringify({message:M,sha:x.sha})});
+  if(!d.ok&&d.status!=404)warn++}
+ else if(g.status!=404)throw new Error('GitHub '+g.status);
+ for(const f of files){if(f.name==os+'.json'||f.name==ns+'.json')continue;
+  try{const r=await fetch(ghU(c,'progreso/'+f.name)+T(),{headers:H,cache:'no-store'});if(!r.ok){warn++;continue}
+   const x=await readP(r),o=x.o;if(!o||!o.soc)continue;let [soc,ch]=rnWalk(o.soc,old,nn);
+   if(soc.np&&soc.np[os]!==undefined){soc.np[ns]=soc.np[os];delete soc.np[os];ch=true}
+   if(!ch)continue;o.soc=soc;o.sct=Date.now();
+   const p=await fetch(ghU(c,'progreso/'+f.name),{method:'PUT',headers:H,body:JSON.stringify({message:M,content:b64(JSON.stringify(o)),sha:x.sha})});if(!p.ok)warn++}catch(e){warn++}}
+ return warn}
+async function dren(i){const old=pls()[i];if(!old)return;
+ if(D.old&&D.old[old]&&!D.codes[old]){setDs('⚠ '+old+' usa un acceso antiguo sin código nuevo: genera primero un código nuevo.');return}
+ let nn=prompt('Nuevo nombre para '+old+':',old);if(nn==null)return;nn=nn.trim().slice(0,30);if(!nn||nn===old)return;
+ const os=slugOf(old),ns=slugOf(nn);if(!ns){setDs('⚠ Ese nombre no es válido: usa letras o números.');return}
+ if(pls().some(x=>x!==old&&slugOf(x)==ns)){setDs('⚠ Ya hay otro jugador con ese nombre.');return}
+ if(!confirm('¿Cambiar «'+old+'» por «'+nn+'»? Se conservan sus Pokémon, dinero, progreso y amigos. El jugador debe entrar con el nombre nuevo y su mismo código. Aviso: que haya sincronizado antes de entrar con el nombre nuevo.'))return;
+ const c=gd(),cloud=c&&c.t&&c.o&&c.r;let warn=0;setDs('Cambiando nombre…');
+ try{if(cloud&&os!==ns)warn=await rnFiles(c,old,nn,os,ns)}catch(e){setDs('⚠ No se pudo cambiar el nombre: '+e.message);return}
+ dmBak();
+ Object.keys(D).forEach(k=>{const v=D[k];if(v&&typeof v=='object'&&!Array.isArray(v)&&Object.prototype.hasOwnProperty.call(v,old)){const o={};for(const x in v)o[x===old?nn:x]=v[x];D[k]=o}});
+ (D.ms||[]).forEach(m=>{if(m.to)m.to=m.to.map(x=>x===old?nn:x)});
+ delete DE[old];if(OPEN[old]){OPEN[nn]=OPEN[old];delete OPEN[old];wr('p5open',OPEN)}
+ sv();dm();setDs('✔ '+old+' ahora es «'+nn+'». Debe entrar con el nombre nuevo y su mismo código.'+(warn?' ('+warn+' archivo(s) de amigos no se pudieron actualizar; vuelve a intentarlo o revisa la conexión.)':''))}
 function giftApply(g){if(!(S.ts>0||!gp()))return;S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
  g.forEach(x=>{if(x&&x.id&&!S.gr.includes(x.id)){const q=Math.max(1,Math.min(99,+x.q||1));S.items=S.items||{};S.items[x.k]=(S.items[x.k]||0)+q;S.gr.push(x.id);m.push(q+' × '+itName(x.k));ch=true}});
  const keep=S.gr.filter(id=>g.some(x=>x.id==id));if(keep.length!=S.gr.length){S.gr=keep;ch=true}
