@@ -262,6 +262,7 @@ input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a
 .eqt .gn{margin-left:2px}
 .hpb{height:7px;background:#4b4b5a;border-radius:4px;overflow:hidden;border:1px solid #111;margin:2px 0}.hpb i{display:block;height:100%;background:linear-gradient(#8bec65,#3fb23a)}
 .eqf2{display:flex;justify-content:space-between;font-size:13px;line-height:1.1}
+.bwg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}.bwd{display:flex;align-items:center;justify-content:center;height:30px;border-radius:50%;border:2px solid #ccc;font-size:13px;color:#888}.bwd.ok{background:#222;border-color:#222;color:#fff}.bwd.nx{border-color:#e85a8f;color:#e85a8f;font-weight:bold}.bwr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.bwr span{display:inline-flex;align-items:center;gap:3px}.mz_p{display:inline-block!important;width:auto!important;margin:0 4px 0 0;vertical-align:middle}
 </style></head><body>
 <canvas id="wp" width="960" height="720" style="display:none"></canvas><div id="tbg"></div><div id="nav" class="hd"></div><main id="v"></main><div id="bn"></div>
 <script>
@@ -300,9 +301,9 @@ const ic=(i,z=1,c='',st='')=>{
  return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}versions/generation-viii/icons/${i}.png" onerror="icf(this,${i})">`};
 function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'versions/generation-vii/icons/'+i+'.png';else if(s==1)e.src=PA+i+'.png';else e.onerror=null}
 let tmr=null;
-const CATS=[['rin','Rincón','rec',['rec','amg','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','cas','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
+const CATS=[['rin','Rincón','rec',['rec','amg','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','mis','cas','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
 const LAST={rin:'rec',pok:'caj',ave:'eg',moc:'bol'};
-const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',jue:'Juegos',cas:'Casino',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
+const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',mis:'Misiones',jue:'Juegos',cas:'Casino',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
 const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
@@ -338,8 +339,8 @@ function tyBg(t){const a=TYC[t];if(!a)return '';const m=TYM[t]||'',svg=`<svg xml
 function typeBg(){const el=g('tbg');if(!el)return;const t=sty().tp;el.style.background=t&&TYC[t]?tyBg(t):''}
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
  clearInterval(tmr);GM=null;DIO=null;cur=t;hdr(t);
- ({rec,caj,eq,eg,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
-const TI={cas:'it:coin-case',rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
+ ({rec,caj,eq,eg,mis,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
+const TI={cas:'it:coin-case',rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',mis:'it:town-map',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
 const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
 // recorta el borde transparente para que todos los iconos ocupen lo mismo
 const TRIM={};
@@ -483,7 +484,7 @@ function eg(){
   upd();$('#egs').onclick=()=>egStart(E.id)}}
 const MAXP=1000,HT=[30,100,250,500,750],BM=3;const bm=r=>r;
 // bayas de los juegos según el resultado (f de 0 a 1); un juego perfecto vale como un encargo de 1-2 estrellas
-const cn=(k,d=1)=>{S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+d};
+const cn=(k,d=1)=>{dqInit();S.cnt=S.cnt||{};S.cnt[k]=(S.cnt[k]||0)+d};
 const gbr=f=>(cn('gam'),{s:f>0?Math.max(1,Math.round(5*f)):0,m:f>=.9?2:f>=.5?1:0,l:f>=1?1:0});
 const nh=p=>HT.filter(t=>p>=t).length;
 // afecto: el DM guarda el total de cada Pokémon (p) con su fecha (pt); gana el más reciente
@@ -534,18 +535,18 @@ function est(){const t=sty();
  <div id="avcard"></div>
  <div class="card"><b>Fondo de la web</b><br><small>Elige el fondo de cada tipo de Pokémon.</small><div class="grid">${['',...Object.keys(TYC)].map(k=>`<button class="opt ${(t.tp||'')==k?'on':''}" onclick="setSty('tp','${k}');est()"><i style="aspect-ratio:1.4;${k?`background:${tyBg(k)}`:'background:#f1e6e3'}"></i>${k?`<span style="display:flex;align-items:center;gap:4px"><img src="images/tipos/${k}.png" alt="" style="width:18px;height:18px" onerror="this.style.display='none'">${TCLS[k][1]}</span>`:'Predeterminado'}</button>`).join('')}</div></div>`;avUI()}
 function ntList(){const l=S.nt||[];if(!l.length)return '<div class="card"><small>No hay avisos nuevos.</small></div>';
- return `<div class="card">${l.map(x=>x.a?`<div class="nt"><span>Logro conseguido: <b>${esc(x.x)}</b></span></div>`:x.i?`<div class="nt"><span><b>${esc(x.f||'Tu DM')}</b> te ha dado: ${esc(x.x)}</span></div>`:`<div class="nt">${bi(BER.find(b=>b[0]==x.k)||BER[0])}<span><b>${esc(x.f||'Alguien')}</b> te ha enviado ${x.q||1} baya${(x.q||1)>1?'s':''} ${(BER.find(b=>b[0]==x.k)||BER[0])[2]}${(x.q||1)>1?'s':''}</span></div>`).join('')}<button class="b" onclick="S.nt=[];wr('p5d',S);rec()">Marcar como leídos</button></div>`}
+ return `<div class="card">${l.map(x=>x.ms?`<div class="nt"><span>Nueva misión: <b>${esc(x.x)}</b></span></div>`:x.a?`<div class="nt"><span>Logro conseguido: <b>${esc(x.x)}</b></span></div>`:x.i?`<div class="nt"><span><b>${esc(x.f||'Tu DM')}</b> te ha dado: ${esc(x.x)}</span></div>`:`<div class="nt">${bi(BER.find(b=>b[0]==x.k)||BER[0])}<span><b>${esc(x.f||'Alguien')}</b> te ha enviado ${x.q||1} baya${(x.q||1)>1?'s':''} ${(BER.find(b=>b[0]==x.k)||BER[0])[2]}${(x.q||1)>1?'s':''}</span></div>`).join('')}<button class="b" onclick="S.nt=[];wr('p5d',S);rec()">Marcar como leídos</button></div>`}
 function ntTog(){const e=$('#ntp');if(!e)return;const on=e.style.display=='none';e.style.display=on?'block':'none';if(on)e.innerHTML=ntList()}
 function rec(){
   if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo desde tu nombre, arriba.</div>';return}
   const av=S.roster.filter(x=>!away(x.u));
   if(!av.length){$('#v').innerHTML='<div class="card">Todos tus Pokémon están de encargo. Vuelven cuando termine el tiempo (pestaña Encargos).</div>';return}
   const p=av.find(x=>x.u==S.buddy)||av[0];S.buddy=p.u;const nn=(S.nt||[]).length;
-  $('#v').innerHTML=`<div class="rcn"><button class="rbell" onclick="ntTog()" aria-label="Avisos"><img src="${ITM}shell-bell.png" alt="">${nn?`<i>${nn}</i>`:''}</button></div><div id="ntp" style="display:none"></div>
+  $('#v').innerHTML=`<div class="rcn">${msBtn()}${bwBtn()}<button class="rbell" onclick="ntTog()" aria-label="Avisos"><img src="${ITM}shell-bell.png" alt="">${nn?`<i>${nn}</i>`:''}</button></div><div id="ntp" style="display:none"></div>${bwPanel()}
   <div class="scene" id="sc"><span id="sp">${ic(pi(p),5)}</span></div>
   <div class="rsts"><div class="rnm">${esc(p.k||nm(p))} <small>Nv. ${lv(p)}</small>${gi(p)}</div><div id="hr"></div><div class="bar rbr"><i id="bar" style="background:#e85a8f"></i></div></div>
   <div class="rbs">${BER.map(b=>`<div class="rbg" id="b_${b[0]}">${bi(b)}<span class="rbq"></span></div>`).join('')}</div>`;
-  const sp=$('#sp');
+  bwPop();const sp=$('#sp');
   const draw=()=>{const s=stat(p.u);$('#hr').innerHTML=hearts(s.p);{const n=nh(s.p),lo=n?HT[n-1]:0,hi=n<5?HT[n]:MAXP;$('#bar').style.width=(s.p>=MAXP?100:(s.p-lo)/(hi-lo)*100)+'%'}
    BER.forEach(b=>{const e=$('#b_'+b[0]);e.querySelector('.rbq').textContent='×'+S.b[b[0]];e.classList.toggle('off',S.b[b[0]]<1||s.p>=MAXP)});wr('p5d',S)};
   const fx=(x,y,h)=>{const r=$('#sc').getBoundingClientRect(),d=document.createElement('div');d.className='heart';d.innerHTML=h;d.style.left=(x-r.left-14)+'px';d.style.top=(y-r.top-20)+'px';$('#sc').appendChild(d);setTimeout(()=>d.remove(),1000)};
@@ -558,7 +559,7 @@ function rec(){
    const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
    const s=stat(p.u),can=S.pets>0&&s.p<MAXP;
    if(acc>50){acc=0;if(can)wig();else if(Date.now()-NT0>2200){NT0=Date.now();sp.classList.remove('wob');void sp.offsetWidth;sp.classList.add('wob');setTimeout(()=>sp.classList.remove('wob'),900);const r=sp.getBoundingClientRect();note(r.left+r.width/2,r.top+8)}}
-   if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));S.pets--;s.p++;s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
+   if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));S.pets--;s.p++;cn('pet');s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
   sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
   const feed=b=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();touch();draw();sp.classList.remove('bite');void sp.offsetWidth;sp.classList.add('bite');const r=sp.getBoundingClientRect();setTimeout(()=>{sp.classList.remove('bite');heart(r.left+r.width/2,r.top+20)},900)};
   BER.forEach(b=>{const el=$('#b_'+b[0]);let fl=null,x0=0,y0=0,mv=false;
@@ -795,6 +796,7 @@ function dm(){
   return}
  capD();let nc=0;pls().forEach(n=>{if(!D.codes[n]&&!(D.old&&D.old[n])){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
+ ${mzHtml()}
  ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span id="dav_${i}" style="display:inline-flex">${DE[n]&&DE[n].av!=null?avBox(DE[n].av,1):''}</span><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
  ${op?`<small>Código secreto: ${D.codes[n]?`<b>${esc(D.codes[n])}</b>`:`<b>(el de siempre, conservado)</b> <button class="b" onclick="dnc(${i})">Generar código nuevo</button>`}</small><br>
  <div>Medallas: ${MEDN.map((nm_,b)=>`<button class="mdl dmb ${(D.medals&&D.medals[n]||0)&(1<<b)?'on':''}" title="${nm_}" onclick="dmd(${i},${b})" aria-label="${nm_}"></button>`).join('')}</div>
@@ -842,18 +844,18 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos.');return false}
-  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;S.mis={ms:Array.isArray(o.ms)?o.ms:[],d:(o.msd&&o.msd[j.p])||{}};msNotify();window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
-async function dpub(){const j=await buildJ();dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j,dmd:await dmdBlob()})}
+async function dpub(){const j=await buildJ();dl('jugadores.json',{tipo:'jugadores',t:new Date().toISOString(),j,ms:D.ms||[],msd:D.msd||{},dmd:await dmdBlob()})}
 const gh=()=>rd('p5gh',null),gd=()=>rd('p5gd',{t:'',o:'',r:''});
 const guess=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/);return [m?m[1]:'',m?(location.pathname.split('/')[1]||''):'']};
 const setSt=t=>{window.gst=t;const e=$('#gst');if(e)e.textContent=t};
 const b64=t=>btoa(unescape(encodeURIComponent(t)));
 async function pubGH(){if(!pls().length)throw new Error('este dispositivo no tiene entrenadores cargados; no se publica para no borrar los de los jugadores');
  const c=gh();if(!pls().length)throw new Error('no hay jugadores; no se publica una lista vacía');const j=await buildJ();
- const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j,dmd:await dmdBlob()}));
+ const body=b64(JSON.stringify({tipo:'jugadores',t:new Date().toISOString(),j,ms:D.ms||[],msd:D.msd||{},dmd:await dmdBlob()}));
  const url='https://api.github.com/repos/'+c.o+'/'+c.r+'/contents/jugadores.json',H={Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'};
  for(let a=0;a<2;a++){
   let sha;const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});
@@ -1033,7 +1035,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function merge(o){let ch=false;
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.ts=o.ts;ch=true}
+ if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
 
@@ -1052,7 +1054,7 @@ async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)ret
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
@@ -1065,7 +1067,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -1140,8 +1142,8 @@ async function dmRebuild(){if(pls().length&&!confirm('Ya hay entrenadores en est
  try{const o=await getJ();if(!o||!Array.isArray(o.j)||!o.j.length){setDs('⚠ jugadores.json no tiene entrenadores.');return}
   const nd={players:{},codes:{},money:{},ep:{},old:{},ts:Date.now()};
   o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d};if(x.md){nd.medals=nd.medals||{};nd.medals[x.p]=x.md}if(x.g&&x.g.length){nd.gifts=nd.gifts||{};nd.gifts[x.p]=x.g}if(x.np){nd.npc=nd.npc||{};nd.npc[x.p]=1;nd.npg=nd.npg||{};nd.npg[x.p]=x.ng||[]}});
-  dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.npg)delete D.npg[n];sv();dm()}
+  nd.ms=Array.isArray(o.ms)?o.ms:[];nd.msd=o.msd||{};dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.msd)delete D.msd[n];if(D.npg)delete D.npg[n];sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]{1,3}\d?)?$/);
@@ -1261,6 +1263,93 @@ function itUse2(id,u){if(!(S.items[id]>0))return;const p=u&&S.roster.find(x=>x.u
  if(a&&p){const q=stat(p.u);const antes=q.p;q.p=Math.min(MAXP,q.p+a);q.pt=Date.now();t+=' Afecto +'+(q.p-antes)+' ('+q.p+'/'+MAXP+').'}
  S.uses=(S.uses||[]).concat([{id:rnd(),k:id,u:p?p.u:'',pn:p?(p.k||nm(p)):'',a:p?a:0,t:Date.now()}]).slice(-40);
  window.umsg=t+' Tu DM verá el aviso.';UPK=null;touch('uso');bol()}
+
+/* ===== Recompensas de bienvenida ===== */
+const BWB=[172,173,174,175,236,238,239,240,298,360,406,433,438,439,440,446,447,458,848];
+const BW=[{m:500},{b:{s:3}},{it:{pokeball:3,pocion:1}},{m:1000},{b:{m:2},it:{sweet_heart:1}},{it:{superpocion:2,curatotal:1}},{m:2000,it:{love_sweet:1}},{it:{superball:3}},{b:{l:1,m:2}},{m:1500,it:{revivir:1}},{it:{hiperpocion:2}},{it:{mumu:1,zumobayas:1}},{m:5000,it:{banquete:1}},{it:{ultraball:3,pocionmax:1},baby:1}];
+const bwDs=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const bwDiff=(a,b)=>{const p=x=>x.split('-').map(Number);const A=p(a),B=p(b);return Math.round((Date.UTC(B[0],B[1]-1,B[2])-Date.UTC(A[0],A[1]-1,A[2]))/864e5)};
+function bwMerge(a,b){if(!a)return b||null;if(!b)return a;const w=x=>x.done?99:(+x.n||0);if(w(a)!=w(b))return w(a)>w(b)?a:b;return (a.last||'')>=(b.last||'')?a:b}
+function bwEff(){const s=S.bw||{n:0,last:''};if(s.done)return {done:1};const t=bwDs();
+ if(s.last){const d=bwDiff(s.last,t);if(d<=0)return {n:s.n,claimed:1};if(d>=3)return {n:0,reset:1}}
+ return {n:s.n||0}}
+function bwTxt(r){const a=[];if(r.m)a.push(r.m+'P');
+ if(r.b)Object.keys(r.b).forEach(k=>a.push(bi(BER.find(x=>x[0]==k))+' ×'+r.b[k]));
+ if(r.it)Object.keys(r.it).forEach(k=>a.push(itIcon(k)+' '+esc(itName(k))+' ×'+r.it[k]));
+ if(r.baby)a.push('1 Pokébebé al azar (Nv. 1)');return a.map(x=>'<span>'+x+'</span>').join('')}
+function bwBtn(){const e=bwEff();if(e.done&&!window.bwm)return '';return `<button class="rbell" onclick="bwTog()" aria-label="Recompensas de bienvenida" style="margin-right:8px"><img src="${ITM}rare-candy.png" alt="">${!e.done&&!e.claimed?'<i>!</i>':''}</button>`}
+function bwPanel(){const h=bwHtml();const o=!!window.bwOpen||h.includes('Recompensa recibida');window.bwOpen=0;return `<div id="bwp" style="display:${o?'block':'none'}">${h}</div>`}
+function bwTog(){const e=$('#bwp');if(!e)return;const on=e.style.display=='none';e.style.display=on?'block':'none'}
+function bwPop(){const e=bwEff(),t=bwDs();if(e.done||e.claimed||S.bwp==t)return;S.bwp=t;wr('p5d',S);
+ const d=document.createElement('div');d.id='bwpop';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML=`<div class="card" style="max-width:320px;text-align:center;margin:0"><b>Recompensas de bienvenida</b><br>Hoy puedes reclamar el premio del <b>día ${e.n+1}</b> de 14.<br><small>${e.reset?'Faltaste más de dos días seguidos y la racha vuelve al día 1. ':''}Recuerda reclamarlo cada día: si faltas dos días seguidos, empiezas de nuevo.</small><br><button class="b" id="bwy">Reclamar ahora</button> <button class="b" id="bwn">Más tarde</button></div>`;
+ document.body.appendChild(d);$('#bwn').onclick=()=>d.remove();$('#bwy').onclick=()=>{d.remove();bwClaim()}}
+function bwHtml(){const e=bwEff(),m=window.bwm;window.bwm=null;
+ const mh=m?`<div class="card"><b>¡Recompensa recibida!</b><br><small>${m}</small></div>`:'';
+ if(e.done)return mh;const n=e.n;
+ return mh+`<div class="card bwc"><b>Recompensas de bienvenida</b> <small>Día ${n+1} de 14</small>
+ <div class="bwg">${BW.map((r,i)=>`<span class="bwd ${i<n?'ok':i==n?'nx':''}">${i<n?'✓':i+1}</span>`).join('')}</div>
+ ${e.reset?'<small>Faltaste más de dos días seguidos: vuelves al día 1.</small>':''}
+ <div class="bwr">${bwTxt(BW[n])}</div>
+ ${e.claimed?'<small>Hoy ya has reclamado tu premio. Vuelve mañana.</small>':`<button class="b" onclick="bwClaim()">Reclamar día ${n+1}</button>`}
+ <br><small>Si faltas dos días seguidos, empiezas de nuevo. Solo se puede completar una vez.</small></div>`}
+function bwClaim(){const e=bwEff();if(e.done||e.claimed)return;const n=e.n,r=BW[n];S.items=S.items||{};S.b=S.b||{s:0,m:0,l:0};const got=[];
+ if(r.m){addEarn(r.m);got.push(r.m+'P')}
+ if(r.b)Object.keys(r.b).forEach(k=>{S.b[k]=(S.b[k]||0)+r.b[k];got.push(bi(BER.find(x=>x[0]==k))+' ×'+r.b[k])});
+ if(r.it)Object.keys(r.it).forEach(k=>{S.items[k]=(S.items[k]||0)+r.it[k];got.push(itIcon(k)+' '+esc(itName(k))+' ×'+r.it[k])});
+ if(r.baby){const i=BWB[Math.floor(Math.random()*BWB.length)],k=NAMES[i-1];S.prz=(S.prz||[]).concat([{id:rnd(),i,l:1,k}]);S.pzg=(S.pzg||[]).concat([k]);got.push('¡<b>'+esc(k)+'</b> (Nv. 1)! Tu DM te lo entregará')}
+ S.bw={n:n+1,last:bwDs(),done:n+1>=14?1:0};window.bwOpen=1;window.bwm='Día '+(n+1)+': '+got.join(' · ')+'.';cn('enc');touch('bienvenida');rec()}
+
+/* ===== Misiones y diario ===== */
+let MT=0,MZO=0;
+const msDt=t=>new Date(t).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'});
+const msMine=()=>{const o=S.mis||{ms:[],d:{}};return {l:(o.ms||[]).filter(x=>!x.to||!x.to.length||x.to.includes(S.player)),d:o.d||{}}};
+const msRew=x=>{const a=[];if(x.m)a.push(x.m+'P');if(x.k)a.push(itIcon(x.k)+' '+esc(itName(x.k))+' ×'+(x.q||1));return a.join(' · ')};
+function msNotify(){const {l,d}=msMine();S.msn=S.msn||[];l.forEach(x=>{if(!S.msn.includes(x.id)){S.msn.push(x.id);if(!d[x.id])(S.nt=S.nt||[]).push({ms:1,x:x.t})}})}
+function mis(){dqInit();const {l,d}=msMine(),act=l.filter(x=>!d[x.id]);let h=bagTabs(['Diarias'+(dqReady()?' •':''),'Generales ('+act.length+')','Diario'],MT,'misT');
+ if(MT==0)h+=dqHtml();else if(MT==1)h+=act.length?act.map(x=>`<div class="card"><b>${esc(x.t)}</b><div style="white-space:pre-wrap">${esc(x.d||'')}</div>${msRew(x)?`<small>Recompensa: ${msRew(x)}</small>`:''}${(x.h||[]).length?`<div style="margin-top:6px"><b>Pistas</b>${x.h.map(c=>`<div class="nt"><span>${esc(c.x)} <small>${msDt(c.t)}</small></span></div>`).join('')}</div>`:''}</div>`).join(''):'<div class="card"><small>No tienes misiones activas.</small></div>';
+ else{const en=[];l.forEach(x=>{en.push({t:x.ts||0,x:'Nueva misión: <b>'+esc(x.t)+'</b>'});(x.h||[]).forEach(c=>en.push({t:c.t,x:'Pista de <b>'+esc(x.t)+'</b>: '+esc(c.x)}));if(d[x.id])en.push({t:d[x.id],x:'Misión completada: <b>'+esc(x.t)+'</b>'+(msRew(x)?' · '+msRew(x):'')})});
+  en.sort((a,b)=>b.t-a.t);h+=en.length?`<div class="card">${en.map(e=>`<div class="nt"><span>${e.x} <small>${e.t?msDt(e.t):''}</small></span></div>`).join('')}</div>`:'<div class="card"><small>Tu diario está vacío.</small></div>'}
+ $('#v').innerHTML=h}
+function misT(i){MT=i;mis()}
+function mzHtml(){const l=D.ms||[];
+ return `<div class="card"><button class="t sel ${MZO?'on':''}" onclick="MZO=!MZO;dm()" aria-expanded="${!!MZO}"><b>Misiones (${l.length})</b></button>${MZO?`
+ <div style="margin-top:8px"><input id="mz_t" placeholder="Título de la misión" maxlength="80"><textarea id="mz_d" rows="3" placeholder="Descripción" style="width:100%;box-sizing:border-box"></textarea>
+ <input id="mz_m" type="number" min="0" placeholder="Dinero de recompensa (opcional)"><br><select id="mz_k"><option value="">Sin objeto</option>${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <input id="mz_q" type="number" min="1" max="99" value="1" style="width:70px"><br>
+ <small>Para (si no marcas a nadie, es para todos):</small><br>${pls().map((n,i)=>`<label style="margin-right:8px"><input type="checkbox" class="mz_p" value="${i}"> ${esc(n)}</label>`).join('')}<br>
+ <button class="b" onclick="mzAdd()">Crear misión</button></div>
+ ${l.map(x=>{const tg=(x.to&&x.to.length?x.to:pls()).filter(n=>pls().includes(n));return `<div style="border-top:1px solid var(--bd);margin-top:10px;padding-top:8px"><b>${esc(x.t)}</b> <button class="b red" onclick="mzDel('${x.id}')">Borrar</button><br><small>Para: ${x.to&&x.to.length?x.to.map(esc).join(', '):'todos'}${msRew(x)?' · Recompensa: '+msRew(x):''}</small>
+ ${(x.h||[]).map(c=>`<div><small>• ${esc(c.x)}</small></div>`).join('')}
+ <input id="mzc_${x.id}" placeholder="Nueva pista"> <button class="b" onclick="mzClue('${x.id}')">Añadir pista</button><br>
+ ${tg.map(n=>{const ok=(D.msd&&D.msd[n]&&D.msd[n][x.id]),i=pls().indexOf(n);return ok?`<small>✔ ${esc(n)}</small> `:`<button class="b" onclick="mzDone('${x.id}',${i})">Completar: ${esc(n)}</button> `}).join('')}</div>`}).join('')}`:''}</div>`}
+function mzAdd(){const t=g('mz_t').value.trim();if(!t)return;const to=[...document.querySelectorAll('.mz_p:checked')].map(x=>pls()[+x.value]);
+ const m=Math.max(0,Math.min(MAXM,Math.floor(+g('mz_m').value)||0)),k=g('mz_k').value,q=Math.max(1,Math.min(99,Math.floor(+g('mz_q').value)||1));
+ D.ms=D.ms||[];D.ms.push({id:Math.random().toString(36).slice(2,10),t:t.slice(0,80),d:g('mz_d').value.trim().slice(0,1000),to,m,k,q:k?q:0,h:[],ts:Date.now()});sv();dm()}
+function mzClue(id){const x=(D.ms||[]).find(y=>y.id==id),v=g('mzc_'+id).value.trim();if(!x||!v)return;(x.h=x.h||[]).push({t:Date.now(),x:v.slice(0,300)});sv();dm()}
+function mzDel(id){const x=(D.ms||[]).find(y=>y.id==id);if(!x||!confirm('¿Borrar la misión «'+x.t+'»?'))return;D.ms=D.ms.filter(y=>y.id!=id);sv();dm()}
+async function mzDone(id,i){const n=pls()[i],x=(D.ms||[]).find(y=>y.id==id);if(!n||!x)return;D.msd=D.msd||{};if((D.msd[n]||{})[id])return;
+ if(!confirm('¿Marcar «'+x.t+'» como completada para '+n+' y darle la recompensa?'))return;
+ if(x.m>0){const r=await dmEarn(n,true);if(r===null){setDs('⚠ No se pudo leer el dinero actual de '+n+'. Inténtalo de nuevo.');return}D.money[n]=Math.min(MAXM,tot(n)+x.m);(D.ep=D.ep||{})[n]=Date.now();delete DE[n]}
+ if(x.k){D.gifts=D.gifts||{};const l=D.gifts[n]=D.gifts[n]||[];l.push({id:Math.random().toString(36).slice(2,10),k:x.k,q:x.q||1,t:Date.now()});if(l.length>60)l.splice(0,l.length-60)}
+ (D.msd[n]=D.msd[n]||{})[id]=Date.now();sv();dm()}
+
+/* ===== Misiones diarias ===== */
+const DQP=[['d1','ber','Dar de comer 3 bayas a tus Pokémon',3,{m:300}],['d2','pet','Acariciar a tu Pokémon 5 veces',5,{b:{m:1}}],['d3','enc','Completar un encargo',1,{m:600}],['d4','use','Usar un objeto de la Bolsa',1,{m:200}],['d5','gam','Jugar una partida a un minijuego',1,{b:{s:2}}],['d6','buy','Comprar algo en la tienda',1,{m:300}],['d7','cook','Cocinar una receta',1,{b:{m:1}}],['d8','gft','Enviar un regalo a un amigo',1,{m:400}]];
+const DQB={m:500,b:{l:1}};
+function dqInit(){const t=bwDs();if(!S.dq||S.dq.d!=t)S.dq={d:t,b:Object.assign({},S.cnt||{}),c:[]}}
+function dqMerge(a,b){if(!a)return b||null;if(!b)return a;if(a.d!=b.d)return a.d>b.d?a:b;const o=Object.assign({},b);o.c=[...new Set([...(a.c||[]),...(b.c||[])])];return o}
+function dqToday(){dqInit();let h=0;for(const c of S.dq.d)h=(h*31+c.charCodeAt(0))>>>0;const pool=DQP.slice(),r=[];
+ for(let i=0;i<3;i++){h=(h*1103515245+12345)>>>0;r.push(pool.splice(h%pool.length,1)[0])}return r}
+const dqProg=q=>Math.max(0,((S.cnt||{})[q[1]]||0)-((S.dq.b||{})[q[1]]||0));
+const dqReady=()=>{dqInit();return dqToday().some(q=>!S.dq.c.includes(q[0])&&dqProg(q)>=q[3])||(S.dq.c.length>=3&&!S.dq.c.includes('bonus'))};
+function dqGive(r){S.b=S.b||{s:0,m:0,l:0};if(r.m)addEarn(r.m);if(r.b)Object.keys(r.b).forEach(k=>S.b[k]=(S.b[k]||0)+r.b[k])}
+function dqClaim(id){dqInit();const q=dqToday().find(x=>x[0]==id);if(!q||S.dq.c.includes(id)||dqProg(q)<q[3])return;dqGive(q[4]);S.dq.c.push(id);window.dqm='Recibido: '+bwTxt(q[4]).replace(/<[^>]+>/g,' ')+'.';touch('misiondiaria');mis()}
+function dqBonus(){dqInit();const n=dqToday().filter(q=>S.dq.c.includes(q[0])).length;if(n<3||S.dq.c.includes('bonus'))return;dqGive(DQB);S.dq.c.push('bonus');touch('misiondiaria');mis()}
+function dqHtml(){const l=dqToday(),all=l.every(q=>S.dq.c.includes(q[0])),bo=S.dq.c.includes('bonus');
+ return `<div class="card"><b>Misiones diarias</b> <small>Se renuevan cada día</small>${l.map(q=>{const p=Math.min(q[3],dqProg(q)),ok=S.dq.c.includes(q[0]);return `<div style="margin-top:10px"><div>${esc(q[2])}</div><div class="bar rbr" style="margin:4px 0"><i style="width:${p/q[3]*100}%;background:#e85a8f"></i></div><div class="bwr"><small>${p}/${q[3]}</small>${bwTxt(q[4])}${ok?'<small>✓ Reclamada</small>':p>=q[3]?`<button class="b" onclick="dqClaim('${q[0]}')">Reclamar</button>`:''}</div></div>`}).join('')}
+ <div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><b>Bonus por completar las 3</b><div class="bwr">${bwTxt(DQB)}${bo?'<small>✓ Reclamado</small>':all?'<button class="b" onclick="dqBonus()">Reclamar</button>':'<small>Reclama las 3 misiones</small>'}</div></div></div>`}
+function msBtn(){dqInit();const n=dqToday().filter(q=>!S.dq.c.includes(q[0])&&dqProg(q)>=q[3]).length+((S.dq.c.length>=3&&!S.dq.c.includes('bonus'))?1:0);
+ return `<button class="rbell" onclick="MT=0;go('mis')" aria-label="Misiones" style="margin-right:8px"><img src="${ITM}town-map.png" alt="">${n?`<i>${n}</i>`:''}</button>`}
 function giftApply(g){if(!(S.ts>0||!gp()))return;S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
  g.forEach(x=>{if(x&&x.id&&!S.gr.includes(x.id)){const q=Math.max(1,Math.min(99,+x.q||1));S.items=S.items||{};S.items[x.k]=(S.items[x.k]||0)+q;S.gr.push(x.id);m.push(q+' × '+itName(x.k));ch=true}});
  const keep=S.gr.filter(id=>g.some(x=>x.id==id));if(keep.length!=S.gr.length){S.gr=keep;ch=true}
