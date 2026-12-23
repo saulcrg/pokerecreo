@@ -561,7 +561,7 @@ function rec(){
    if(acc>50){acc=0;if(can)wig();else if(Date.now()-NT0>2200){NT0=Date.now();sp.classList.remove('wob');void sp.offsetWidth;sp.classList.add('wob');setTimeout(()=>sp.classList.remove('wob'),900);const r=sp.getBoundingClientRect();note(r.left+r.width/2,r.top+8)}}
    if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));S.pets--;s.p++;cn('pet');s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
   sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
-  const feed=b=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();touch();draw();sp.classList.remove('bite');void sp.offsetWidth;sp.classList.add('bite');const r=sp.getBoundingClientRect();setTimeout(()=>{sp.classList.remove('bite');heart(r.left+r.width/2,r.top+20)},900)};
+  const feed=b=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;cn('feed');s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();touch();draw();sp.classList.remove('bite');void sp.offsetWidth;sp.classList.add('bite');const r=sp.getBoundingClientRect();setTimeout(()=>{sp.classList.remove('bite');heart(r.left+r.width/2,r.top+20)},900)};
   BER.forEach(b=>{const el=$('#b_'+b[0]);let fl=null,x0=0,y0=0,mv=false;
    el.onpointerdown=e=>{if(S.b[b[0]]<1||stat(p.u).p>=MAXP)return;e.preventDefault();el.setPointerCapture(e.pointerId);x0=e.clientX;y0=e.clientY;mv=false;
     fl=el.querySelector('img').cloneNode();fl.className='rfl';fl.style.left=e.clientX+'px';fl.style.top=e.clientY+'px';document.body.appendChild(fl)};
@@ -1298,7 +1298,7 @@ function bwClaim(){const e=bwEff();if(e.done||e.claimed)return;const n=e.n,r=BW[
  if(r.b)Object.keys(r.b).forEach(k=>{S.b[k]=(S.b[k]||0)+r.b[k];got.push(bi(BER.find(x=>x[0]==k))+' ×'+r.b[k])});
  if(r.it)Object.keys(r.it).forEach(k=>{S.items[k]=(S.items[k]||0)+r.it[k];got.push(itIcon(k)+' '+esc(itName(k))+' ×'+r.it[k])});
  if(r.baby){const i=BWB[Math.floor(Math.random()*BWB.length)],k=NAMES[i-1];S.prz=(S.prz||[]).concat([{id:rnd(),i,l:1,k}]);S.pzg=(S.pzg||[]).concat([k]);got.push('¡<b>'+esc(k)+'</b> (Nv. 1)! Tu DM te lo entregará')}
- S.bw={n:n+1,last:bwDs(),done:n+1>=14?1:0};window.bwOpen=1;window.bwm='Día '+(n+1)+': '+got.join(' · ')+'.';cn('enc');touch('bienvenida');rec()}
+ S.bw={n:n+1,last:bwDs(),done:n+1>=14?1:0};window.bwOpen=1;window.bwm='Día '+(n+1)+': '+got.join(' · ')+'.';touch('bienvenida');rec()}
 
 /* ===== Misiones y diario ===== */
 let MT=0,MZO=0;
@@ -1334,7 +1334,7 @@ async function mzDone(id,i){const n=pls()[i],x=(D.ms||[]).find(y=>y.id==id);if(!
  (D.msd[n]=D.msd[n]||{})[id]=Date.now();sv();dm()}
 
 /* ===== Misiones diarias ===== */
-const DQP=[['d1','ber','Dar de comer 3 bayas a tus Pokémon',3,{m:300}],['d2','pet','Acariciar a tu Pokémon 5 veces',5,{b:{m:1}}],['d3','enc','Completar un encargo',1,{m:600}],['d4','use','Usar un objeto de la Bolsa',1,{m:200}],['d5','gam','Jugar una partida a un minijuego',1,{b:{s:2}}],['d6','buy','Comprar algo en la tienda',1,{m:300}],['d7','cook','Cocinar una receta',1,{b:{m:1}}],['d8','gft','Enviar un regalo a un amigo',1,{m:400}]];
+const DQP=[['d1','feed','Dar de comer 3 bayas a tu Pokémon',3,{m:300}],['d2','pet','Acariciar a tu Pokémon 5 veces',5,{b:{m:1}}],['d3','enc','Completar un encargo',1,{m:600}],['d4','use','Usar un objeto de la Bolsa',1,{m:200}],['d5','gam','Jugar una partida a un minijuego',1,{b:{s:2}}],['d6','buy','Comprar algo en la tienda',1,{m:300}],['d7','cook','Cocinar una receta',1,{b:{m:1}}],['d8','gft','Enviar un regalo a un amigo',1,{m:400}]];
 const DQB={m:500,b:{l:1}};
 function dqInit(){const t=bwDs();if(!S.dq||S.dq.d!=t)S.dq={d:t,b:Object.assign({},S.cnt||{}),c:[]}}
 function dqMerge(a,b){if(!a)return b||null;if(!b)return a;if(a.d!=b.d)return a.d>b.d?a:b;const o=Object.assign({},b);o.c=[...new Set([...(a.c||[]),...(b.c||[])])];return o}
