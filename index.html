@@ -574,9 +574,9 @@ const DIRS={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRig
 document.addEventListener('keydown',e=>{if(GM&&DIRS[e.key]){e.preventDefault();GM.set(DIRS[e.key])}});
 let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
-const JG=[['pc','PokeChess','','Ajedrez Pokémon: juega contra la máquina o reta en directo a un amigo.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
+const JG=[['pc','PokeChess','','Ajedrez Pokémon con reyes con habilidad y gacha de fichas.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
 let PCL=null;
-function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=2';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
+function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=3';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
@@ -1037,7 +1037,7 @@ const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
 function touch(){achCheck();S.ts=Date.now();wr('p5d',S);pushP();hmny()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
-function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60)};['w','l','d','bf','bn','bd'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));return r}
+function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own)};['w','l','d','bf','bn','bd','ce','cs'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
 function merge(o){let ch=false;
  if(o.pc)S.pc=pcMerge(o.pc,S.pc);
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
