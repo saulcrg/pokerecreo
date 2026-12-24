@@ -195,6 +195,8 @@ input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a
 .rbg.off{opacity:.45;cursor:default}
 .rfl{position:fixed;z-index:3000;pointer-events:none;width:64px;height:64px;image-rendering:pixelated;transform:translate(-50%,-50%)}
 .bite{animation:bt .3s 3}@keyframes bt{50%{transform:scale(1.1,.86)}}
+.ndot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd23f;border:2px solid #fff;margin-left:4px;vertical-align:middle}#bn button{position:relative}#bn .ndot{position:absolute;top:4px;right:28%;background:#d9433b}
+#ntw{position:fixed;left:10px;right:10px;top:100px;z-index:120;max-width:440px;margin:auto}.ntc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.28)}.ntc img{width:30px;height:30px;image-rendering:pixelated}.ntc span{flex:1}.ntc .b{margin:0;padding:7px 12px}.ntx{border:0;background:none;font-size:22px;color:#888;cursor:pointer;padding:0 2px}
 .nt{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0dcd8;font-size:14px}
 .bxbd{position:absolute;left:1px;bottom:1px;line-height:0;pointer-events:none}.bxbd img{height:14px;image-rendering:pixelated}
 
@@ -309,7 +311,7 @@ function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
  $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
   `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}${x=='pk'?' ↗':''}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
- $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('')}
+ $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('');ntDots()}
 // colores de fondo según el tipo del Pokémon del Recreo
 const TYC={normal:['#c8c0a8','#f1eee4','repeating-linear-gradient(45deg,#ffffff33 0 10px,transparent 10px 20px)'],
 fire:['#ff8a4c','#ffe0c9','radial-gradient(circle at 20% 80%,#ffffff66 0 3px,transparent 4px) 0 0/46px 46px,radial-gradient(circle at 70% 30%,#ffd24d88 0 2px,transparent 3px) 0 0/38px 38px'],
@@ -367,6 +369,21 @@ function addEarn(d){S.led=S.led||{};const ep=+S.ep||0;let e=S.led[DEV];if(!e||(+
 if(!S.led){S.led={};if(+S.earn)S.led._={v:+S.earn,t:1}}S.earn=earnOf(S,S.ep);
 const dinero=()=>Math.min(MAXM,Math.max(0,(S.mdm==null?3000:+S.mdm)+(+S.earn||0)));
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min '+String(s%60).padStart(2,'0')+' s'};
+/* avisos: encargo terminado y solicitudes de amistad */
+function ntPop(img,html,label,dest){let w=g('ntw');if(!w){w=document.createElement('div');w.id='ntw';document.body.appendChild(w)}
+ const d=document.createElement('div');d.className='card ntc';d.innerHTML=`<img src="${ITM}${img}.png" alt=""><span>${html}</span><button class="b">${label}</button><button class="ntx" aria-label="Cerrar">×</button>`;
+ const[ok,x]=d.querySelectorAll('button');ok.onclick=()=>{d.remove();go(dest)};x.onclick=()=>d.remove();w.appendChild(d);setTimeout(()=>d.remove(),12000)}
+function ntPush(n){(S.nt=S.nt||[]).push(n);wr('p5d',S);const b=document.querySelector('.rbell[aria-label="Avisos"]');if(b){let i=b.querySelector('i');if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=S.nt.length;const p=$('#ntp');if(p&&p.style.display!='none')p.innerHTML=ntList()}}
+function ntDots(){const on=(sel,v)=>{const b=document.querySelector(sel);if(!b)return;let d=b.querySelector('.ndot');if(v&&!d){d=document.createElement('em');d.className='ndot';b.appendChild(d)}else if(!v&&d)d.remove()};
+ const job=!!S.job&&jdone(),fr=(+S.inc||0)>0;on(`.hds [onclick="go('eg')"]`,job);on(`.hds [onclick="go('amg')"]`,fr);on(`#bn [onclick="go(LAST['ave'])"]`,job);on(`#bn [onclick="go(LAST['rin'])"]`,fr)}
+function jobWatch(){ntDots();if(!S.job||!jdone()||S.jn===S.job.t)return;S.jn=S.job.t;const E=S.job.e?ENC.find(x=>x.id==S.job.e):null,t='Tus Pokémon han terminado '+(E?'el encargo <b>'+esc(E.n)+'</b>':'su encargo')+'.';
+ ntPush({j:1,x:t});ntPop('escape-rope',t,'Ver','eg')}
+function incKeys(){const s=so(),me=slugOf(S.player);return Object.keys(SD).filter(k=>{const r=(scOf(SD[k].o).rq||[]).find(x=>slugOf(x.n)==me);
+ if(!r||s.fr.some(f=>slugOf(f)==k))return false;const no=s.no.find(x=>slugOf(x.n)==k);return !(no&&no.t>=r.t)})}
+function frWatch(){const me=slugOf(S.player),inc=incKeys();S.inc=inc.length;S.rqn=S.rqn||[];
+ inc.forEach(k=>{const r=(scOf(SD[k].o).rq||[]).find(x=>slugOf(x.n)==me),id=me+':'+k+':'+r.t;if(S.rqn.includes(id))return;S.rqn.push(id);if(S.rqn.length>40)S.rqn.shift();
+  const t='<b>'+esc(SD[k].n||k)+'</b> te ha enviado una solicitud de amistad.';ntPush({fr:1,x:t});ntPop('poke-ball',t,'Ver','amg')});wr('p5d',S);ntDots()}
+setInterval(jobWatch,5000);setTimeout(jobWatch,1500);
 const rtxt=r=>[r.m+'P',[[r.s,BER[0]],[r.md,BER[1]],[r.l,BER[2]]].filter(x=>x[0]>0).map(x=>bi(x[1])+' ×'+x[0]).join(' ')||null,'afecto +'+r.a+' a cada Pokémon'].filter(Boolean).join(' · ');
 async function bolSync(){const m=$('#bsm');if(m)m.textContent='Sincronizando…';
  try{await sync();await pullP();pushP(0);window.bsm='✔ Sincronizado a las '+new Date().toLocaleTimeString()}catch(e){window.bsm='⚠ '+e.message}
@@ -535,7 +552,7 @@ function est(){const t=sty();
  <div id="avcard"></div>
  <div class="card"><b>Fondo de la web</b><br><small>Elige el fondo de cada tipo de Pokémon.</small><div class="grid">${['',...Object.keys(TYC)].map(k=>`<button class="opt ${(t.tp||'')==k?'on':''}" onclick="setSty('tp','${k}');est()"><i style="aspect-ratio:1.4;${k?`background:${tyBg(k)}`:'background:#f1e6e3'}"></i>${k?`<span style="display:flex;align-items:center;gap:4px"><img src="images/tipos/${k}.png" alt="" style="width:18px;height:18px" onerror="this.style.display='none'">${TCLS[k][1]}</span>`:'Predeterminado'}</button>`).join('')}</div></div>`;avUI()}
 function ntList(){const l=S.nt||[];if(!l.length)return '<div class="card"><small>No hay avisos nuevos.</small></div>';
- return `<div class="card">${l.map(x=>x.ms?`<div class="nt"><span>Nueva misión: <b>${esc(x.x)}</b></span></div>`:x.a?`<div class="nt"><span>Logro conseguido: <b>${esc(x.x)}</b></span></div>`:x.i?`<div class="nt"><span><b>${esc(x.f||'Tu DM')}</b> te ha dado: ${esc(x.x)}</span></div>`:`<div class="nt">${bi(BER.find(b=>b[0]==x.k)||BER[0])}<span><b>${esc(x.f||'Alguien')}</b> te ha enviado ${x.q||1} baya${(x.q||1)>1?'s':''} ${(BER.find(b=>b[0]==x.k)||BER[0])[2]}${(x.q||1)>1?'s':''}</span></div>`).join('')}<button class="b" onclick="S.nt=[];wr('p5d',S);rec()">Marcar como leídos</button></div>`}
+ return `<div class="card">${l.map(x=>x.j||x.fr?`<div class="nt" onclick="go('${x.j?'eg':'amg'}')" style="cursor:pointer"><span>${x.x}</span></div>`:x.ms?`<div class="nt"><span>Nueva misión: <b>${esc(x.x)}</b></span></div>`:x.a?`<div class="nt"><span>Logro conseguido: <b>${esc(x.x)}</b></span></div>`:x.i?`<div class="nt"><span><b>${esc(x.f||'Tu DM')}</b> te ha dado: ${esc(x.x)}</span></div>`:`<div class="nt">${bi(BER.find(b=>b[0]==x.k)||BER[0])}<span><b>${esc(x.f||'Alguien')}</b> te ha enviado ${x.q||1} baya${(x.q||1)>1?'s':''} ${(BER.find(b=>b[0]==x.k)||BER[0])[2]}${(x.q||1)>1?'s':''}</span></div>`).join('')}<button class="b" onclick="S.nt=[];wr('p5d',S);rec()">Marcar como leídos</button></div>`}
 function ntTog(){const e=$('#ntp');if(!e)return;const on=e.style.display=='none';e.style.display=on?'block':'none';if(on)e.innerHTML=ntList()}
 function rec(){
   if(!S.roster.length){$('#v').innerHTML='<div class="card">Aún no tienes Pokémon. Pide a tu DM tu código y pégalo desde tu nombre, arriba.</div>';return}
@@ -576,7 +593,7 @@ let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
 const JG=[['pc','PokeChess','','Ajedrez Pokémon con reyes con habilidad y gacha de fichas.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
 let PCL=null;
-function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=3';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
+function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=5';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
@@ -1073,7 +1090,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.pc=null;try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -1631,6 +1648,7 @@ async function socSync(full,fresh){
   s.tx=s.tx.filter(t=>!(t.done||t.x)||now-(t.t||0)<14*864e5);s.gv=s.gv.filter(g=>now-g.t<30*864e5);if(s.tx.length+s.gv.length!=n0)ch=true;
   if(ros)ovFix();
   if(ch)sTouch();
+  frWatch();
   if(msg.length)SMSG=msg.join(' ');
   if(ros&&['rec','caj','bol'].includes(cur))go(cur);
   return ch
@@ -1687,8 +1705,7 @@ function socUI(){const el=g('soc');if(!el)return;
  bres();const s=so(),me=slugOf(S.player),keep=g('sn_in')?g('sn_in').value:'';
  const av=k=>{const o=(SD[k]||{}).o,a=o&&o.est?o.est.av:null;return avBox(a,1)||'<span style="display:inline-block;width:40px;height:40px"></span>'};
  const nmOf=k=>(SD[k]||{}).n||k;
- const inc=Object.keys(SD).filter(k=>{const r=(scOf(SD[k].o).rq||[]).find(x=>slugOf(x.n)==me);
-  if(!r||s.fr.some(f=>slugOf(f)==k))return false;const no=s.no.find(x=>slugOf(x.n)==k);return !(no&&no.t>=r.t)});
+ const inc=incKeys();S.inc=inc.length;ntDots();
  const ttl=k=>{const o=(SD[k]||{}).o;return o&&o.ttl?chap(o.ttl):''};
  const row=(k,btn)=>`<div class="frr"><div class="frh">${av(k)}<span class="frn"><b>${esc(nmOf(k))}</b>${ttl(k)}</span>${btn}</div></div>`;
  let h=`<div class="amh"><button class="b amb" onclick="ADD=!ADD;socUI()">Añadir amigos</button><button class="b amr" onclick="socRef()" aria-label="Actualizar">↻</button></div>`+(ADD?`<div class="card"><div style="display:flex;gap:6px;align-items:center"><input id="sn_in" placeholder="Nombre de usuario" autocapitalize="off" value="${esc(keep)}" onkeydown="if(event.key=='Enter')sAdd()"><button class="b" style="white-space:nowrap" onclick="sAdd()">Añadir</button></div></div>`:'')+`<small id="sm" class="amm">${esc(SMSG)}</small>`;
@@ -1732,8 +1749,8 @@ async function logout(){if(!confirm('¿Cerrar sesión? Tu progreso está en la n
  clearTimeout(ppt);try{await pushNow()}catch(e){}
  if((window.pstt||'').startsWith('⚠')&&!confirm('No se pudo guardar el último progreso en la nube. ¿Cerrar sesión igualmente?'))return;
  S={roster:[],buddy:null,st:{},player:''};wr('p5d',S);wr('p5gp',null);wr('p5est',null);window.pstt='';SD={};PC&&Object.keys(PC).forEach(k=>delete PC[k]);SMSG='';CT={};applyStyle();ent()}
-setInterval(()=>{if(document.hidden||!S.cred||!S.player)return;socSync(cur=='ent'||cur=='amg').then(r=>{if(cur=='ent'||cur=='amg')socUI()})},180000);
+setInterval(()=>{if(document.hidden||!S.cred||!S.player)return;socSync(true).then(r=>{if(cur=='ent'||cur=='amg')socUI()})},180000);
 setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;const b=JSON.stringify([S.roster,S.mdm]);sync().then(ok=>{if(ok&&JSON.stringify([S.roster,S.mdm])!==b&&['rec','caj','eg','bol'].includes(cur))go(cur)})},120000);
-(async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}try{ch=(await socSync(false))||ch}catch(e){}try{giftApply(window.JG)}catch(e){}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
-document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&['rec','caj','eg','bol'].includes(cur))go(cur)}catch(e){}try{await socSync(false);if(cur=='ent')socUI()}catch(e){}});
+(async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}try{ch=(await socSync(true))||ch}catch(e){}try{giftApply(window.JG)}catch(e){}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&['rec','caj','eg','bol'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
 </script></body></html>
