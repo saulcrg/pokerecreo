@@ -40,7 +40,7 @@ function ENGINE(){
   gengarK:[94,'Gengar rey','k',2,0,'Sombra: una pieza rival (no el rey) no puede moverse un turno.',2],
   blissey:[242,'Blissey','k',2,0,'Deseo: recupera tu último peón caído en su fila inicial.',3],
   ditto:[132,'Ditto','k',2,0,'Transformación: el rey copia este turno el movimiento de un aliado.',2],
-  mewtwo:[150,'Mewtwo','k',3,0,'Psíquico: intercambia de sitio dos piezas aliadas.',3]};
+  mewtwo:[150,'Mewtwo','k',4,0,'Psíquico: intercambia de sitio dos piezas aliadas.',3]};
  const EVO={pawniard:'bisharp',magikarp:'gyarados',ralts:'gardevoir',caterpie:'butterfree',diglett:'dugtrio',wooper:'quagsire',rattata:'raticate',joltik:'galvantula'};
  const BASE={p:'pawniard',b:'bisharp',n:'rapidash',r:'golurk',q:'tsareena',k:'kingambit'};
  const SIZE={p:8,b:2,n:2,r:2,q:1,k:1};
@@ -185,8 +185,10 @@ function think(list,level,lw,lb,cb){
 
 /* ---------- aspecto ---------- */
 const GLY={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},CLS={p:'Peón',n:'Caballo',b:'Alfil',r:'Torre',q:'Reina',k:'Rey'};
-const RAR=['Inicial','Rara','Épica','Legendaria'],RCOL=['#6e6e6e','#2f6fd0','#8e44ad','#c08a00'];
+const RAR=['Inicial','Rara','Épica','Mítica','Legendaria'],RCOL=['#6e6e6e','#2f6fd0','#8e44ad','#c08a00','#d01818'];
 const rarName=s=>SP[s][3]<0?'Evolución':RAR[SP[s][3]],rarCol=s=>RCOL[Math.max(0,SP[s][3])];
+/* estrellas como las de los encargos */
+const stars=s=>SP[s][3]>0?eStars(SP[s][3]+2):'';
 const PRICE=200,DUP=50,DAYCAP=5;
 const LV={f:'Fácil',n:'Normal',d:'Difícil'};
 const css=document.createElement('style');
@@ -203,11 +205,9 @@ css.textContent=`#pcb{display:grid;grid-template-columns:repeat(8,1fr);width:100
 .pcmoney{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.94);border-radius:99px;padding:3px 14px 3px 6px;font-weight:bold;box-shadow:0 2px 0 rgba(120,30,30,.18);color:var(--h2)}
 .pcmoney .pccoin{width:36px;height:36px;margin:-4px 0}.lgi .pccoin{width:42px;height:42px;margin:0}
 .pctop{display:flex;justify-content:flex-end;margin:6px 0}
-.pcstage{flex-direction:column;justify-content:flex-end;align-items:center;gap:0;padding-bottom:14px;box-sizing:border-box}
-.pcstage>div{display:flex;justify-content:center;align-items:flex-end;width:100%;line-height:0}.pcstage>div>*{flex:none}
-.pchm{display:flex;gap:10px;align-items:flex-end;max-width:420px;margin:12px auto}
+.pchero{display:flex;justify-content:center;align-items:flex-end;height:260px;line-height:0;overflow:hidden;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18))}.pchero>*{flex:none}
+.pchm{display:flex;gap:10px;align-items:center;max-width:420px;margin:12px auto}
 .pchm button.b{margin:0}.pcplay{flex:1;position:relative;font-size:26px!important;padding:20px 10px!important}
-.pcside{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}.pcking{height:64px;display:flex;align-items:flex-end;justify-content:center;line-height:0;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 .pcplay i{position:absolute;right:-4px;top:-6px;background:#fff;color:#d9433b;border:2px solid #d9433b;border-radius:99px;font-style:normal;font-size:13px;min-width:22px;line-height:22px}
 .pcban{position:relative;overflow:hidden;border-radius:20px;height:210px;margin:8px 0;background:linear-gradient(120deg,#f4eefc 0 34%,#b79adf 34% 36%,#6d46a8 60%,#2b1650);box-shadow:0 3px 0 rgba(0,0,0,.25);color:#fff}
 .pcban:before{content:'';position:absolute;right:-40px;top:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,255,.55),rgba(255,170,255,0) 65%)}
@@ -216,12 +216,13 @@ css.textContent=`#pcb{display:grid;grid-template-columns:repeat(8,1fr);width:100
 .pcban .mw{position:absolute;left:64%;transform:translateX(-50%);bottom:30px;height:160px;image-rendering:pixelated;z-index:1}
 .pcban .nm{position:absolute;left:46%;bottom:10px;z-index:2;background:rgba(22,22,26,.85);border-radius:10px;padding:4px 14px;text-align:center;font-weight:bold;font-size:17px;line-height:1.15}
 .pcban .nm small{display:block;color:#ffd23f;letter-spacing:2px;font-size:12px}
+.pcban .nm .est{font-size:14px;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 3px #fff}
 .pcban .fr{position:absolute;right:6px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;z-index:2;line-height:0}
 .pchi{display:flex;gap:4px;overflow-x:auto;max-width:444px;margin:4px auto;padding:3px 0;scrollbar-width:none;min-height:32px;align-items:center}.pchi::-webkit-scrollbar{display:none}
 .pchi button{flex:none;display:flex;align-items:center;gap:3px;border:0;border-bottom:3px solid #d94b3d;background:#f1e9e7;color:#1a1a1e;border-radius:8px;padding:2px 7px;font-size:12px;cursor:pointer;line-height:1.2}
 .pchi button.az{border-bottom-color:#4d8fe8}.pchi button.on{background:#ffe27a}.pchi b{color:#888;font-size:11px;flex:none}
 .pchi .pcic{height:20px}
-.pcgr10{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}.pcgr10 .pctl{font-size:10px;cursor:default;overflow:hidden}
+.pcgr10{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}.pcgr10 .pctl{font-size:10px;cursor:default;overflow:hidden}.pcst5 .est{font-size:9px;letter-spacing:0}
 .pcq em{position:absolute;right:1px;bottom:0;font:bold 11px/1 sans-serif;font-style:normal;color:#111;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff;pointer-events:none}
 .pcq u{position:absolute;left:0;top:0;font-size:11px;line-height:1;text-decoration:none;pointer-events:none}
 .pcq.mv:after{content:'';position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,90,40,.65);z-index:2}
@@ -256,7 +257,7 @@ function record(id,res,lvl,len){const p=stats();if(p.done.includes(id))return;p.
  else{p[res]++;if(len>=4)gain=res==='w'?100:20}
  p.ce+=gain;REW[id]=gain;cn('gam');touch('pokechess')}
 const icon=(s,z)=>ic(SP[s][0],z||1);
-const info=s=>`<b>${SP[s][1]} · ${CLS[SP[s][2]]}</b> <small style="color:${rarCol(s)};font-weight:bold">${rarName(s)}</small><br><small>${SP[s][5]}${SP[s][6]?' Cuesta '+SP[s][6]+' ⚡.':''}${E.EVO[s]&&s!=='pawniard'&&SP[s][5].indexOf('Evoluciona')<0?' Evoluciona a '+SP[E.EVO[s]][1]+'.':''}</small>`;
+const info=s=>`<b>${SP[s][1]} · ${CLS[SP[s][2]]}</b> <small style="color:${rarCol(s)};font-weight:bold">${rarName(s)}</small> ${stars(s)}<br><small>${SP[s][5]}${SP[s][6]?' Cuesta '+SP[s][6]+' ⚡.':''}${E.EVO[s]&&s!=='pawniard'&&SP[s][5].indexOf('Evoluciona')<0?' Evoluciona a '+SP[E.EVO[s]][1]+'.':''}</small>`;
 
 /* ---------- inicio y subpestañas ---------- */
 const coin=()=>`<img class="pccoin" alt="monedas" src="${ITM}amulet-coin.png" onerror="this.onerror=null;this.src='${ITM}relic-gold.png'">`;
@@ -266,11 +267,9 @@ let TAB=1,SHOPM='';
 function tab(i){TAB=i;SHOPM='';LAST_PULL=null;menu()}
 const pending=()=>Object.values(LIVE).filter(x=>x&&x.st!=='end'&&(x.w===me()||x.b===me())&&(x.st==='inv'?x.from!==me():replayLive(x).S.t===(x.w===me()?1:-1))).length;
 function menu(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;if(TAB===0)shop();else if(TAB===2)gacha();else home();if(S.player&&!READY&&!ERR)connect()}
-function home(){const l=myLineup(),n=pending();
- const row=(a,z)=>`<div>${a.map(s=>icon(s,z)).join('')}</div>`;
- g('gg').innerHTML=`<div id="pchome">${tabs()}${money()}<div class="scene pcstage">${row([l.r[0],l.n[0],l.b[0],l.q[0],l.k[0],l.b[1],l.n[1],l.r[1]],.95)}${row(l.p,.9)}</div>
- <div class="pchm"><button class="b pcplay" id="pcjug">Jugar${n?`<i>${n}</i>`:''}</button><div class="pcside"><span class="pcking" title="Tu rey: ${SP[l.k[0]][1]}">${icon(l.k[0],1.8)}</span><button class="b" id="pcq">Equipo</button></div></div></div>`;
- if(typeof applyStyle==='function')applyStyle();
+function home(){const k=myLineup().k[0],n=pending();
+ g('gg').innerHTML=`<div id="pchome">${tabs()}${money()}<div class="pchero" role="img" aria-label="Tu rey: ${SP[k][1]}">${icon(k,6)}</div>
+ <div class="pchm"><button class="b pcplay" id="pcjug">Jugar${n?`<i>${n}</i>`:''}</button><button class="b" id="pcq">Equipo</button></div></div>`;
  g('pcjug').onclick=modes;g('pcq').onclick=()=>{SLOT=null;team()}}
 function modes(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;const p=stats(),box=g('gg');
  const resume=G&&!E.replay(G.moves,G.lw,G.lb).over,left=DAYCAP-(p.day===today()?p.dn:0);
@@ -297,13 +296,13 @@ function shop(){const p=stats(),din=dinero();
 
 /* ---------- gacha y colección ---------- */
 const pool=r=>Object.keys(SP).filter(s=>SP[s][3]===r);
-/* cada banner: destacado legendario (sale el 75 % de las veces que toca legendaria) y piezas de cada rareza.
+/* cada banner: destacado y piezas de cada rareza (1 rara, 2 épica, 3 mítica, 4 legendaria; solo Pokémon legendarios en la 4).
    Las piezas que se añadan en el futuro no entran solas en un banner ya publicado. */
 const BANNERS=[{id:'mewtwo',name:'Mewtwo<br>Contraataca',feat:'mewtwo',art:'gengar mimikyu gyarados'.split(' '),
  1:'magikarp caterpie diglett wooper rattata joltik mismagius scizor steelix arcanine dragapult aegislash mimikyu'.split(' '),
- 2:'ralts gengar machamp gyarados zoroark gardevoir dragonite gengarK blissey ditto'.split(' '),3:['salazzle','mewtwo']}];
+ 2:'ralts gengar machamp gyarados zoroark gardevoir dragonite gengarK blissey ditto'.split(' '),3:['salazzle'],4:['mewtwo']}];
 const any=l=>l[Math.random()*l.length|0];
-function roll(bn){const x=Math.random();if(x<.72)return any(bn[1]);if(x<.97)return any(bn[2]);return Math.random()<.75?bn.feat:any(bn[3].filter(s=>s!==bn.feat))}
+function roll(bn){const x=Math.random();if(x<.72)return any(bn[1]);if(x<.97)return any(bn[2]);if(x<.99)return any(bn[3]);return any(bn[4])}
 function pull(i,times){const p=stats(),cost=PRICE*times;if(coins()<cost)return;p.cs+=cost;LAST_PULL=[];
  const got=Array.from({length:times},()=>roll(BANNERS[i]));
  /* la tirada de 10 asegura al menos una épica o mejor */
@@ -313,10 +312,10 @@ function pull(i,times){const p=stats(),cost=PRICE*times;if(coins()<cost)return;p
 function gacha(){if(!inView())return;const L=LAST_PULL;
  let res='';
  if(L&&L.length===1){const{s,dup}=L[0];res=`<div class="pcfo" style="border-color:${rarCol(s)}"><div class="pcic" style="height:56px">${icon(s,1.6)}</div>${info(s)}<br><b>${dup?'Repetida: +'+DUP+' '+coin():'¡Nueva!'}</b></div>`}
- else if(L){const nw=L.filter(r=>!r.dup).length;res=`<div class="card"><b>Resultado</b><div class="pcgr10">${L.map(({s,dup})=>`<div class="pctl" style="border-color:${rarCol(s)};border-width:3px"><span class="pcic">${icon(s)}</span>${SP[s][1]}<b style="color:${dup?'#888':'#1b8a3a'}">${dup?'+'+DUP:'Nueva'}</b></div>`).join('')}</div><small>${nw} nueva${nw===1?'':'s'} · ${(L.length-nw)*DUP} ${coin()} devueltas</small></div>`}
- g('gg').innerHTML=`${tabs()}${money()}${BANNERS.map((bn,i)=>{const all=bn[1].concat(bn[2],bn[3]);return `<div class="pcban"><h3>${bn.name}</h3><span class="tg">Legendario destacado</span><img class="mw" alt="${SP[bn.feat][1]}" src="${PA}versions/generation-v/black-white/animated/${SP[bn.feat][0]}.gif" onerror="this.onerror=null;this.src='${PA}${SP[bn.feat][0]}.png'"><div class="nm">${SP[bn.feat][1]}<small>★★★★★</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>
+ else if(L){const nw=L.filter(r=>!r.dup).length;res=`<div class="card"><b>Resultado</b><div class="pcgr10">${L.map(({s,dup})=>`<div class="pctl" style="border-color:${rarCol(s)};border-width:3px"><span class="pcic">${icon(s)}</span>${SP[s][1]}<span class="pcst5">${stars(s)}</span><b style="color:${dup?'#888':'#1b8a3a'}">${dup?'+'+DUP:'Nueva'}</b></div>`).join('')}</div><small>${nw} nueva${nw===1?'':'s'} · ${(L.length-nw)*DUP} ${coin()} devueltas</small></div>`}
+ g('gg').innerHTML=`${tabs()}${money()}${BANNERS.map((bn,i)=>{const all=bn[1].concat(bn[2],bn[3],bn[4]);return `<div class="pcban"><h3>${bn.name}</h3><span class="tg">★ Banner de evento</span><img class="mw" alt="${SP[bn.feat][1]}" src="${PA}versions/generation-v/black-white/animated/${SP[bn.feat][0]}.gif" onerror="this.onerror=null;this.src='${PA}${SP[bn.feat][0]}.png'"><div class="nm">${SP[bn.feat][1]}<small>${stars(bn.feat)}</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>
  <div class="pcrow"><button class="b" data-p1="${i}" ${coins()<PRICE?'disabled style="opacity:.5"':''}>Tirar ×1 · ${PRICE} ${coin()}</button><button class="b" data-p10="${i}" ${coins()<PRICE*10?'disabled style="opacity:.5"':''}>Tirar ×10 · ${PRICE*10} ${coin()}</button></div>
- <div style="text-align:center"><small>Rara 72 % · Épica 25 % · Legendaria 3 % (3 de cada 4 son ${SP[bn.feat][1]}).<br>La tirada ×10 asegura al menos una Épica o mejor.<br>Repetida: +${DUP} ${coin()} · Tienes ${all.filter(has).length} de ${all.length}.</small></div>`}).join('')}<div id="pcres10">${res}</div>`;
+ <div style="text-align:center"><small>Rara 72 % · Épica 25 % · Mítica 2 % · Legendaria 1 % (${SP[bn.feat][1]}).<br>La tirada ×10 asegura al menos una Épica o mejor.<br>Repetida: +${DUP} ${coin()} · Tienes ${all.filter(has).length} de ${all.length}.</small></div>`}).join('')}<div id="pcres10">${res}</div>`;
  g('gg').querySelectorAll('[data-p1]').forEach(b=>b.onclick=()=>pull(+b.dataset.p1,1));
  g('gg').querySelectorAll('[data-p10]').forEach(b=>b.onclick=()=>pull(+b.dataset.p10,10));
  if(res)g('pcres10').scrollIntoView({block:'nearest'})}
@@ -336,7 +335,7 @@ function team(){if(!inView())return;const l=myLineup(),order=[['r',0],['n',0],['
 
 /* ---------- partidas ---------- */
 /* la máquina: en fácil usa las iniciales; en normal mezcla raras; en difícil, cualquiera */
-function botLineup(lvl){const l=E.lineup();if(lvl==='f')return l;const max=lvl==='n'?1:3;
+function botLineup(lvl){const l=E.lineup();if(lvl==='f')return l;const max=lvl==='n'?1:4;
  for(const c in l){const o=Object.keys(SP).filter(s=>SP[s][2]===c&&SP[s][3]>0&&SP[s][3]<=max);if(o.length&&Math.random()<(lvl==='n'?.5:.8)){const s=o[Math.random()*o.length|0];if(c==='p'){const at=Math.random()*5|0;for(let i=at;i<at+3;i++)l.p[i]=s}else l[c]=l[c].map(()=>s)}}
  return l}
 function newLocal(mode,lvl){if(G&&G.moves.length>1&&!E.replay(G.moves,G.lw,G.lb).over&&!confirm('Hay una partida sin terminar. ¿Empezar otra?'))return;

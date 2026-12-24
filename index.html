@@ -417,7 +417,8 @@ const ENC=[
  {id:'laqua',n:'Encargo Legendario en Laqua',pk:1024,st:6,bg:7,g:['teraorbe'],pr:[['masterball',10],['ultraball',20],['revivirmax',20],['tera_stellar',10],
   ['pk',5,{i:906,l:4,k:'Sprigatito de Liko'}],['pk',5,{i:909,l:4,k:'Fuecoco de Rod'}],['pk',5,{i:912,l:4,k:'Quaxly de Doti'}],['pk',5,{i:25,l:10,k:'Capi'}],['tera?',19.5],['pk',.5,{i:1024,l:20,k:'Pagogo',s:1}]]}];
 const ECOL=['#2f9e44','#8cb82e','#d6b315','#e8861a','#d6402a','#8f1020'];
-const eStars=n=>`<span class="est" style="color:${n==6?'#d01818':'#e0a800'}">${'★'.repeat(n)}<span style="color:#bbb">${'☆'.repeat(6-n)}</span></span>`;
+/* la categoría 6 se pinta como 5 estrellas rojas */
+const eStars=n=>`<span class="est" style="color:${n>5?'#d01818':'#e0a800'}">${'★'.repeat(Math.min(5,n))}<span style="color:#bbb">${'☆'.repeat(Math.max(0,5-n))}</span></span>`;
 const ePk=E=>`<span class="eic">${ic(E.pk,1.6)}</span>`;
 const rg=(a,b)=>a==b?a:a+'-'+b;
 let EOPEN=null,PRZ=null;
@@ -593,7 +594,7 @@ let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
 const JG=[['pc','PokeChess','','Ajedrez Pokémon con reyes con habilidad y gacha de fichas.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
 let PCL=null;
-function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=5';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
+function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=7';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
