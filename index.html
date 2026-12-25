@@ -305,12 +305,12 @@ function icf(e,i){const s=+e.dataset.s||0;e.dataset.s=s+1;if(s==0)e.src=PA+'vers
 let tmr=null;
 const CATS=[['rin','Rincón','rec',['rec','amg','log']],['pok','Pokémon','caj',['caj','eq','est','pk']],['ave','Aventura','eg',['eg','mis','cas','jue']],['moc','Mochila','bol',['bol','tie','coc']]];
 const LAST={rin:'rec',pok:'caj',ave:'eg',moc:'bol'};
-const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Pokédex',eg:'Encargos',mis:'Misiones',jue:'Juegos',cas:'Casino',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
+const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq:'Equipo',est:'Estilos',pk:'Datos',eg:'Encargos',mis:'Misiones',jue:'Juegos',cas:'Casino',bol:'Bolsa',tie:'Tienda',coc:'Cocina',dm:'DM'};
 const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
  $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span>${S.player&&gp()?'<button class="hdg" id="syd" onclick="syncTap()" style="margin-right:6px;font-weight:bold"></button>':''}<button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
-  `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}${x=='pk'?' ↗':''}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
+  `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
 syncDot();
  $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('');ntDots()}
 // colores de fondo según el tipo del Pokémon del Recreo
@@ -347,9 +347,9 @@ function slide(els,dir){if(matchMedia('(prefers-reduced-motion:reduce)').matches
 /* subpestañas: se desliza lo que hay debajo de la barra */
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.lgt button');if(!b)return;const bar=b.parentNode,l=[...bar.children],from=l.findIndex(x=>x.classList.contains('on')),to=l.indexOf(b),box=bar.parentNode.id;
  if(from<0||from==to||!box)return;setTimeout(()=>{const nb=document.querySelector('#'+box+' .lgt');if(!nb)return;const els=[];for(let e=nb.nextElementSibling;e;e=e.nextElementSibling)els.push(e);slide(els,to>from?1:-1)},0)},true);
-function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
+function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'&&!window.PKF){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
  clearInterval(tmr);GM=null;DIO=null;const dir=slDir(cur,t);cur=t;hdr(t);
- ({rec,caj,eq,eg,mis,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg();if(dir)slide([$('#v')],dir)}
+ ({rec,caj,eq,eg,mis,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg,pk:pkTab})[t]();typeBg();if(dir)slide([$('#v')],dir)}
 const TI={cas:'it:coin-case',rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',mis:'it:town-map',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
 const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
 // recorta el borde transparente para que todos los iconos ocupen lo mismo
@@ -995,7 +995,7 @@ function eqNone(){EQ.sel=-1;EQ.pick=false;EQ.itm=false;eq()}
 function eqAdd(u){eqTeam();if(S.team.length>=6||S.team.includes(u))return;S.team.push(u);EQ.pick=false;touch();eq()}
 function eqOut(){const p=eqTeam()[EQ.sel];if(!p)return;S.team=S.team.filter(u=>u!=p.u);EQ.sel=-1;EQ.itm=false;touch();eq()}
 function eqMove(d){const i=EQ.sel,j=i+d;if(i<0||j<0||j>=S.team.length)return;[S.team[i],S.team[j]]=[S.team[j],S.team[i]];EQ.sel=j;touch();eq()}
-function eqData(){const p=eqTeam()[EQ.sel];if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
+function eqData(){const p=eqTeam()[EQ.sel];if(p&&window.PKF)return PKF.open(eqTeam(),EQ.sel,S.player);if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
 function eqItem(){EQ.itm=!EQ.itm;eq()}
 function eqGive(id){const p=eqTeam()[EQ.sel];if(!p||id.startsWith('pk')||(S.items&&S.items[id]||0)<1)return;
  const old=S.hold[p.u];S.items[id]--;if(old)S.items[old]=(S.items[old]||0)+1;S.hold[p.u]=id;EQ.itm=false;touch();eq()}
@@ -1020,14 +1020,15 @@ function bxR(){const el=$('#bxc');if(!el)return;
 function bxBuddy(){const p=S.roster[BX.sel];if(!p||away(p.u))return;S.buddy=p.u;const t=sty();t.bd=p.u;S.est=t;S.et=Date.now();wr('p5d',S);pushP(1500);bxR()}
 function bxSel(k){BX.sel=BX.sel==k&&!BX.itm?-1:k;BX.itm=false;bxR()}
 function bxPage(d){BX.p+=d;BX.sel=-1;BX.itm=false;bxR();if(g('dio'))dioInit()}
-function bxData(){const p=S.roster[BX.sel];if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
+function bxData(){const p=S.roster[BX.sel];if(p&&window.PKF)return PKF.open(S.roster,BX.sel,S.player);if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
 function bxItem(){BX.itm=!BX.itm;bxR()}
 function bxGive(id){const p=S.roster[BX.sel];if(!p||id.startsWith('pk')||(S.items&&S.items[id]||0)<1)return;S.hold=S.hold||{};const old=S.hold[p.u];S.items[id]--;if(old)S.items[old]=(S.items[old]||0)+1;S.hold[p.u]=id;BX.itm=false;touch();bxR()}
 function bxTake(){const p=S.roster[BX.sel];if(!p||!(S.hold||{})[p.u])return;const id=S.hold[p.u];S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;delete S.hold[p.u];BX.itm=false;touch();bxR()}
+function pkTab(){const R=S.roster||[];$('#v').innerHTML=`<div class="card"><b>Datos de tus Pokémon</b><br><small>Pulsa uno para ver su ficha de videojuego o de DND.</small><div class="grid">${R.map((p,k)=>`<button class="opt" onclick="PKF.open(S.roster,${k},S.player)">${ic(pi(p),1)}<span>${esc(p.k||nm(p))}</span></button>`).join('')||'<small>Todavía no tienes Pokémon.</small>'}</div></div><div class="card"><button class="b" onclick="window.open('https://poke5e.app/es/pokemon','_blank','noopener')">Pokédex de poke5e ↗</button></div>`}
 const dbs=n=>BXD[n]||(BXD[n]={p:0,sel:-1});
 function dbSel(i,k){const s=dbs(pls()[i]);s.sel=s.sel==k?-1:k;dm()}
 function dbPage(i,d){const s=dbs(pls()[i]);s.p+=d;s.sel=-1;dm()}
-function dbData(i,k){const p=D.players[pls()[i]][k];if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
+function dbData(i,k){const p=D.players[pls()[i]][k];if(p&&window.PKF)return PKF.open(D.players[pls()[i]],k,pls()[i],i);if(p&&FAKE[pi(p)])return window.open('https://poke5e.app/fakemon?id='+FAKE[pi(p)],'_blank','noopener');if(p)window.open('https://poke5e.app/pokemon/'+slugN(base(p)),'_blank','noopener')}
 function dBox(i){const n=pls()[i],R=D.players[n],s=dbs(n);if(s.sel>=R.length)s.sel=-1;
  const h=bxView(R,s,k=>`dbSel(${i},${k})`,d=>`dbPage(${i},${d})`,false),k=s.sel,p=R[k];
  return h+`<div class="bxi">`+(p?`<b>${esc(p.k?p.k+' ('+nm(p)+')':nm(p))}</b> Nv.${lv(p)}${gi(p)}<br><button class="b" onclick="dbData(${i},${k})">Datos</button> <button class="b" onclick="dlv(${i},${k},1)">⬆ Nv</button> <button class="b" onclick="dlv(${i},${k},-1)">⬇ Nv</button> <button class="b" onclick="dgn(${i},${k})">⚥ Género</button> <button class="b" onclick="ded('evo',${i},${k})">✨ Evolucionar</button> <button class="b" onclick="ded('nk',${i},${k})">✏ Mote</button> <button class="b" onclick="drm(${i},${k})">✖</button><br>Afecto: <b>${affOf(n,p)}</b>/${MAXP} <input id="ap_${i}" type="number" min="0" max="${MAXP}" style="width:80px"> <button class="b" onclick="dap(${i},${k},1)">Sumar</button> <button class="b" onclick="dap(${i},${k},-1)">Restar</button> <button class="b" onclick="dap(${i},${k},0)">Fijar</button>${edit(i,k,p)}`:'<small>Pulsa un Pokémon para ver sus opciones.</small>')+`</div>`}
@@ -1739,7 +1740,7 @@ async function socSync(full,fresh){
    if(!s.fr.some(f=>slugOf(f)==slugOf(t.w))){t.x=1;t.t=Date.now();ch=true;return}
    const pt=pEnt(t);
    if(pt&&pt.x){t.x=1;t.t=Date.now();ch=true;return}
-   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){txGive(t.m.u);txGet(pt.m);t.done=1;t.r=pt.m;t.t=Date.now();cn('trd');ch=true;ros=true;
+   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){txGive(t.m.u);txGet({...pt.m,x:{ot:t.w,...(pt.m.x||{})}});t.done=1;t.r=pt.m;t.t=Date.now();cn('trd');ch=true;ros=true;
     msg.push('Intercambio completado con '+t.w+': recibes a '+(pt.m.k||nm(pt.m))+'.')}});
   const now=Date.now(),n0=s.tx.length+s.gv.length;
   s.tx=s.tx.filter(t=>!(t.done||t.x)||now-(t.t||0)<14*864e5);s.gv=s.gv.filter(g=>now-g.t<30*864e5);if(s.tx.length+s.gv.length!=n0)ch=true;
@@ -1852,4 +1853,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script></body></html>
+</script><script src="datos.js?v=1"></script>
+</body></html>

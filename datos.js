@@ -1,0 +1,225 @@
+/* SmartRotom · Datos de Pokémon (modo Videojuego / DND), fichas y exportación a .pk9
+   Los Pokémon guardados NO se modifican: la ficha se calcula a partir de su identificador (u)
+   y solo lo que edite el DM se guarda aparte, en p.x. */
+(()=>{
+const VER=1;
+const TES={normal:'Normal',fire:'Fuego',water:'Agua',electric:'Eléctrico',grass:'Planta',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'};
+const TCO={normal:'#9099a1',fire:'#ff9c54',water:'#4d90d5',electric:'#e8b800',grass:'#55b354',ice:'#59c4b6',fighting:'#ce416b',poison:'#aa6bc8',ground:'#d97746',flying:'#7e98d4',psychic:'#f97176',bug:'#85a82a',rock:'#b3a476',ghost:'#5269ac',dragon:'#0b6dc3',dark:'#5a5366',steel:'#5a8ea1',fairy:'#e377d6'};
+const TID=['normal','fighting','flying','poison','ground','rock','bug','ghost','steel','fire','water','grass','electric','psychic','ice','dragon','dark','fairy'];
+const NAT=['Fuerte','Huraña','Audaz','Firme','Pícara','Osada','Dócil','Plácida','Agitada','Floja','Miedosa','Activa','Seria','Alegre','Ingenua','Modesta','Afable','Mansa','Tímida','Alocada','Serena','Amable','Grosera','Cauta','Rara'];
+const SN=['PS','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];
+const BALL=[[4,'Poké Ball'],[3,'Superball'],[2,'Ultraball'],[1,'Master Ball'],[5,'Safari Ball'],[12,'Honor Ball'],[11,'Lujo Ball']];
+/* ---- fakemon (documento del DM). Stats en orden PS, Atq, Def, AtE, DfE, Vel. No existen en los juegos: no se exportan ---- */
+const FK={
+'6par':{t:['fire','rock'],b:[100,129,98,64,78,65],ab:['Mar Llamas'],ha:'Roca Volcánica',h:17,w:1545,g:31,cat:'Magma',
+ abd:{'Roca Volcánica':'Los movimientos de tipo Roca que hagan contacto tienen un 50% de provocar quemaduras.'},
+ sig:[['Cola Magma','rock','Físico · 65 · Prec. 100 · PP 10','Ataca con su candente cola pétrea. Contra entrenadores fuerza el cambio del Pokémon rival; su potencia se duplica si el objetivo está quemado (prioridad -6).']],
+ lv:'0:Cola Magma,1:Arañazo,1:Gruñido,1:Ascuas,1:Pantalla de Humo,1:Onda Ígnea,1:Lanzarrocas,12:Antiaéreo,19:Colmillo Ígneo,24:Trampa Rocas,30:Cólera Ardiente,39:Avalancha,46:Infierno,54:Envite Ígneo,62:Testarazo',
+ mt:'Derribo,Cara Susto,Protección,Colmillo Ígneo,Púas,Giro Fuego,Imagen,Terratemblor,Meteoros,Tumba Rocas,Nitrocarga,Cola Dragón,Aguante,Día Soleado,Tormenta de Arena,Excavar,Demolición,Garra Umbría,Tajo Aéreo,Golpe Cuerpo,Puño Fuego,Puño Trueno,Sonámbulo,Garra Dragón,Descanso,Avalancha,Danza Espada,Vuelo,Terremoto,Poder Pasado,Pulimento'},
+'25par':{t:['electric','fairy'],b:[45,90,85,85,60,65],ab:['Pika-festín'],h:4,w:140,g:127,cat:'Ratón',
+ abd:{'Pika-festín':'Usa las bayas de 25% PS ya al 50%; cada baya cura además 1/3 de los PS. 50% de recuperar la baya usada al final del turno (siempre con Campo Eléctrico).'},
+ sig:[['Rayo Rechoncho','electric','Especial · 95 · No falla · PP 15','Rayo de color caramelo. Después, se come al instante una baya equipada (suya, aliada o rival) al azar.'],['Asalto Baya','fairy','Físico · 150 · Prec. 100 · PP 15','Golpea con una baya-mazo: 20% de retroceso o 20% de parálisis. No puede usarse dos veces seguidas. Permite megaevolucionar a Mega Pikachu P.']],
+ lv:'1:Moflete Estático,1:Maquinación,1:Encanto,1:Beso Dulce,1:Camaradería,1:Látigo,1:Impactrueno,1:Gruñido,4:Onda Trueno,8:Relajo,12:Bola Voltio,16:Bostezo,20:Chispa,24:Señuelo,28:Beso Drenaje,32:Chispazo,36:Rayo Rechoncho,40:Placaje Eléctrico',
+ mt:'Derribo,Encanto,Llanto Falso,Agilidad,Protección,Ladrón,Voz Cautivadora,Abrecaminos,Rayo Carga,Imagen,Meteoros,Beso Drenaje,Lanzamiento,Aguante,Voltiocambio,Danza Lluvia,Excavar,Demolición,Golpe Cuerpo,Puño Trueno,Sonámbulo,Bola Voltio,Reflejo,Pantalla de Luz,Hierba Lazo,Onda Trueno,Descanso,Onda Anómala,Sustituto,Otra Vez,Surf,Rayo,Carantoña'},
+'43par':{t:['grass','fairy'],b:[60,40,40,75,66,40],ab:['Velo Aroma'],ha:'Fuga',h:4,w:45,g:127,cat:'Fruto',
+ lv:'1:Absorber,1:Desarrollo,4:Voz Cautivadora,8:Dulce Aroma,12:Megaagotar,14:Beso Drenaje,16:Aromaterapia,18:Gigadrenado,20:Fuerza Lunar,24:Campo de Hierba,28:Luz Lunar,32:Danza Pétalo,44:Brillo Mágico',
+ mt:'Encanto,Protección,Bomba Ácida,Abrecaminos,Imagen,Hoja Mágica,Carga Tóxica,Aguante,Día Soleado,Semilladora,Sonámbulo,Bomba Germen,Hierba Lazo,Descanso,Danza Espada,Sustituto,Gigadrenado,Energibola,Refuerzo,Campo de Hierba,Bomba Lodo,Lluevehojas,Rayo Solar,Tóxico,Fitoimpulso'}};
+
+/* ---- carga diferida de los datos ---- */
+const LD={};
+const load=(f,g)=>window[g]?Promise.resolve():LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+VER;s.onload=()=>ok();s.onerror=()=>{delete LD[f];s.remove();no(new Error(f))};document.head.appendChild(s)}));
+
+/* ---- ficha: valores fijos derivados de u + ediciones del DM (p.x) ---- */
+function rng(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+ let a=h>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0}}
+const hex4=x=>x>>>0;
+function key(p){const k=String(pi(p));return (window.PKD&&PKD.s[k])||FK[k]?k:String(p.i)}
+function sheet(p,owner){
+ const r=rng('ficha|'+p.u),x=p.x||{};
+ const ec=hex4(r()),pid=hex4(r()),iv=[0,0,0,0,0,0].map(()=>r()%32),nat=r()%25,slot=r()%2?1:2,hs=r()%256,ws=r()%256,sc=r()%256;
+ const ot=(x.ot||owner||'DM').slice(0,12),t=rng('ot|'+ot.toLowerCase()),id32=t();
+ return {ec,pid,iv:x.iv||iv,ev:x.ev||[0,0,0,0,0,0],nat:x.nat!=null?x.nat:nat,slot:x.ab||slot,sh:!!x.sh,hs,ws,sc,ball:x.ball||4,
+  ot,tid:id32&0xffff,sid:id32>>>16,date:x.date||'2026-12-25',lv:Math.min(100,Math.max(1,lv(p)*5)),gen:gen(p),mv:x.mv||null,dm:x.dm||null,tera:x.tera!=null?x.tera:null}}
+const spOf=k=>FK[k]||PKD.s[k];
+function defMoves(k,L){
+ if(FK[k]){const a=FK[k].lv.split(',').map(s=>s.split(':')).filter(x=>+x[0]<=L).map(x=>x[1]);return [...new Set(a)].slice(-4)}
+ const a=PKD.s[k].l.filter(x=>x[0]<=L).map(x=>x[1]).filter(m=>PKD.m[m]);return [...new Set(a)].slice(-4)}
+const movesOf=(k,f)=>{const L=f.mv&&f.mv.filter(m=>FK[k]?typeof m=='string':PKD.m[m]);return L&&L.length?L:defMoves(k,f.lv)};
+function statsOf(k,f){const b=spOf(k).b,L=f.lv,up=Math.floor(f.nat/5),dn=f.nat%5,ORD=[1,2,5,3,4];
+ return b.map((B,i)=>{const core=Math.floor((2*B+f.iv[i]+Math.floor(f.ev[i]/4))*L/100);
+  if(i==0)return B==1?1:core+L+10;
+  let m=100;if(up!=dn){if(ORD[up]==i)m=110;if(ORD[dn]==i)m=90}
+  return Math.floor((core+5)*m/100)})}
+/* habilidad: 1, 2 u 3 (oculta) */
+function abil(k,f){const S=spOf(k);
+ if(FK[k]){const h=f.slot==3&&S.ha;const n=h?S.ha:S.ab[0];return {n,h:!!h}}
+ const id=S.a[f.slot==3?2:f.slot-1];return {n:PKD.a[id]||'—',id,h:f.slot==3}}
+
+/* ---- exportación PK9 (344 bytes) ---- */
+const ORDER=[[0,1,2,3],[0,1,3,2],[0,2,1,3],[0,3,1,2],[0,2,3,1],[0,3,2,1],[1,0,2,3],[1,0,3,2],[2,0,1,3],[3,0,1,2],[2,0,3,1],[3,0,2,1],[1,2,0,3],[1,3,0,2],[2,1,0,3],[3,1,0,2],[2,3,0,1],[3,2,0,1],[1,2,3,0],[1,3,2,0],[2,1,3,0],[3,1,2,0],[2,3,1,0],[3,2,1,0]];
+function why(p){const k=key(p);if(FK[k])return 'Es un fakemon: no existe en los videojuegos.';const S=PKD.s[k];
+ if(!S)return 'No hay datos de esta forma.';if(!S.sv)return 'Esta especie o forma no está en Escarlata/Púrpura.';return ''}
+function crypt(d,from,to,seed){let s=seed>>>0;for(let o=from;o<to;o+=2){s=(Math.imul(0x41C64E6D,s)+0x6073)>>>0;d[o]^=(s>>>16)&255;d[o+1]^=(s>>>24)&255}}
+function pk9(p,owner){
+ if(why(p))throw new Error(why(p));
+ const k=key(p),S=PKD.s[k],f=sheet(p,owner),d=new Uint8Array(344),v=new DataView(d.buffer);
+ const u8=(o,x)=>d[o]=x,u16=(o,x)=>v.setUint16(o,x,true),u32=(o,x)=>v.setUint32(o,x>>>0,true);
+ const str=(o,s)=>{[...s].slice(0,12).forEach((c,i)=>u16(o+i*2,c.charCodeAt(0)))};
+ /* PID coherente con la marca shiny */
+ let pid=f.pid;const xr=(((pid>>>16)^(pid&0xffff)^f.tid^f.sid)>>>0);
+ if(f.sh)pid=((((f.tid^f.sid^(pid&0xffff))&0xffff)<<16)|(pid&0xffff))>>>0;
+ else if(xr<16)pid=(pid^0x10000000)>>>0;
+ const nick=(p.k||'').trim(),name=nick||S.n;
+ const ab=abil(k,f),mv=movesOf(k,f),st=statsOf(k,f);
+ u32(0,f.ec);u16(8,S.i);u16(0x0C,f.tid);u16(0x0E,f.sid);u32(0x10,PKD.x[S.x][f.lv-1]);
+ u16(0x14,ab.id);u8(0x16,f.slot==3?4:f.slot);u32(0x1C,pid);u8(0x20,f.nat);u8(0x21,f.nat);
+ /* género: respeta el de la web salvo que la especie no lo permita */
+ const g=S.g==255?2:S.g==254?1:S.g==0?0:f.gen=='F'?1:0;
+ u8(0x22,g<<1);u8(0x24,S.f);
+ const sw=a=>[a[0],a[1],a[2],a[5],a[3],a[4]];
+ sw(f.ev).forEach((e,i)=>u8(0x26+i,e));
+ u8(0x48,f.hs);u8(0x49,f.ws);u8(0x4A,f.sc);
+ str(0x58,name);
+ mv.forEach((m,i)=>{u16(0x72+i*2,m);u8(0x7A+i,PKD.m[m][5])});
+ u16(0x8A,st[0]);
+ let iv=0;sw(f.iv).forEach((n,i)=>iv+=n*Math.pow(2,5*i));if(nick)iv+=Math.pow(2,31);u32(0x8C,iv);
+ u8(0x94,f.tera!=null?f.tera:TID.indexOf(S.t[0]));u8(0x95,19);
+ u8(0xCE,50);u8(0xD4,0xFF);u8(0xD5,7);
+ str(0xF8,f.ot);u8(0x112,S.fr);
+ const [Y,M,D2]=f.date.split('-').map(Number);u8(0x11C,Y-2000);u8(0x11D,M);u8(0x11E,D2);
+ u8(0x11F,f.lv);u16(0x122,6);u8(0x124,f.ball);u8(0x125,f.lv);
+ u8(0x148,f.lv);[st[0],st[1],st[2],st[5],st[3],st[4]].forEach((s,i)=>u16(0x14A+i*2,s));
+ let sum=0;for(let o=8;o<328;o+=2)sum=(sum+v.getUint16(o,true))&0xffff;u16(6,sum);
+ /* barajado de bloques y cifrado */
+ const plain=d.slice(8,328),o=ORDER[((f.ec>>>13)&31)%24];
+ for(let i=0;i<4;i++)d.set(plain.subarray(i*80,i*80+80),8+o[i]*80);
+ crypt(d,8,328,f.ec);crypt(d,328,344,f.ec);
+ return d}
+
+/* ---- interfaz ---- */
+let V=null; /* {list, i, owner, di (índice del entrenador en el DM) , mode, edit} */
+const css=`#pkf{position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+#pkf .w{max-width:600px;margin:auto;padding:10px 12px 90px}
+#pkf .hd{border-radius:12px;color:#fff;padding:10px;text-shadow:0 1px 2px #0007;position:relative;overflow:hidden}
+#pkf .hd .r{display:flex;align-items:center;gap:8px}#pkf .hd .r b{flex:1;font-size:19px}
+#pkf .art{display:flex;justify-content:center;align-items:center;height:210px}#pkf .art img{max-height:210px;max-width:100%}
+#pkf .art img.px{height:150px;image-rendering:pixelated}
+#pkf .tag{border:2px solid #fff;border-radius:6px;padding:1px 7px;font-size:12px}
+#pkf .ty{display:inline-block;color:#fff;border-radius:6px;padding:4px 16px;font-size:14px;margin-right:4px}
+#pkf .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+#pkf .mv{display:flex;align-items:center;gap:8px;border-radius:20px;border:1px solid var(--bd);padding:3px 12px 3px 3px;margin:6px 0;background:#fff}
+#pkf .mv i{font-style:normal;color:#fff;border-radius:16px;padding:5px 8px;font-size:11px;min-width:72px;text-align:center}
+#pkf .mv span{flex:1;font-size:14px}
+#pkf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+#pkf .pill{border:1px solid var(--bd);border-radius:20px;padding:7px;background:#fff;font-size:14px}
+#pkf .g2{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px}
+#pkf .six{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font-size:12px}
+#pkf .six input{text-align:center;padding:6px 0}
+#pkf .six div{border:1px solid var(--bd);border-radius:8px;padding:4px 0;background:#fff}#pkf .six b{display:block;font-size:17px}
+#pkf .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;gap:8px;padding:6px}
+#pkf p{margin:8px 0}`;
+function ui(){if(g('pkf'))return g('pkf');const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+ const e=document.createElement('div');e.id='pkf';document.body.appendChild(e);return e}
+function close(){const e=g('pkf');if(e)e.remove();document.body.style.overflow='';V=null}
+function art(p,k,sh){
+ if(FK[k])return `<img class="px" src="images/formas/${k}.${k=='43par'?'PNG':'png'}" alt="">`;
+ const F=FORM[k],id=F?F[0]:p.i,u=PA+'other/home/'+(sh?'shiny/':'')+id+'.png';
+ return `<img src="${u}" alt="" onerror="this.onerror=null;this.className='px';this.src='${PA}${sh?'shiny/':''}${id}.png'">`}
+const tb=t=>`<span class="ty" style="background:${TCO[t]||'#888'}">${TES[t]||t}</span>`;
+function radar(st){const cx=130,cy=105,R=62,max=Math.max(100,...st),
+ ORD=[0,1,2,5,4,3],pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]},
+ poly=f=>ORD.map((_,i)=>pt(i,f(i)).map(n=>n.toFixed(1)).join(',')).join(' ');
+ return `<svg viewBox="0 0 260 215" style="width:100%;max-width:340px;display:block;margin:auto">
+ <polygon points="${poly(()=>1)}" fill="none" stroke="#3ab0a0" stroke-width="2"/>${ORD.map((_,i)=>{const q=pt(i,1);return `<line x1="${cx}" y1="${cy}" x2="${q[0]}" y2="${q[1]}" stroke="#3ab0a0" stroke-opacity=".4"/>`}).join('')}
+ <polygon points="${poly(i=>Math.max(.08,st[ORD[i]]/max))}" fill="#3b7ddd" fill-opacity=".8"/>
+ ${ORD.map((s,i)=>{const q=pt(i,1.38),x=q[0],y=q[1];return `<text x="${x}" y="${y-2}" text-anchor="middle" font-size="12" fill="#178a7c">${SN[s]}</text><text x="${x}" y="${y+13}" text-anchor="middle" font-size="13" fill="currentColor">${st[s]}</text>`}).join('')}</svg>`}
+function mvInfo(k,m){
+ if(FK[k]){const s=(FK[k].sig||[]).find(x=>x[0]==m);if(s)return {n:m,t:s[1],s:s[2]};const id=byName(m);return id?mvInfo('0',id):{n:m,t:null,s:''}}
+ const M=PKD.m[m];return {n:M[0],t:M[1],s:(M[2]==1?'Estado':M[2]==2?'Físico':'Especial')+(M[3]?' · '+M[3]:'')+' · PP '+M[5]}}
+let BN=null;const byName=n=>{if(!BN){BN={};for(const i in PKD.m)BN[PKD.m[i][0].toLowerCase()]=+i}const q=n.toLowerCase();return BN[{'látigo':'agitacola','imagen':'doble equipo'}[q]||q]};
+const mvRow=o=>`<div class="mv"><i style="background:${TCO[o.t]||'#888'}">${TES[o.t]||'—'}</i><span>${esc(o.n)}<br><small>${esc(o.s||'')}</small></span></div>`;
+
+function videojuego(p,k,f){const S=spOf(k),st=statsOf(k,f),ab=abil(k,f),id=String((f.sid*65536+f.tid)%1000000).padStart(6,'0'),w=why(p);
+ return `<div class="card">${radar(st)}${movesOf(k,f).map(m=>mvRow(mvInfo(k,m))).join('')||'<small>Sin movimientos.</small>'}
+ <div class="two"><div><small>Habilidad</small><div class="pill">${esc(ab.n)}${ab.h?' (oculta)':''}</div></div><div><small>Naturaleza</small><div class="pill">${NAT[f.nat]}</div></div></div>
+ ${FK[k]&&S.abd&&S.abd[ab.n]?`<p><small>${esc(S.abd[ab.n])}</small></p>`:''}
+ <div class="two" style="margin-top:8px"><div class="pill"><small>EO</small> ${esc(f.ot)}</div><div class="pill"><small>N.º ID</small> ${id}</div>
+ <div class="pill"><small>Altura</small> ${(S.h/10).toFixed(1)} m</div><div class="pill"><small>Peso</small> ${(S.w/10).toFixed(1)} kg</div>
+ <div class="pill"><small>Ball</small> ${(BALL.find(b=>b[0]==f.ball)||['',''])[1]}</div><div class="pill"><small>Teratipo</small> ${TES[TID[f.tera!=null?f.tera:TID.indexOf(S.t[0])]]}</div></div>
+ <p><small>IVs</small></p><div class="six">${f.iv.map((n,i)=>`<div>${SN[i]}<b>${n}</b></div>`).join('')}</div>
+ <p><small>EVs</small></p><div class="six">${f.ev.map((n,i)=>`<div>${SN[i]}<b>${n}</b></div>`).join('')}</div>
+ ${FK[k]&&S.sig?'<p><b>Movimientos característicos</b></p>'+S.sig.map(s=>mvRow({n:s[0],t:s[1],s:s[2]})+`<small>${esc(s[3])}</small>`).join(''):''}
+ <hr>${w?`<small>No se puede exportar. ${w}</small>`:`<button class="b" onclick="PKF.export()">⬇ Exportar .pk9</button><br><small>Para Escarlata/Púrpura. Hace falta PKHeX y una consola modificada; editar partidas puede acabar en baneo online y HOME puede rechazarlo.</small>`}</div>`}
+
+const SKN={acrobatics:'Acrobacias','animal-handling':'Trato con animales',arcana:'Arcanos',athletics:'Atletismo',deception:'Engaño',history:'Historia',insight:'Perspicacia',intimidation:'Intimidación',investigation:'Investigación',medicine:'Medicina',nature:'Naturaleza',perception:'Percepción',performance:'Interpretación',persuasion:'Persuasión',religion:'Religión','sleight-of-hand':'Juego de manos',stealth:'Sigilo',survival:'Supervivencia'};
+const AT={str:'FUE',dex:'DES',con:'CON',int:'INT',wis:'SAB',cha:'CAR'},SPD={walking:'a pie',flying:'volando',swimming:'nadando',climbing:'trepando',burrowing:'excavando',hover:'flotando',hovering:'flotando'};
+const dnd5=k=>{if(!window.P5E||FK[k])return null;return P5E.s[(PKD.s[k]||{}).d]};
+function dndLearn(d,L){const o=[];Object.entries(d.mv).forEach(([q,a])=>{if(q=='start')o.push(...a);else if(q.startsWith('level')&&+q.slice(5)<=L)o.push(...a)});return [...new Set(o)].filter(m=>P5E.m[m])}
+function dndCard(m){const M=P5E.m[m];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary><span class="ty" style="background:${TCO[M[1]]||'#888'};padding:2px 8px;font-size:11px">${TES[M[1]]||M[1]}</span> ${esc(M[0])} <small>PP ${M[4]}</small></summary><small>${esc((M[2]||[]).join?(M[2]||[]).map(a=>AT[a]||a).join('/'):M[2])} · ${esc(M[3]||'')} · ${esc(M[5]||'')}<br>${esc(M[6])}</small></details>`}
+function dnd(p,k,f){
+ if(FK[k])return `<div class="card">${FAKE[k]?`<p>La ficha DND de este fakemon está en poke5e.</p><button class="b" onclick="window.open('https://poke5e.app/fakemon?id=${FAKE[k]}','_blank','noopener')">Abrir ficha DND</button>`:'<p>Este fakemon todavía no tiene ficha DND.</p>'}</div>`;
+ const d=dnd5(k);if(!d)return '<div class="card">poke5e no tiene datos de esta forma.</div>';
+ const L=lv(p),mine=(f.dm||[]).filter(m=>P5E.m[m]),learn=dndLearn(d,L),
+  abn=d.ab.map(([id,h])=>{const a=P5E.a[id]||[id,''];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary>${esc(a[0])}${h?' <small>(oculta)</small>':''}</summary><small>${esc(a[1])}</small></details>`}).join('');
+ return `<div class="card"><div class="six" style="grid-template-columns:repeat(3,1fr)"><div>CA<b>${d.ac}</b></div><div>PG base<b>${d.hp}</b></div><div>Dado golpe<b>${d.hd}</b></div></div>
+ <p><small>Nivel mínimo ${d.ml} · SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
+ <div class="six">${d.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${n>=10?'+':''}${Math.floor((n-10)/2)}</small></div>`).join('')}</div>
+ <p><small>Salvaciones:</small> ${d.sv.map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${d.sk.map(a=>SKN[a]||a).join(', ')||'—'}</p>
+ <p><b>Habilidad</b></p>${abn}
+ ${mine.length?'<p><b>Sus movimientos</b></p>'+mine.map(dndCard).join(''):''}
+ <p><b>${mine.length?'Puede aprender':'Movimientos'} hasta el nivel ${L}</b></p>${learn.map(dndCard).join('')}</div>`}
+
+/* ---- editor (solo DM) ---- */
+function editor(p,k,f){
+ const S=spOf(k),fk=!!FK[k],cur=movesOf(k,f);
+ let mo;if(fk)mo=[...new Set(S.lv.split(',').map(s=>s.split(':')[1]).concat(S.mt.split(',')))].map(n=>[n,n]);
+ else mo=S.m.filter(m=>PKD.m[m]).map(m=>[m,PKD.m[m][0]]);
+ mo.sort((a,b)=>a[1].localeCompare(b[1],'es'));
+ const sel=(id,list,v,empty)=>`<select id="${id}">${empty?'<option value="">—</option>':''}${list.map(([a,b])=>`<option value="${esc(a)}" ${String(a)==String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ const abs=fk?[[1,S.ab[0]]].concat(S.ha?[[3,S.ha+' (oculta)']]:[]):[[1,PKD.a[S.a[0]]]].concat(S.a[1]!=S.a[0]?[[2,PKD.a[S.a[1]]]]:[]).concat(S.a[2]!=S.a[0]?[[3,PKD.a[S.a[2]]+' (oculta)']]:[]);
+ const d=dnd5(k),dl=d?[...new Set(Object.values(d.mv).flat())].filter(m=>P5E.m[m]).map(m=>[m,P5E.m[m][0]]).sort((a,b)=>a[1].localeCompare(b[1],'es')):[];
+ const six=(id,a,max)=>`<div class="six">${a.map((n,i)=>`<label>${SN[i]}<input id="${id}${i}" type="number" min="0" max="${max}" value="${n}"></label>`).join('')}</div>`;
+ return `<div class="card"><b>Editar ficha</b>
+ <p><label><input type="checkbox" id="e_sh" style="width:auto" ${f.sh?'checked':''}> Shiny</label></p>
+ <div class="two"><div><small>Naturaleza</small>${sel('e_nat',NAT.map((n,i)=>[i,n]),f.nat)}</div><div><small>Habilidad</small>${sel('e_ab',abs,f.slot)}</div>
+ <div><small>Entrenador original</small><input id="e_ot" maxlength="12" value="${esc(f.ot)}"></div><div><small>Ball</small>${sel('e_ball',BALL,f.ball)}</div>
+ <div><small>Teratipo</small>${sel('e_tera',TID.map((t,i)=>[i,TES[t]]),f.tera!=null?f.tera:TID.indexOf(S.t[0]))}</div><div><small>Fecha de captura</small><input id="e_date" type="date" value="${f.date}"></div></div>
+ <p><small>IVs (0-31)</small></p>${six('e_iv',f.iv,31)}<p><small>EVs (máx. 252 cada uno, 510 en total)</small></p>${six('e_ev',f.ev,252)}
+ <p><small>Movimientos (videojuego)</small></p>${[0,1,2,3].map(i=>sel('e_mv'+i,mo,cur[i]==null?'':cur[i],true)).join('')}
+ ${dl.length?'<p><small>Movimientos (DND)</small></p>'+[0,1,2,3,4].map(i=>sel('e_dm'+i,dl,(f.dm||[])[i]||'',true)).join(''):''}
+ <p id="e_msg" style="color:#c33"></p><button class="b" onclick="PKF.save()">Guardar</button><button class="b" onclick="PKF.edit(0)">Cancelar</button><button class="b red" onclick="PKF.reset()">Volver a los automáticos</button></div>`}
+function live(){if(V.di!=null)V.list=D.players[pls()[V.di]];return V.list[V.i]}
+function save(){
+ const p=live(),k=key(p),val=id=>(g(id)||{}).value||'';
+ const n=(id,max)=>Math.min(max,Math.max(0,Math.round(+val(id)||0)));
+ const iv=[0,1,2,3,4,5].map(i=>n('e_iv'+i,31)),ev=[0,1,2,3,4,5].map(i=>n('e_ev'+i,252));
+ if(ev.reduce((a,b)=>a+b)>510){g('e_msg').textContent='Los EVs suman más de 510.';return}
+ const mv=[...new Set([0,1,2,3].map(i=>val('e_mv'+i)).filter(Boolean).map(m=>FK[k]?m:+m))];
+ const dm=[...new Set([0,1,2,3,4].map(i=>val('e_dm'+i)).filter(Boolean))];
+ const x={iv,ev,nat:+val('e_nat'),ab:+val('e_ab'),sh:g('e_sh').checked?1:0,ot:val('e_ot').trim()||V.owner,ball:+val('e_ball'),tera:+val('e_tera'),date:val('e_date')||'2026-12-25'};
+ if(mv.length)x.mv=mv;if(dm.length)x.dm=dm;
+ p.x=x;sv();V.edit=false;draw();if(cur=='dm')window.dm()}
+function reset(){const p=live();if(!confirm('¿Quitar tus cambios de esta ficha? El Pokémon no se borra.'))return;delete p.x;sv();V.edit=false;draw()}
+
+function draw(){
+ if(!V)return;const e=ui(),p=V.list[V.i];if(!p)return close();
+ const k=key(p),S=spOf(k),f=sheet(p,V.owner),c=TCO[S.t[0]],c2=TCO[S.t[1]||S.t[0]],top=e.scrollTop;
+ e.innerHTML=`<div class="w"><div class="hd" style="background:linear-gradient(160deg,${c},${c2})"><div class="r"><button class="b" onclick="PKF.close()">✕</button><b>${esc(p.k||nm(p))}</b><span>Nv. ${V.mode?lv(p):f.lv}</span><span class="tag">ES</span><span style="font-size:22px">${f.sh?'★':'☆'}</span></div><div class="art">${art(p,k,f.sh)}</div></div>
+ <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div></div>
+ ${V.edit?editor(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
+ ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${V.mode?dnd(p,k,f):videojuego(p,k,f)}`}
+ </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶</button></div>`;
+ e.scrollTop=top}
+async function open(list,i,owner,di){
+ const e=ui();document.body.style.overflow='hidden';V={list,i,owner,di,mode:0,edit:false};
+ e.innerHTML='<div class="w"><div class="card">Cargando datos…</div></div>';
+ try{await load('pkdata.js','PKD')}catch(x){e.innerHTML='<div class="w"><div class="card">No se han podido cargar los datos (falta pkdata.js o no hay conexión).<br><button class="b" onclick="PKF.close()">Cerrar</button></div></div>';return}
+ if(V)draw()}
+async function mode(m){if(!V)return;if(m&&!window.P5E){try{await load('pk5e.js','P5E')}catch(x){alert('No se ha podido cargar pk5e.js');return}}if(V){V.mode=m;draw()}}
+async function edit(on){if(on){try{await load('pk5e.js','P5E')}catch(x){}}if(V){V.edit=!!on;draw();g('pkf').scrollTop=0}}
+function step(d){V.i+=d;V.edit=false;draw()}
+function exp(){const p=V.list[V.i];let d;try{d=pk9(p,V.owner)}catch(x){alert(x.message);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/octet-stream'}));
+ a.download=String(p.i).padStart(4,'0')+' - '+(p.k||base(p)).replace(/[^\p{L}\p{N} _-]/gu,'')+'.pk9';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+window.PKF={open,close,mode,edit,step,save,reset,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
+})();
