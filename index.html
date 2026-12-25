@@ -309,8 +309,9 @@ const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq
 const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
- $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
+ $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span>${S.player&&gp()?'<button class="hdg" id="syd" onclick="syncTap()" style="margin-right:6px;font-weight:bold"></button>':''}<button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
   `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}${x=='pk'?' ↗':''}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
+syncDot();
  $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('');ntDots()}
 // colores de fondo según el tipo del Pokémon del Recreo
 const TYC={normal:['#c8c0a8','#f1eee4','repeating-linear-gradient(45deg,#ffffff33 0 10px,transparent 10px 20px)'],
@@ -339,9 +340,16 @@ const TYM={fire:'<path d="M24 6c4 8 10 11 10 20a10 10 0 0 1-20 0c0-5 3-7 4-11 2 
 function tyBg(t){const a=TYC[t];if(!a)return '';const m=TYM[t]||'',svg=`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><g fill="#fff" opacity=".38"><g transform="translate(4,4) scale(.8)">${m}</g><g transform="translate(52,52) scale(.8) rotate(8 24 24)">${m}</g></g></svg>`;
  return "url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"') 0 0/84px 84px,linear-gradient(170deg,"+a[0]+" 0%,"+a[1]+" 70%,"+a[1]+" 100%)"}
 function typeBg(){const el=g('tbg');if(!el)return;const t=sty().tp;el.style.background=t&&TYC[t]?tyBg(t):''}
+const TORD=CATS.flatMap(c=>c[3]);
+const slDir=(a,b)=>{const i=TORD.indexOf(a),j=TORD.indexOf(b);return i<0||j<0||i==j?0:j>i?1:-1};
+function slide(els,dir){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.body.style.overflowX='clip';
+ els.forEach(e=>e&&e.animate&&e.animate([{transform:'translateX('+dir*48+'px)',opacity:0},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'}))}
+/* subpestañas: se desliza lo que hay debajo de la barra */
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.lgt button');if(!b)return;const bar=b.parentNode,l=[...bar.children],from=l.findIndex(x=>x.classList.contains('on')),to=l.indexOf(b),box=bar.parentNode.id;
+ if(from<0||from==to||!box)return;setTimeout(()=>{const nb=document.querySelector('#'+box+' .lgt');if(!nb)return;const els=[];for(let e=nb.nextElementSibling;e;e=e.nextElementSibling)els.push(e);slide(els,to>from?1:-1)},0)},true);
 function go(t){if(window.SL&&SL.run)slSettle();if(t=='pk'){window.open('https://poke5e.app/pokemon','_blank','noopener');return}
- clearInterval(tmr);GM=null;DIO=null;cur=t;hdr(t);
- ({rec,caj,eq,eg,mis,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg()}
+ clearInterval(tmr);GM=null;DIO=null;const dir=slDir(cur,t);cur=t;hdr(t);
+ ({rec,caj,eq,eg,mis,jue,cas,est,bol,tie,coc,ent,dm,log:logr,amg})[t]();typeBg();if(dir)slide([$('#v')],dir)}
 const TI={cas:'it:coin-case',rec:'recreo',caj:'cajas',eq:'equipo1',eg:'encargos',mis:'it:town-map',jue:'juegos',est:'estilos',bol:'bolsa',tie:'tienda',coc:'it:berry-juice',pk:'pokedex',ent:'entrenador',dm:'dm'},TIOK={};
 const cand=n=>n=='pokedex'?['pokedex','Pokedex','pokédex','Pokédex']:[...new Set([n,n[0].toUpperCase()+n.slice(1),n.toUpperCase()])];
 // recorta el borde transparente para que todos los iconos ocupen lo mismo
@@ -594,7 +602,7 @@ let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
 const JG=[['pc','PokeChess','','Ajedrez Pokémon con reyes con habilidad y gacha de fichas.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
 let PCL=null;
-function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=9';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
+function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=10';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
@@ -1052,38 +1060,101 @@ const ghH=c=>({Authorization:'Bearer '+c.t,Accept:'application/vnd.github+json'}
 const slugOf=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const slug=()=>slugOf(S.player);
 const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
-function touch(){achCheck();S.ts=Date.now();wr('p5d',S);pushP();hmny()}
+function touch(){achCheck();S.ts=Date.now();S._dirty=1;wr('p5d',S);pushP();hmny();syncDot()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own),camp:Object.assign({},a.camp,b.camp)};['w','l','d','bf','bn','bd','ce','cs','xmas'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
+/* Fusión dato por dato: se compara lo de este dispositivo y lo de la nube con lo último que ambos compartían (S._base) */
+const BF=['st','b','pets','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq'];
+const bPick=o=>{const r={};BF.concat(['pc','soc']).forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return JSON.parse(JSON.stringify(r))};
+const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v=='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v===undefined?null:v);
+const eqv=(a,b)=>canon(a)===canon(b);
+const isObj=v=>v&&typeof v=='object'&&!Array.isArray(v);
+function m3List(b,l,r,mine){const k=x=>x&&typeof x=='object'?String(x.id||x.u||canon(x)):String(x),K=a=>new Set((a||[]).map(k)),B=K(b),L=K(l),R=K(r),first=mine?l||[]:r||[],second=mine?r||[]:l||[],other=mine?R:L,seen=new Set(),out=[];
+ first.forEach(x=>{const q=k(x);if(!(B.has(q)&&!other.has(q))){out.push(x);seen.add(q)}});second.forEach(x=>{const q=k(x);if(!B.has(q)&&!seen.has(q))out.push(x)});return out}
+function merge3(B,o){const mine=(S.ts||0)>=(o.ts||0);let ch=false;
+ /* si los dos aplicaron el mismo regalo o recogieron el mismo encargo, no se suman las cantidades */
+ const nw=(x,b)=>(x||[]).filter(i=>!(b||[]).includes(i)),both=(a,c)=>a.some(i=>c.includes(i));
+ const lj=S.job?S.job.t:0,rj=o.job?o.job.t:0,bj=B.job?B.job.t:0,bs=B.soc||{},ls=S.soc||{},rs=o.soc||{};
+ const dup={};let odd=false;nw(S.gr,B.gr).filter(i=>nw(o.gr,B.gr).includes(i)).forEach(id=>{const q=(window.JG||[]).find(x=>x.id==id);if(q)dup[q.k]=(dup[q.k]||0)+Math.max(1,Math.min(99,+q.q||1));else odd=true});
+ const same=odd||both(nw(ls.got,bs.got),nw(rs.got,bs.got))||(bj&&lj!==bj&&rj!==bj)||(!eqv(ls.np,bs.np)&&!eqv(rs.np,bs.np)&&!eqv(S.b,B.b)&&!eqv(o.b,B.b));
+ const add=(b,l,r,k)=>{if(eqv(l,r))return l;if(eqv(l,b))return r;if(eqv(r,b))return l;if(same)return mine?l:r;return Math.max(0,(+r||0)+(+l||0)-(+b||0)-(dup[k]||0))};
+ const pickv=(b,l,r)=>eqv(l,r)?l:eqv(l,b)?r:eqv(r,b)?l:mine?l:r;
+ const byKey=(b,l,r,fn)=>{const out={};new Set([...Object.keys(l||{}),...Object.keys(r||{})]).forEach(k=>{const v=fn((b||{})[k],(l||{})[k],(r||{})[k],k);if(v!==undefined)out[k]=v});return out};
+ for(const f of BF){const l=S[f],r=o[f],b=B[f];if(r===undefined||eqv(l,r))continue;let v;
+  if(f=='b')v=byKey(b,l,r,add);
+  else if(f=='items'){v=byKey(b,l,r,add);for(const k in v)if(!v[k])delete v[k]}
+  else if(f=='coins')v=add(b,l,r);
+  else if(f=='bw')v=bwMerge(r,l);else if(f=='dq')v=dqMerge(r,l);
+  else if(f=='gr'||f=='uses'||f=='prz'||f=='pzg')v=m3List(b,l,r,mine);
+  else if((f=='st'||f=='hold'||f=='won'||f=='ach')&&isObj(l)&&isObj(r))v=byKey(b,l,r,pickv);
+  else v=pickv(b,l,r);
+  if(!eqv(v,l)){S[f]=v===undefined?v:JSON.parse(JSON.stringify(v));ch=true}}
+ if(BF.some(f=>o[f]!==undefined&&!eqv(S[f],o[f]))){S._dirty=1;S.ts=Math.max(Date.now(),(o.ts||0)+1)}else S.ts=Math.max(S.ts||0,o.ts||0);
+ return ch}
 function merge(o){let ch=false;
- if(o.pc)S.pc=pcMerge(o.pc,S.pc);S.xm=xmMerge(o.xm,S.xm);
+ if(o.pc){const l=S.pc,b=S._base&&S._base.pc;S.pc=pcMerge(o.pc,S.pc);
+  if(l&&b){const cs=(+l.cs||0)+(+o.pc.cs||0)-(+b.cs||0);if(cs>S.pc.cs)S.pc.cs=cs}}/* gastos hechos en dos dispositivos: se suman */S.xm=xmMerge(o.xm,S.xm);S.claims=Object.assign({},o.claims||{},S.claims||{});
+ {const c=Object.assign({},S.cnt||{});for(const k in o.cnt||{})c[k]=Math.max(c[k]||0,o.cnt[k]);S.cnt=c}
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
- if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
+ if(S._pend&&(o.wids||[]).includes(S._pend.wid)){S._base=S._pend.o;S._pend=null}
+ if(S._base&&S.ts){if(merge3(S._base,o))ch=true}
+ else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
 
- applyAff(window.JR);wr('p5d',S);return ch}
+ S._base=bPick(o);applyAff(window.JR);wr('p5d',S);return ch}
 async function pullP(){
  const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return false;
  const r=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
- if(r.status==404){if(S.ts||S.et)pushP(0);return false}
+ if(r.status==404){PULLED=true;if(S.ts||S.et)pushP(0);return false}
  if(!r.ok)throw new Error('GitHub '+r.status+(r.status==401?' (token no válido o caducado)':''));
- const {o}=await readP(r),newer=(o.ts||0)<(S.ts||0)||(o.et||0)<(S.et||0)||(o.sct||0)<(S.sct||0),ch=merge(o);
- if(newer)pushP(0);
+ const {o}=await readP(r),newer=(o.ts||0)<(S.ts||0)||(o.et||0)<(S.et||0)||(o.sct||0)<(S.sct||0),ch=merge(o);PULLED=true;
+ if(newer||S._dirty)pushP(0);
  return ch}
-let ppt=null;
-function pushP(ms=4000){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;ppt=setTimeout(pushNow,ms)}
-async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;{try{
-  for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+let ppt=null,PULLED=false,CLB=false,PQ=Promise.resolve(),SYS='ok';
+const serial=fn=>{const p=PQ.then(fn,fn);PQ=p.catch(()=>{});return p};
+function syncDot(st){if(st)SYS=st;const e=$('#syd');if(!e)return;const v=SYS=='err'?['⚠','#c0392b','Sin subir: toca para reintentar']:SYS=='busy'||S._dirty?['↻','#b8860b','Guardando…']:['✔','#2e8b57','Guardado en la nube'];e.textContent=v[0];e.style.color=v[1];e.title=v[2];e.setAttribute('aria-label',v[2])}
+function syncTap(){if(SYS=='err'||S._dirty){syncDot('busy');pushNow()}else alert('✔ Todo está guardado en la nube.')}
+/* escribe en la nube recordando qué se envió, por si la respuesta se pierde */
+async function putP(c,u,sha,msg){const body=pBody(),sent=bPick(JSON.parse(decodeURIComponent(escape(atob(body))))),ts=S.ts;S._pend={wid:S._wid,o:sent};wr('p5d',S);
+ const p=await fetch(u,{method:'PUT',headers:ghH(c),body:JSON.stringify({message:msg,content:body,sha}),keepalive:body.length<60000});
+ if(p.ok){S._base=sent;S._pend=null;if(S.ts===ts)S._dirty=0;wr('p5d',S)}
+ return p}
+function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
+/* reclama un premio una sola vez por entrenador: la nube decide (la escritura con 'sha' es atómica) */
+function claimOnce(key,fn){if(CLB)return Promise.resolve(false);CLB=true;return serial(()=>claimRun(key,fn))}
+async function claimRun(key,fn){
+ try{const c=gp(),sl=slug();S.claims=S.claims||{};
+  if(!c||!c.t||!c.o||!c.r||!sl){if(S.claims[key]||fn()===false)return false;S.claims[key]=Date.now();touch();return true}
+  clearTimeout(ppt);const u=ghU(c,'progreso/'+sl+'.json');
+  for(let a=0;a<3;a++){let sha;const g=await fetch(u+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
+   if(sl!==slug())return false;
+   if(g.ok){const x=await readP(g);sha=x.sha;merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
+   PULLED=true;
+   if(S.claims[key]){pushP(0);alert('Ya lo habías reclamado en otro dispositivo.');return false}
+   const snap=JSON.stringify(S);
+   if(fn()===false){S=JSON.parse(snap);wr('p5d',S);return false}
+   S.claims[key]=Date.now();S.ts=Date.now();
+   let p;try{p=await putP(c,u,sha,'Premio de '+S.player)}catch(e){S=JSON.parse(snap);wr('p5d',S);throw e}
+   if(p.ok){achCheck();wr('p5d',S);hmny();syncDot('ok');return true}
+   S=JSON.parse(snap);wr('p5d',S);
+   if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status)}
+  throw new Error('conflicto')}
+ catch(e){alert('No se pudo confirmar con la nube, así que no se ha reclamado nada. Revisa la conexión e inténtalo otra vez.');return false}
+ finally{CLB=false}}
+function pushP(ms=900){clearTimeout(ppt);const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;ppt=setTimeout(pushNow,ms)}
+function pushNow(){return serial(pushRun)}
+async function pushRun(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)return;try{syncDot('busy');
+  const u=ghU(c,'progreso/'+sl+'.json');
+  for(let a=0;a<3;a++){let sha,ch=false;const g=await fetch(u+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
-   const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
+   PULLED=true;const p=await putP(c,u,sha,'Progreso de '+S.player);
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
-   if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
+   if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());syncDot('ok');if(S._dirty)pushP();return}
    if(p.status!=409&&p.status!=422)throw new Error('GitHub '+p.status)}
-  throw new Error('conflicto')}catch(e){pst('⚠ No se pudo guardar el progreso: '+e.message)}}}
+  throw new Error('conflicto')}catch(e){syncDot('err');pst('⚠ No se pudo guardar el progreso: '+e.message)}}
 function dl(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function ul(inp,tipo,fn,msg){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.tipo!==tipo)throw 0;fn(o)}catch(e){msg.textContent='Archivo no válido.'}};r.readAsText(f)}
 function bkp(){
@@ -1091,7 +1162,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.xm=null;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.xm=null;S.claims={};PULLED=false;S._base=null;S._pend=null;S._wids=[];S._dirty=0;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -1317,12 +1388,14 @@ function bwHtml(){const e=bwEff(),m=window.bwm;window.bwm=null;
  <div class="bwr">${bwTxt(BW[n])}</div>
  ${e.claimed?'<small>Hoy ya has reclamado tu premio. Vuelve mañana.</small>':`<button class="b" onclick="bwClaim()">Reclamar día ${n+1}</button>`}
  <br><small>Si faltas dos días seguidos, empiezas de nuevo. Solo se puede completar una vez.</small></div>`}
-function bwClaim(){const e=bwEff();if(e.done||e.claimed)return;const n=e.n,r=BW[n];S.items=S.items||{};S.b=S.b||{s:0,m:0,l:0};const got=[];
+async function bwClaim(){let msg='';
+ if(!await claimOnce('bw_'+bwDs(),()=>{const e=bwEff();if(e.done||e.claimed)return false;const n=e.n,r=BW[n];S.items=S.items||{};S.b=S.b||{s:0,m:0,l:0};const got=[];
  if(r.m){addEarn(r.m);got.push(r.m+'P')}
  if(r.b)Object.keys(r.b).forEach(k=>{S.b[k]=(S.b[k]||0)+r.b[k];got.push(bi(BER.find(x=>x[0]==k))+' ×'+r.b[k])});
  if(r.it)Object.keys(r.it).forEach(k=>{S.items[k]=(S.items[k]||0)+r.it[k];got.push(itIcon(k)+' '+esc(itName(k))+' ×'+r.it[k])});
  if(r.baby){const i=BWB[Math.floor(Math.random()*BWB.length)],k=NAMES[i-1];S.prz=(S.prz||[]).concat([{id:rnd(),i,l:1,k}]);S.pzg=(S.pzg||[]).concat([k]);got.push('¡<b>'+esc(k)+'</b> (Nv. 1)! Tu DM te lo entregará')}
- S.bw={n:n+1,last:bwDs(),done:n+1>=14?1:0};window.bwOpen=1;window.bwm='Día '+(n+1)+': '+got.join(' · ')+'.';touch('bienvenida');rec()}
+ S.bw={n:n+1,last:bwDs(),done:n+1>=14?1:0};msg='Día '+(n+1)+': '+got.join(' · ')+'.'}))return;
+ window.bwOpen=1;window.bwm=msg;if(cur=='rec')rec()}
 
 /* ===== Misiones y diario ===== */
 let MT=0,MZO=0;
@@ -1331,7 +1404,7 @@ const msMine=()=>{const o=S.mis||{ms:[],d:{}};return {l:(o.ms||[]).filter(x=>!x.
 const msRew=x=>{const a=[];if(x.m)a.push(x.m+'P');if(x.k)a.push(itIcon(x.k)+' '+esc(itName(x.k))+' ×'+(x.q||1));return a.join(' · ')};
 function msNotify(){const {l,d}=msMine();S.msn=S.msn||[];l.forEach(x=>{if(!S.msn.includes(x.id)){S.msn.push(x.id);if(!d[x.id])(S.nt=S.nt||[]).push({ms:1,x:x.t})}})}
 function mis(){dqInit();const {l,d}=msMine(),act=l.filter(x=>!d[x.id]);xmInit();if(MT==3&&!xmOn())MT=0;let h=bagTabs(['Diarias'+(dqReady()?' •':''),'Generales ('+act.length+')','Diario'].concat(xmOn()&&S.player?['🎄 Navidad'+(xmReady()?' •':'')]:[]),MT,'misT');
- if(MT==3&&S.xm)h+=xmHtml();else if(MT==0)h+=dqHtml();else if(MT==1)h+=act.length?act.map(x=>`<div class="card"><b>${esc(x.t)}</b><div style="white-space:pre-wrap">${esc(x.d||'')}</div>${msRew(x)?`<small>Recompensa: ${msRew(x)}</small>`:''}${(x.h||[]).length?`<div style="margin-top:6px"><b>Pistas</b>${x.h.map(c=>`<div class="nt"><span>${esc(c.x)} <small>${msDt(c.t)}</small></span></div>`).join('')}</div>`:''}</div>`).join(''):'<div class="card"><small>No tienes misiones activas.</small></div>';
+ if(MT==3){if(xmInit())h+=xmHtml();else{h+='<div class="card"><small>Sincronizando tu cuenta…</small></div>';pullP().then(()=>{if(cur=='mis'&&MT==3&&PULLED)mis()}).catch(()=>{})}}else if(MT==0)h+=dqHtml();else if(MT==1)h+=act.length?act.map(x=>`<div class="card"><b>${esc(x.t)}</b><div style="white-space:pre-wrap">${esc(x.d||'')}</div>${msRew(x)?`<small>Recompensa: ${msRew(x)}</small>`:''}${(x.h||[]).length?`<div style="margin-top:6px"><b>Pistas</b>${x.h.map(c=>`<div class="nt"><span>${esc(c.x)} <small>${msDt(c.t)}</small></span></div>`).join('')}</div>`:''}</div>`).join(''):'<div class="card"><small>No tienes misiones activas.</small></div>';
  else{const en=[];l.forEach(x=>{en.push({t:x.ts||0,x:'Nueva misión: <b>'+esc(x.t)+'</b>'});(x.h||[]).forEach(c=>en.push({t:c.t,x:'Pista de <b>'+esc(x.t)+'</b>: '+esc(c.x)}));if(d[x.id])en.push({t:d[x.id],x:'Misión completada: <b>'+esc(x.t)+'</b>'+(msRew(x)?' · '+msRew(x):'')})});
   en.sort((a,b)=>b.t-a.t);h+=en.length?`<div class="card">${en.map(e=>`<div class="nt"><span>${e.x} <small>${e.t?msDt(e.t):''}</small></span></div>`).join('')}</div>`:'<div class="card"><small>Tu diario está vacío.</small></div>'}
  $('#v').innerHTML=h}
@@ -1367,8 +1440,9 @@ function dqToday(){dqInit();let h=0;for(const c of S.dq.d)h=(h*31+c.charCodeAt(0
 const dqProg=q=>Math.max(0,((S.cnt||{})[q[1]]||0)-((S.dq.b||{})[q[1]]||0));
 const dqReady=()=>{dqInit();return dqToday().some(q=>!S.dq.c.includes(q[0])&&dqProg(q)>=q[3])||(S.dq.c.length>=3&&!S.dq.c.includes('bonus'))};
 function dqGive(r){S.b=S.b||{s:0,m:0,l:0};if(r.m)addEarn(r.m);if(r.b)Object.keys(r.b).forEach(k=>S.b[k]=(S.b[k]||0)+r.b[k])}
-function dqClaim(id){dqInit();const q=dqToday().find(x=>x[0]==id);if(!q||S.dq.c.includes(id)||dqProg(q)<q[3])return;dqGive(q[4]);S.dq.c.push(id);window.dqm='Recibido: '+bwTxt(q[4]).replace(/<[^>]+>/g,' ')+'.';touch('misiondiaria');mis()}
-function dqBonus(){dqInit();const n=dqToday().filter(q=>S.dq.c.includes(q[0])).length;if(n<3||S.dq.c.includes('bonus'))return;dqGive(DQB);S.dq.c.push('bonus');touch('misiondiaria');mis()}
+async function dqClaim(id){dqInit();const q=dqToday().find(x=>x[0]==id);if(!q)return;
+ if(await claimOnce('dq_'+bwDs()+'_'+id,()=>{dqInit();if(S.dq.c.includes(id)||dqProg(q)<q[3])return false;dqGive(q[4]);S.dq.c.push(id)}))window.dqm='Recibido: '+bwTxt(q[4]).replace(/<[^>]+>/g,' ')+'.';if(cur=='mis')mis()}
+async function dqBonus(){await claimOnce('dq_'+bwDs()+'_bonus',()=>{dqInit();const n=dqToday().filter(q=>S.dq.c.includes(q[0])).length;if(n<3||S.dq.c.includes('bonus'))return false;dqGive(DQB);S.dq.c.push('bonus')});if(cur=='mis')mis()}
 function dqHtml(){const l=dqToday(),all=l.every(q=>S.dq.c.includes(q[0])),bo=S.dq.c.includes('bonus');
  return `<div class="card"><b>Misiones diarias</b> <small>Se renuevan cada día</small>${l.map(q=>{const p=Math.min(q[3],dqProg(q)),ok=S.dq.c.includes(q[0]);return `<div style="margin-top:10px"><div>${esc(q[2])}</div><div class="bar rbr" style="margin:4px 0"><i style="width:${p/q[3]*100}%;background:#e85a8f"></i></div><div class="bwr"><small>${p}/${q[3]}</small>${bwTxt(q[4])}${ok?'<small>✓ Reclamada</small>':p>=q[3]?`<button class="b" onclick="dqClaim('${q[0]}')">Reclamar</button>`:''}</div></div>`}).join('')}
  <div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><b>Bonus por completar las 3</b><div class="bwr">${bwTxt(DQB)}${bo?'<small>✓ Reclamado</small>':all?'<button class="b" onclick="dqBonus()">Reclamar</button>':'<small>Reclama las 3 misiones</small>'}</div></div></div>`}
@@ -1382,16 +1456,18 @@ const XMQ=[['x1','feed','Dar de comer 10 bayas a tu Pokémon',10,{b:{s:5,m:4,l:1
  ['x7','buy','Comprar 3 veces en la tienda',3,{it:{pokeball:15,curatotal:5}}],['x8','use','Usar 3 objetos de la Bolsa',3,{it:{superpocion:10,zumobayas:5}}]];
 const XMF={m:5000,it:{revivir:5,hiperpocion:8,superball:10,sweet_heart:5}};
 const xmOn=()=>{const n=Date.now();return n>=new Date(2026,11,25).getTime()&&n<new Date(2027,0,1).getTime()};
-function xmInit(){if(!xmOn()||!S.player)return null;if(!S.xm){S.xm={b:Object.assign({},S.cnt||{}),c:[]};(S.nt=S.nt||[]).push({ms:1,x:'¡Evento de Navidad hasta el 31!'});wr('p5d',S)}return S.xm}
-function xmMerge(a,b){if(!a)return b||null;if(!b)return a;const k=new Set([...Object.keys(a.b||{}),...Object.keys(b.b||{})]),o={b:{},c:[...new Set([...(a.c||[]),...(b.c||[])])]};k.forEach(x=>o.b[x]=Math.min((a.b||{})[x]||0,(b.b||{})[x]||0));return o}
+function xmInit(){if(!xmOn()||!S.player)return null;const c=gp();
+ if(!S.xm||!S.xm.t){if(c&&c.t&&!PULLED)return null;const first=!S.xm;S.xm={b:Object.assign({},S.cnt||{}),c:(S.xm&&S.xm.c)||[],t:Date.now()};if(first)(S.nt=S.nt||[]).push({ms:1,x:'¡Evento de Navidad hasta el 31!'});wr('p5d',S);pushP()}return S.xm}
+function xmMerge(a,b){if(!a)return b||null;if(!b)return a;const w=!a.t?b:!b.t?a:a.t<=b.t?a:b;const o={b:Object.assign({},w.b),c:[...new Set([...(a.c||[]),...(b.c||[])])]};if(w.t)o.t=w.t;return o}
 const xmProg=q=>Math.max(0,((S.cnt||{})[q[1]]||0)-(S.xm.b[q[1]]||0));
 const xmAll=()=>XMQ.every(q=>S.xm.c.includes(q[0]));
 const xmReady=()=>xmInit()?XMQ.filter(q=>!S.xm.c.includes(q[0])&&xmProg(q)>=q[3]).length+(xmAll()&&!S.xm.c.includes('fin')?1:0):0;
 function xmGive(r){dqGive(r);S.items=S.items||{};if(r.it)Object.keys(r.it).forEach(k=>S.items[k]=(S.items[k]||0)+r.it[k])}
 const xmTxt=r=>bwTxt(r).replace(/<\/span><span>/g,' · ').replace(/<\/?span>/g,'');
-function xmClaim(id){const q=XMQ.find(x=>x[0]==id);if(!xmInit()||!q||S.xm.c.includes(id)||xmProg(q)<q[3])return;xmGive(q[4]);S.xm.c.push(id);window.xmm='Recibido: '+xmTxt(q[4]);touch('navidad');mis()}
-function xmFinal(){if(!xmInit()||!xmAll()||S.xm.c.includes('fin'))return;xmGive(XMF);const k=NAMES[871];S.prz=(S.prz||[]).concat([{id:rnd(),i:872,l:1,k}]);S.pzg=(S.pzg||[]).concat([k]);S.xm.c.push('fin');window.xmm='¡<b>Snom</b> (Nv. 1) es tuyo! Tu DM te lo entregará. Además: '+xmTxt(XMF);touch('navidad');mis()}
-function xmHtml(){xmInit();const d=Math.ceil((new Date(2027,0,1)-Date.now())/864e5),n=XMQ.filter(q=>S.xm.c.includes(q[0])).length,fin=S.xm.c.includes('fin');
+async function xmClaim(id){const q=XMQ.find(x=>x[0]==id);if(!xmInit()||!q)return;
+ if(await claimOnce('xm_'+id,()=>{if(!xmInit()||S.xm.c.includes(id)||xmProg(q)<q[3])return false;xmGive(q[4]);S.xm.c.push(id)}))window.xmm='Recibido: '+xmTxt(q[4]);if(cur=='mis')mis()}
+async function xmFinal(){if(await claimOnce('xm_fin',()=>{if(!xmInit()||!xmAll()||S.xm.c.includes('fin'))return false;xmGive(XMF);const k=NAMES[871];S.prz=(S.prz||[]).concat([{id:rnd(),i:872,l:1,k}]);S.pzg=(S.pzg||[]).concat([k]);S.xm.c.push('fin')}))window.xmm='¡<b>Snom</b> (Nv. 1) es tuyo! Tu DM te lo entregará. Además: '+xmTxt(XMF);if(cur=='mis')mis()}
+function xmHtml(){const d=Math.ceil((new Date(2027,0,1)-Date.now())/864e5),n=XMQ.filter(q=>S.xm.c.includes(q[0])).length,fin=S.xm.c.includes('fin');
  return `${window.xmm?`<div class="card">${window.xmm}</div>`:''}<div class="card" style="text-align:center;border:2px solid #c0392b"><b>🎄 Premio final de Navidad</b><div style="line-height:0;display:flex;justify-content:center;margin:6px 0">${ic(872,2)}</div><b>Snom (Nv. 1)</b><div class="bwr" style="justify-content:center">${bwTxt(XMF)}</div><div class="bar rbr" style="margin:6px 0"><i style="width:${n/XMQ.length*100}%;background:#c0392b"></i></div><small>${n}/${XMQ.length} misiones · ${d>1?'quedan '+d+' días':'último día'}</small>${fin?'<div><small>✓ Reclamado</small></div>':xmAll()?'<div><button class="b" onclick="xmFinal()">Reclamar premio final</button></div>':''}</div>
  <div class="card"><b>Misiones del evento</b> <small>Cuenta lo que hagas desde ahora</small>${XMQ.map(q=>{const p=Math.min(q[3],xmProg(q)),ok=S.xm.c.includes(q[0]);return `<div style="margin-top:10px"><div>${esc(q[2])}</div><div class="bar rbr" style="margin:4px 0"><i style="width:${(ok?1:p/q[3])*100}%;background:#2e8b57"></i></div><div class="bwr"><small>${ok?q[3]:p}/${q[3]}</small>${bwTxt(q[4])}${ok?'<small>✓ Reclamada</small>':p>=q[3]?`<button class="b" onclick="xmClaim('${q[0]}')">Reclamar</button>`:''}</div></div>`}).join('')}</div>`}
 
@@ -1430,7 +1506,7 @@ async function dren(i){const old=pls()[i];if(!old)return;
  (D.ms||[]).forEach(m=>{if(m.to)m.to=m.to.map(x=>x===old?nn:x)});
  delete DE[old];if(OPEN[old]){OPEN[nn]=OPEN[old];delete OPEN[old];wr('p5open',OPEN)}
  sv();dm();setDs('✔ '+old+' ahora es «'+nn+'». Debe entrar con el nombre nuevo y su mismo código.'+(warn?' ('+warn+' archivo(s) de amigos no se pudieron actualizar; vuelve a intentarlo o revisa la conexión.)':''))}
-function giftApply(g){if(!(S.ts>0||!gp()))return;S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
+function giftApply(g){if(!(S.ts>0||!gp()))return;if(gp()&&!PULLED)return;/* primero la nube, luego los regalos */S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
  g.forEach(x=>{if(x&&x.id&&!S.gr.includes(x.id)){const q=Math.max(1,Math.min(99,+x.q||1));S.items=S.items||{};S.items[x.k]=(S.items[x.k]||0)+q;S.gr.push(x.id);m.push(q+' × '+itName(x.k));ch=true}});
  const keep=S.gr.filter(id=>g.some(x=>x.id==id));if(keep.length!=S.gr.length){S.gr=keep;ch=true}
  if(m.length)(S.nt=S.nt||[]).push({i:1,x:m.join(', ')});if(m.length)window.gmsg='Tu DM te ha dado: '+m.join(', ')+'.';if(ch)touch('regalo')}
@@ -1773,5 +1849,7 @@ async function logout(){if(!confirm('¿Cerrar sesión? Tu progreso está en la n
 setInterval(()=>{if(document.hidden||!S.cred||!S.player)return;socSync(true).then(r=>{if(cur=='ent'||cur=='amg')socUI()})},180000);
 setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;const b=JSON.stringify([S.roster,S.mdm]);sync().then(ok=>{if(ok&&JSON.stringify([S.roster,S.mdm])!==b&&['rec','caj','eg','bol'].includes(cur))go(cur)})},120000);
 (async()=>{let ch=false;if(S.cred)ch=await sync();try{ch=(await pullP())||ch}catch(e){pst('⚠ '+e.message)}try{ch=(await socSync(true))||ch}catch(e){}try{giftApply(window.JG)}catch(e){}if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur)})();
-document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{if(await pullP()&&['rec','caj','eg','bol'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
+const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
+addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
+document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
 </script></body></html>

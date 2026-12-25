@@ -27,7 +27,7 @@ function ENGINE(){
   rapidash:[78,'Rapidash','n',0,320,'Salta en L y pasa por encima de otras piezas.'],
   arcanine:[59,'Arcanine','n',1,370,'Salta en L, o da 1 paso en recto.'],
   dragapult:[887,'Dragapult','n',1,320,'Salto largo: 3 en una dirección y 1 de lado.'],
-  zoroark:[571,'Zoroark','n',2,380,'Salta en L y copia el movimiento de la última pieza que capturó.'],
+  zoroark:[571,'Zoroark','n',2,380,'Salta en L. Tras capturar, se mueve como la última pieza que capturó (y deja de saltar en L).'],
   raticate:[20,'Raticate','n',-1,320,'Salta en L.'],
   galvantula:[596,'Galvantula','n',-1,320,'Salta en L.'],
   tsareena:[763,'Tsareena','q',0,900,'Se mueve en recto o en diagonal las casillas que quiera.'],
@@ -80,7 +80,9 @@ function ENGINE(){
    case 'mismagius':slide(DI,3,{jump:1});break;case 'scizor':slide(DI,2);step(OR);break;case 'gengar':slide(DI,7,{ghost:1});break;
    case 'steelix':slide(OR,3);break;case 'machamp':slide(OR,7);step(DI);break;case 'gyarados':slide(OR,7,{over:1});break;
    case 'arcanine':step(KN);step(OR);break;case 'dragapult':step(LONG);break;
-   case 'zoroark':step(KN);if(p.z&&p.z!=='zoroark'&&!depth){const have=new Set(out.map(o=>o[0]));for(const o of reach(S,i,p.z,1))if(!have.has(o[0])&&o[1]===undefined){have.add(o[0]);add(o[0])}}break;
+   case 'zoroark':{/* tras capturar, se mueve SOLO como la pieza copiada */
+     if(p.z&&p.z!=='zoroark'&&!depth){const cp=reach(S,i,p.z,1);if(cp.length||SP[p.z][2]!=='p'||(y>0&&y<7))return cp}
+     step(KN);break}
    case 'gardevoir':slide(ALL,4);if(!depth&&!spec)for(let j=0;j<64;j++){const q=b[j];if(j!==i&&q&&q.c===c&&cl(q)!=='p'&&cl(q)!=='k'&&q.s!=='gardevoir')add(j,'W')}break;
    case 'salazzle':step(KN);slide(S.n[c]%2?DI:OR,7);break;
    default:if(cls==='n')step(KN);else if(cls==='b')slide(DI,7);else if(cls==='r')slide(OR,7);else if(cls==='q')slide(ALL,7);else step(ALL)}
@@ -151,7 +153,7 @@ function ENGINE(){
    case 'dragonite':for(const[dx,dy]of ALL)for(let d=2;d<=3;d++){const X=ki%8+dx*d,Y=(ki>>3)+dy*d;if(!on(X,Y))break;const j=Y*8+X;if(!b[j]||(b[j].c!==c&&!foeKing(j)&&j!==S.prt))out.push('V:'+ki+'.'+j)}break;
    case 'blissey':{const i=lastPiece(S,c);if(i<0)break;const pawn=SP[S.fall[c][i]][2]==='p',y=pawn?(c>0?6:1):(c>0?7:0);for(let x=0;x<8;x++)if(!b[y*8+x])out.push('R:'+(y*8+x));break}
    case 'mewtwo':{const all=allies.concat(ki);for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const p=all[i],q=all[j],bad=(sq,pc)=>cl(pc)==='p'&&((sq>>3)===0||(sq>>3)===7);if(b[p].s!==b[q].s&&!bad(q,b[p])&&!bad(p,b[q]))out.push('X:'+p+'.'+q)}break}
-   case 'ditto':{const seen={};for(const i of allies){const sp=b[i].s;if(cl(b[i])==='p'||sp==='zoroark'&&!b[i].z)continue;for(const[t,x]of reach(S,ki,sp,1)){if(x!==undefined||foeKing(t)||seen[t])continue;seen[t]=1;out.push('D:'+i+'.'+t)}}break}
+   case 'ditto':{const seen={};for(const i of allies){const sp=b[i].s==='zoroark'?b[i].z:b[i].s;if(cl(b[i])==='p'||!sp||SP[sp][2]==='p')continue;for(const[t,x]of reach(S,ki,sp,1)){if(x!==undefined||foeKing(t)||seen[t])continue;seen[t]=1;out.push('D:'+i+'.'+t)}}break}
    case 'kingambit':for(const i of allies){if(i===S.frz)continue;for(const[t,x]of reach(S,i)){if(x!==undefined||foeKing(t))continue;
        const n=clone(S);movePiece(n,i,t);for(const[t2,x2]of reach(n,t)){if(x2!==undefined||(n.b[t2]&&cl(n.b[t2])==='k'))continue;out.push('K:'+i+'.'+t+'.'+t2)}}}
      return out.filter(a=>{const n=apply(S,a);return !attacked(n,kingAt(n,c),-c)&&!attacked(n,kingAt(n,-c),c)})}
@@ -349,11 +351,13 @@ const back=()=>'<div class="pcrow"><button class="b" id="pcm">Volver</button></d
 const PACKS=[['Puñado de monedas','',1000,35],['Saco de monedas','¡Más popular!',2500,100],['Cofre de monedas','¡Oferta única!',6000,260],['Cámara acorazada','Mejor valor*',15000,700]];
 const ROTPRICE=400;
 const XFROM=new Date(2026,11,25).getTime(),XTO=new Date(2027,0,1).getTime(),XPRICE=1000,XCOINS=2000;
-const xmasOn=()=>{const n=Date.now();return n>=XFROM&&n<XTO&&!stats().xmas};
+const xmasOn=()=>{const n=Date.now();return n>=XFROM&&n<XTO&&!stats().xmas&&!(S.claims||{}).xmas};
 const xmasDays=()=>Math.ceil((XTO-Date.now())/864e5);
 function xmasCard(din){if(!xmasOn())return '';const d=xmasDays();
  return `<div class="card pcxm"><h3>🎄 Pack de Navidad</h3><div class="sp">${icon('regice',3.4)}</div><b>Regice, rey legendario</b> ${stars('regice')}<br><small>${SP.regice[5]} Cuesta ${cost(SP.regice[6])}.</small><div style="margin:4px 0;font-weight:bold">+ ${XCOINS} ${coin()}</div><div class="pcrow"><button class="b" id="pcxmas" ${din<XPRICE?'disabled style="opacity:.5"':''}>Comprar por ${XPRICE}P</button></div><small>Uno por jugador · ${d>1?'quedan '+d+' días':'último día'}</small></div>`}
-function buyXmas(){if(!xmasOn()||dinero()<XPRICE||!confirm('¿Comprar el Pack de Navidad por '+XPRICE+'P?'))return;addEarn(-XPRICE);const p=stats();p.xmas=1;p.ce+=XCOINS;p.own.regice=1;SHOPM='¡Regice se une a tu equipo! +'+XCOINS+' monedas.';touch('pokechess');hmny();shop()}
+async function buyXmas(){if(!xmasOn()||dinero()<XPRICE||!confirm('¿Comprar el Pack de Navidad por '+XPRICE+'P?'))return;
+ if(await claimOnce('xmas',()=>{if(!xmasOn()||dinero()<XPRICE)return false;addEarn(-XPRICE);const p=stats();p.xmas=1;p.ce+=XCOINS;p.own.regice=1}))SHOPM='¡Regice se une a tu equipo! +'+XCOINS+' monedas.';
+ if(inView()&&g('pcxmas'))shop()}
 /* tres piezas raras que cambian cada semana, iguales para todos */
 function rotation(){const l=pool(1).slice();let h=Math.floor(Date.now()/864e5/7)*2654435761%4294967296;const out=[];while(out.length<3){h=(h*1664525+1013904223)%4294967296;out.push(l.splice(Math.floor(h/4294967296*l.length),1)[0])}return out}
 function shop(){const p=stats(),din=dinero();
@@ -529,7 +533,7 @@ function board(){if(!inView())return;const c=ctx();if(!c)return menu();
  const hb=g('pchi'),on=hb.querySelector('.on');if(on)hb.scrollLeft=Math.max(0,on.offsetLeft-hb.offsetLeft-hb.clientWidth+on.offsetWidth+4);
  /* la ficha se explica debajo del tablero, sin taparlo */
  const tip=sq=>{const e=g('pcinf'),p=sq==null?null:shown[sq];if(!p){e.innerHTML='<span>Toca una pieza para ver qué hace.'+(V.sh[1]||V.sh[-1]?'<br>Escudo activo: el rey y sus vecinas están protegidos.':'')+'</span>';return}
-  let extra='';if(p.s==='zoroark')extra=p.z?' Ahora copia a '+SP[p.z][1]+'.':' Aún no ha capturado nada.';if(p.s==='salazzle')extra=' Este turno: '+(V.n[p.c]%2?'alfil':'torre')+'.';
+  let extra='';if(p.s==='zoroark')extra=p.z?' Ahora se mueve como '+SP[p.z][1]+'.':' Aún no ha capturado nada.';if(p.s==='salazzle')extra=' Este turno: '+(V.n[p.c]%2?'alfil':'torre')+'.';
   if(V.frz===sq)extra+=' ❄️ No puede moverse este turno.';if(p.f)extra+=' 🧊 Congelada: hay que gastar un turno en descongelarla.';if(V.prt===sq)extra+=' 🛡️ No se puede capturar este turno.';
   e.innerHTML=`<span><b>${SP[p.s][1]} · ${CLS[SP[p.s][2]]}</b><br>${SP[p.s][5]}${SP[p.s][6]?' Cuesta '+cost(SP[p.s][6])+'.':''}${extra}</span>`};
  tip(INFO);
