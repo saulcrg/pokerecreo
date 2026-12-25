@@ -594,7 +594,7 @@ let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
 const JG=[['pc','PokeChess','','Ajedrez Pokémon con reyes con habilidad y gacha de fichas.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
 let PCL=null;
-function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=8';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
+function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=9';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
@@ -1055,9 +1055,9 @@ const pst=t=>{window.pstt=t;const e=$('#ps');if(e)e.textContent=t};
 function touch(){achCheck();S.ts=Date.now();wr('p5d',S);pushP();hmny()}
 const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,'')))))}};
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
-function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own),camp:Object.assign({},a.camp,b.camp)};['w','l','d','bf','bn','bd','ce','cs'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
+function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own),camp:Object.assign({},a.camp,b.camp)};['w','l','d','bf','bn','bd','ce','cs','xmas'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
 function merge(o){let ch=false;
- if(o.pc)S.pc=pcMerge(o.pc,S.pc);
+ if(o.pc)S.pc=pcMerge(o.pc,S.pc);S.xm=xmMerge(o.xm,S.xm);
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
  if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
@@ -1078,7 +1078,7 @@ async function pushNow(){const c=gp(),sl=slug();if(!c||!c.t||!c.o||!c.r||!sl)ret
   for(let a=0;a<2;a++){let sha,ch=false;const g=await fetch(ghU(c,'progreso/'+sl+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
    if(sl!==slug())return;
    if(g.ok){const x=await readP(g);sha=x.sha;ch=merge(x.o)}else if(g.status!=404)throw new Error('GitHub '+g.status);
-   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
+   const body=b64(JSON.stringify({tipo:'progreso',ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));
    const p=await fetch(ghU(c,'progreso/'+sl+'.json'),{method:'PUT',headers:ghH(c),body:JSON.stringify({message:'Progreso de '+S.player,content:body,sha})});
    if(ch&&['rec','caj','eg','bol'].includes(cur))go(cur);
    if(p.ok){pst('✔ Progreso guardado a las '+new Date().toLocaleTimeString());return}
@@ -1091,7 +1091,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.xm=null;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -1330,12 +1330,12 @@ const msDt=t=>new Date(t).toLocaleDateString('es-ES',{day:'2-digit',month:'2-dig
 const msMine=()=>{const o=S.mis||{ms:[],d:{}};return {l:(o.ms||[]).filter(x=>!x.to||!x.to.length||x.to.includes(S.player)),d:o.d||{}}};
 const msRew=x=>{const a=[];if(x.m)a.push(x.m+'P');if(x.k)a.push(itIcon(x.k)+' '+esc(itName(x.k))+' ×'+(x.q||1));return a.join(' · ')};
 function msNotify(){const {l,d}=msMine();S.msn=S.msn||[];l.forEach(x=>{if(!S.msn.includes(x.id)){S.msn.push(x.id);if(!d[x.id])(S.nt=S.nt||[]).push({ms:1,x:x.t})}})}
-function mis(){dqInit();const {l,d}=msMine(),act=l.filter(x=>!d[x.id]);let h=bagTabs(['Diarias'+(dqReady()?' •':''),'Generales ('+act.length+')','Diario'],MT,'misT');
- if(MT==0)h+=dqHtml();else if(MT==1)h+=act.length?act.map(x=>`<div class="card"><b>${esc(x.t)}</b><div style="white-space:pre-wrap">${esc(x.d||'')}</div>${msRew(x)?`<small>Recompensa: ${msRew(x)}</small>`:''}${(x.h||[]).length?`<div style="margin-top:6px"><b>Pistas</b>${x.h.map(c=>`<div class="nt"><span>${esc(c.x)} <small>${msDt(c.t)}</small></span></div>`).join('')}</div>`:''}</div>`).join(''):'<div class="card"><small>No tienes misiones activas.</small></div>';
+function mis(){dqInit();const {l,d}=msMine(),act=l.filter(x=>!d[x.id]);xmInit();if(MT==3&&!xmOn())MT=0;let h=bagTabs(['Diarias'+(dqReady()?' •':''),'Generales ('+act.length+')','Diario'].concat(xmOn()&&S.player?['🎄 Navidad'+(xmReady()?' •':'')]:[]),MT,'misT');
+ if(MT==3&&S.xm)h+=xmHtml();else if(MT==0)h+=dqHtml();else if(MT==1)h+=act.length?act.map(x=>`<div class="card"><b>${esc(x.t)}</b><div style="white-space:pre-wrap">${esc(x.d||'')}</div>${msRew(x)?`<small>Recompensa: ${msRew(x)}</small>`:''}${(x.h||[]).length?`<div style="margin-top:6px"><b>Pistas</b>${x.h.map(c=>`<div class="nt"><span>${esc(c.x)} <small>${msDt(c.t)}</small></span></div>`).join('')}</div>`:''}</div>`).join(''):'<div class="card"><small>No tienes misiones activas.</small></div>';
  else{const en=[];l.forEach(x=>{en.push({t:x.ts||0,x:'Nueva misión: <b>'+esc(x.t)+'</b>'});(x.h||[]).forEach(c=>en.push({t:c.t,x:'Pista de <b>'+esc(x.t)+'</b>: '+esc(c.x)}));if(d[x.id])en.push({t:d[x.id],x:'Misión completada: <b>'+esc(x.t)+'</b>'+(msRew(x)?' · '+msRew(x):'')})});
   en.sort((a,b)=>b.t-a.t);h+=en.length?`<div class="card">${en.map(e=>`<div class="nt"><span>${e.x} <small>${e.t?msDt(e.t):''}</small></span></div>`).join('')}</div>`:'<div class="card"><small>Tu diario está vacío.</small></div>'}
  $('#v').innerHTML=h}
-function misT(i){MT=i;mis()}
+function misT(i){MT=i;window.xmm='';mis()}
 function mzHtml(){const l=D.ms||[];
  return `<div class="card"><button class="t sel ${MZO?'on':''}" onclick="MZO=!MZO;dm()" aria-expanded="${!!MZO}"><b>Misiones (${l.length})</b></button>${MZO?`
  <div style="margin-top:8px"><input id="mz_t" placeholder="Título de la misión" maxlength="80"><textarea id="mz_d" rows="3" placeholder="Descripción" style="width:100%;box-sizing:border-box"></textarea>
@@ -1372,8 +1372,28 @@ function dqBonus(){dqInit();const n=dqToday().filter(q=>S.dq.c.includes(q[0])).l
 function dqHtml(){const l=dqToday(),all=l.every(q=>S.dq.c.includes(q[0])),bo=S.dq.c.includes('bonus');
  return `<div class="card"><b>Misiones diarias</b> <small>Se renuevan cada día</small>${l.map(q=>{const p=Math.min(q[3],dqProg(q)),ok=S.dq.c.includes(q[0]);return `<div style="margin-top:10px"><div>${esc(q[2])}</div><div class="bar rbr" style="margin:4px 0"><i style="width:${p/q[3]*100}%;background:#e85a8f"></i></div><div class="bwr"><small>${p}/${q[3]}</small>${bwTxt(q[4])}${ok?'<small>✓ Reclamada</small>':p>=q[3]?`<button class="b" onclick="dqClaim('${q[0]}')">Reclamar</button>`:''}</div></div>`}).join('')}
  <div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:8px"><b>Bonus por completar las 3</b><div class="bwr">${bwTxt(DQB)}${bo?'<small>✓ Reclamado</small>':all?'<button class="b" onclick="dqBonus()">Reclamar</button>':'<small>Reclama las 3 misiones</small>'}</div></div></div>`}
-function msBtn(){dqInit();const n=dqToday().filter(q=>!S.dq.c.includes(q[0])&&dqProg(q)>=q[3]).length+((S.dq.c.length>=3&&!S.dq.c.includes('bonus'))?1:0);
- return `<button class="rbell" onclick="MT=0;go('mis')" aria-label="Misiones" style="margin-right:8px"><img src="${ITM}town-map.png" alt="">${n?`<i>${n}</i>`:''}</button>`}
+function msBtn(){dqInit();const n=dqToday().filter(q=>!S.dq.c.includes(q[0])&&dqProg(q)>=q[3]).length+((S.dq.c.length>=3&&!S.dq.c.includes('bonus'))?1:0),x=xmReady();
+ return `<button class="rbell" onclick="MT=${x?3:0};go('mis')" aria-label="Misiones" style="margin-right:8px"><img src="${ITM}town-map.png" alt="">${n+x?`<i>${n+x}</i>`:''}</button>`}
+
+/* ===== Evento de Navidad (25 al 31 de diciembre) ===== */
+const XMQ=[['x1','feed','Dar de comer 10 bayas a tu Pokémon',10,{b:{s:5,m:4,l:1}}],['x2','pet','Acariciar a tu Pokémon 15 veces',15,{m:1500,it:{sweet_heart:5,love_sweet:2}}],
+ ['x3','gam','Jugar 5 partidas en los minijuegos o PokeChess',5,{m:2000,it:{superball:8}}],['x4','enc','Completar 3 encargos',3,{m:2500,it:{revivir:4}}],
+ ['x5','cook','Cocinar 2 recetas',2,{it:{mumu:6},b:{l:3}}],['x6','gft','Enviar un regalo a un amigo',1,{m:1500,it:{hiperpocion:5}}],
+ ['x7','buy','Comprar 3 veces en la tienda',3,{it:{pokeball:15,curatotal:5}}],['x8','use','Usar 3 objetos de la Bolsa',3,{it:{superpocion:10,zumobayas:5}}]];
+const XMF={m:5000,it:{revivir:5,hiperpocion:8,superball:10,sweet_heart:5}};
+const xmOn=()=>{const n=Date.now();return n>=new Date(2026,11,25).getTime()&&n<new Date(2027,0,1).getTime()};
+function xmInit(){if(!xmOn()||!S.player)return null;if(!S.xm){S.xm={b:Object.assign({},S.cnt||{}),c:[]};(S.nt=S.nt||[]).push({ms:1,x:'¡Evento de Navidad hasta el 31!'});wr('p5d',S)}return S.xm}
+function xmMerge(a,b){if(!a)return b||null;if(!b)return a;const k=new Set([...Object.keys(a.b||{}),...Object.keys(b.b||{})]),o={b:{},c:[...new Set([...(a.c||[]),...(b.c||[])])]};k.forEach(x=>o.b[x]=Math.min((a.b||{})[x]||0,(b.b||{})[x]||0));return o}
+const xmProg=q=>Math.max(0,((S.cnt||{})[q[1]]||0)-(S.xm.b[q[1]]||0));
+const xmAll=()=>XMQ.every(q=>S.xm.c.includes(q[0]));
+const xmReady=()=>xmInit()?XMQ.filter(q=>!S.xm.c.includes(q[0])&&xmProg(q)>=q[3]).length+(xmAll()&&!S.xm.c.includes('fin')?1:0):0;
+function xmGive(r){dqGive(r);S.items=S.items||{};if(r.it)Object.keys(r.it).forEach(k=>S.items[k]=(S.items[k]||0)+r.it[k])}
+const xmTxt=r=>bwTxt(r).replace(/<\/span><span>/g,' · ').replace(/<\/?span>/g,'');
+function xmClaim(id){const q=XMQ.find(x=>x[0]==id);if(!xmInit()||!q||S.xm.c.includes(id)||xmProg(q)<q[3])return;xmGive(q[4]);S.xm.c.push(id);window.xmm='Recibido: '+xmTxt(q[4]);touch('navidad');mis()}
+function xmFinal(){if(!xmInit()||!xmAll()||S.xm.c.includes('fin'))return;xmGive(XMF);const k=NAMES[871];S.prz=(S.prz||[]).concat([{id:rnd(),i:872,l:1,k}]);S.pzg=(S.pzg||[]).concat([k]);S.xm.c.push('fin');window.xmm='¡<b>Snom</b> (Nv. 1) es tuyo! Tu DM te lo entregará. Además: '+xmTxt(XMF);touch('navidad');mis()}
+function xmHtml(){xmInit();const d=Math.ceil((new Date(2027,0,1)-Date.now())/864e5),n=XMQ.filter(q=>S.xm.c.includes(q[0])).length,fin=S.xm.c.includes('fin');
+ return `${window.xmm?`<div class="card">${window.xmm}</div>`:''}<div class="card" style="text-align:center;border:2px solid #c0392b"><b>🎄 Premio final de Navidad</b><div style="line-height:0;display:flex;justify-content:center;margin:6px 0">${ic(872,2)}</div><b>Snom (Nv. 1)</b><div class="bwr" style="justify-content:center">${bwTxt(XMF)}</div><div class="bar rbr" style="margin:6px 0"><i style="width:${n/XMQ.length*100}%;background:#c0392b"></i></div><small>${n}/${XMQ.length} misiones · ${d>1?'quedan '+d+' días':'último día'}</small>${fin?'<div><small>✓ Reclamado</small></div>':xmAll()?'<div><button class="b" onclick="xmFinal()">Reclamar premio final</button></div>':''}</div>
+ <div class="card"><b>Misiones del evento</b> <small>Cuenta lo que hagas desde ahora</small>${XMQ.map(q=>{const p=Math.min(q[3],xmProg(q)),ok=S.xm.c.includes(q[0]);return `<div style="margin-top:10px"><div>${esc(q[2])}</div><div class="bar rbr" style="margin:4px 0"><i style="width:${(ok?1:p/q[3])*100}%;background:#2e8b57"></i></div><div class="bwr"><small>${ok?q[3]:p}/${q[3]}</small>${bwTxt(q[4])}${ok?'<small>✓ Reclamada</small>':p>=q[3]?`<button class="b" onclick="xmClaim('${q[0]}')">Reclamar</button>`:''}</div></div>`}).join('')}</div>`}
 
 /* ===== Cambiar el nombre de un jugador (DM) ===== */
 function rnWalk(v,a,b){let ch=false;const w=x=>{if(typeof x=='string'){if(x===a){ch=true;return b}return x}if(Array.isArray(x))return x.map(w);if(x&&typeof x=='object'){const o={};for(const k in x)o[k]=w(x[k]);return o}return x};return [w(v),ch]}
