@@ -155,7 +155,38 @@ function videojuego(p,k,f){const S=spOf(k),st=statsOf(k,f),ab=abil(k,f),id=Strin
 
 const SKN={acrobatics:'Acrobacias','animal-handling':'Trato con animales',arcana:'Arcanos',athletics:'Atletismo',deception:'Engaño',history:'Historia',insight:'Perspicacia',intimidation:'Intimidación',investigation:'Investigación',medicine:'Medicina',nature:'Naturaleza',perception:'Percepción',performance:'Interpretación',persuasion:'Persuasión',religion:'Religión','sleight-of-hand':'Juego de manos',stealth:'Sigilo',survival:'Supervivencia'};
 const AT={str:'FUE',dex:'DES',con:'CON',int:'INT',wis:'SAB',cha:'CAR'},SPD={walking:'a pie',flying:'volando',swimming:'nadando',climbing:'trepando',burrowing:'excavando',hover:'flotando',hovering:'flotando'};
-const dnd5=k=>{if(!window.P5E||FK[k])return null;return P5E.s[(PKD.s[k]||{}).d]};
+/* ---- ficha DND de los fakemon (la de poke5e que pasó el DM). Movimientos con su nombre en español ---- */
+const FKD={
+'6par':{from:'charmeleon',evl:14,pts:8,ac:16,hp:115,hd:'d12',sr:13,ml:10,st:3,sz:'medium',sp:[['walking',30],['flying',5],['burrowing',25]],se:'Visión en la oscuridad 120 pies',
+ at:[19,14,17,6,12,10],sk:['athletics','intimidation'],sv:['str','con'],
+ vul:'Lucha, Tierra, Roca, Agua',res:'Bicho, Hada, Fuego, Volador, Hielo, Normal, Veneno',inm:'',
+ ab:[['Mar Llamas','Este Pokémon duplica su bonificador por STAB cuando tiene 25% o menos de su salud máxima.',0],['Roca volcánica','Cuando este Pokémon golpea a una criatura con un movimiento de tipo Roca que requiere contacto, tira 1d10. Con un resultado de 1 a 5, el objetivo queda quemado.',1]],
+ mv:{start:'Gruñido,Tajo Aéreo,Arañazo,Ascuas,Garra Dragón,Garra Umbría,Pantalla de Humo,Furia Dragón,Cara Susto',level14:'Colmillo Ígneo,Cuchillada,Lanzarrocas,Antiaéreo,Cólera Ardiente,Trampa Rocas',level18:'Infierno,Envite Ígneo,Testarazo,Avalancha',
+ tm:'Avivar,Garra Dragón,Rugido,Tóxico,Poder Oculto,Día Soleado,Hiperrayo,Protección,Respiro,Frustración,Rayo Solar,Terremoto,Retribución,Demolición,Doble Equipo,Lanzallamas,Tormenta de Arena,Llamarada,Tumba Rocas,Golpe Aéreo,Imagen,Nitrocarga,Descanso,Atracción,Canon,Eco Voz,Sofoco,Ala de Acero,Onda Certera,Lanzamiento,Caída Libre,Giro Vil,Fuego Fatuo,Acróbata,Garra Umbría,Gigaimpacto,Danza Espada,Vuelo,Terratemblor,Avalancha,Cola Dragón,Contoneo,Sonámbulo,Sustituto,Confidencia,Derribo,Cara Susto,Colmillo Ígneo,Giro Fuego,Meteoros,Aguante,Excavar,Golpe Cuerpo,Puño Fuego,Puño Trueno,Danza Dragón,Triturar,Pulso Dragón,Onda Ígnea,Refuerzo,Voto Fuego,Anillo Ígneo,Enfado,Envite Ígneo,Teraexplosión,Golpe Calor,Puño Certero,Meteorobola,Doble Filo,Cólera Ardiente,Arenas Ardientes,Vasto Impacto,Bramido Dragón'}},
+'43par':{ac:13,hp:17,hd:'d6',sr:0.25,ml:1,st:1,sz:'tiny',sp:[['walking',20]],se:'Visión en la oscuridad 30 pies',
+ at:[11,12,13,6,12,13],sk:['nature','survival'],sv:['con'],
+ vul:'Fuego, Volador, Hielo, Veneno, Acero',res:'Siniestro, Eléctrico, Lucha, Planta, Tierra, Agua',inm:'Dragón',
+ ab:[['Velo Aroma','Cualquier aliado a 15 pies o menos de este Pokémon supera automáticamente cualquier tirada de salvación de Sabiduría que deba realizar.',0],['Fuga','Este Pokémon no puede ser objetivo de un ataque de oportunidad.',1]],
+ mv:{start:'Absorber,Desarrollo',level2:'Dulce aroma,Voz Cautivadora',level6:'Polvo Veneno,Paralizador,Somnífero',level10:'Megaagotar,Beso Drenaje,Aromaterapia',level14:'Gigadrenado,Fuerza Lunar',level18:'Danza Pétalo,Campo de Hierba,Luz Lunar,Brillo Mágico',
+ egg:'Cede Paso,Encanto,Azote,Arraigo,Adaptación,Hoja Afilada,Daño Secreto,Danza Espada,Fotosíntesis,Danza Caos,Cosquillas',
+ tm:'Tóxico,Carga Tóxica,Poder Oculto,Día Soleado,Protección,Frustración,Rayo Solar,Retribución,Doble Equipo,Bomba Lodo,Imagen,Descanso,Energibola,Danza Espada,Hierba Lazo,Sonámbulo,Sustituto,Adaptación,Brillo Mágico,Confidencia,Encanto,Bomba Ácida,Abrecaminos,Hoja Mágica,Aguante,Semilladora,Bomba Germen,Gigadrenado,Refuerzo,Campo de Hierba,Lluevehojas,Teraexplosión,Fitoimpulso'}},
+'25par':{ac:15,hp:18,hd:'d6',sr:0.5,ml:1,st:1,sz:'tiny',sp:[['walking',30]],se:'',
+ at:[16,14,14,6,13,12],sk:['survival','persuasion'],sv:['dex','cha'],
+ vul:'Tierra, Veneno',res:'Bicho, Siniestro, Eléctrico, Lucha, Volador',inm:'Dragón',
+ ab:[['Pika-festín','Al final del turno de este Pokémon, si ha usado una baya, tira un d4. En un resultado de 3 o 4, recupera la baya. Cuando este Pokémon come cualquier tipo de baya, se cura un 10% adicional de su salud máxima. Este Pokémon debe consumir la baya que tiene equipada cuando sus puntos de golpe bajen a la mitad o menos de su salud máxima.',0]],
+ mv:{start:'Látigo,Impactrueno,Camaradería',level2:'Gruñido,Ataque Rápido,Onda Trueno',level6:'Bola Voltio,Relajo',level10:'Chispa,Descarga,Moflete Estático,Bostezo',level14:'Rayo,Señuelo,Beso Drenaje',level18:'Voltio Cruel,Pantalla de Luz,Trueno,Placaje Eléctrico',
+ tm:'Tóxico,Poder Oculto,Pantalla de Luz,Protección,Danza Lluvia,Frustración,Rayo,Trueno,Retribución,Demolición,Doble Equipo,Reflejo,Imagen,Descanso,Atracción,Ladrón,Canon,Eco Voz,Lanzamiento,Rayo Carga,Voltiocambio,Onda Trueno,Hierba Lazo,Contoneo,Sonámbulo,Sustituto,Voltio Cruel,Surf,Confidencia,Derribo,Encanto,Llanto Falso,Agilidad,Voz Cautivadora,Abrecaminos,Meteoros,Beso Drenaje,Aguante,Excavar,Golpe Cuerpo,Puño Trueno,Bola Voltio,Onda Anómala,Otra Vez,Carantoña,Refuerzo,Inversión,Campo Eléctrico,Maquinación,Teraexplosión,Carga,Desarme,Puño Certero,Esfuerzo,Electrotela,Canto Encantador,Palma Rauda'}}};
+const FKT={'Cólera Ardiente':'fire','Voto Fuego':'fire','Anillo Ígneo':'fire','Arenas Ardientes':'ground','Bramido Dragón':'dragon','Abrecaminos':'grass','Fitoimpulso':'grass','Canto Encantador':'fairy','Palma Rauda':'fighting'};
+/* mete los fakemon en los datos de poke5e, como una especie más ('f-6par'...) */
+function fkInit(){if(P5E.fk)return;P5E.fk=1;const n=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),ids={};
+ Object.entries(P5E.m).forEach(([i,m])=>ids[n(m[0])]=i);
+ Object.entries(FKD).forEach(([k,F])=>{const slug='f-'+k,mv={};
+  Object.entries(F.mv).forEach(([q,l])=>mv[q]=[...new Set(l.split(',').map(x=>ids[n(x)]||(P5E.m['f-'+n(x)]=[x,FKT[x]||'normal',[],'',0,'','Sin descripción en los datos de la web; consúltalo en poke5e.'],'f-'+n(x))))]);
+  const ab=F.ab.map(([nm_,tx,h])=>{const id='f-'+n(nm_);P5E.a[id]=[nm_,tx];return [id,h]});
+  P5E.s[slug]={...F,mv,ab};
+  if(F.from){P5E.ev[F.from+'>'+slug]=F.pts;P5E.lv[F.from+'>'+slug]=F.evl}})}
+const slugOfK=k=>FK[k]?'f-'+k:(PKD.s[k]||{}).d;
+const dnd5=k=>{if(!window.P5E)return null;fkInit();return P5E.s[slugOfK(k)]};
 function dndLearn(d,L){const o=[];Object.entries(d.mv).forEach(([q,a])=>{if(q=='start')o.push(...a);else if(q.startsWith('level')&&+q.slice(5)<=L)o.push(...a)});return [...new Set(o)].filter(m=>P5E.m[m])}
 function dndCard(m){const M=P5E.m[m];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary><span class="ty" style="background:${TCO[M[1]]||'#888'};padding:2px 8px;font-size:11px">${TES[M[1]]||M[1]}</span> ${esc(M[0])} <small>PP ${M[4]}</small></summary><small>${esc((M[2]||[]).join?(M[2]||[]).map(a=>AT[a]||a).join('/'):M[2])} · ${esc(M[3]||'')} · ${esc(M[5]||'')}<br>${esc(M[6])}</small></details>`}
 const ASIL=[4,8,12,16,20],mod=n=>Math.floor((n-10)/2),AK=Object.keys(AT);
@@ -190,9 +221,8 @@ function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
  <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}${isDM&&D5.orig&&D5.orig.retro?'<button class="b" onclick="PKF.retroUndo()">Se capturó ya evolucionado</button>':''}</div>`}
 const movBtn='<button class="b" onclick="PKF.moves(1)">🔁 Cambiar movimientos</button>';
 const dndKnown=(d,f)=>(f.dm||d.mv.start||[]).filter(m=>P5E.m[m]).slice(0,4);
-const keptProf=(p,d,q)=>[...new Set([...(xd(p).orig&&!xd(p).orig.retro?chain((PKD.s[key(p)]||{}).d).flatMap(n=>(P5E.s[n]||{})[q]||[]):[]),...d[q]])];
+const keptProf=(p,d,q)=>[...new Set([...(xd(p).orig&&!xd(p).orig.retro?chain(slugOfK(key(p))).flatMap(n=>(P5E.s[n]||{})[q]||[]):[]),...d[q]])];
 function dnd(p,k,f){
- if(FK[k])return `<div class="card">${FAKE[k]?`<p>La ficha DND de este fakemon está en poke5e.</p><button class="b" onclick="window.open('https://poke5e.app/fakemon?id=${FAKE[k]}','_blank','noopener')">Abrir ficha DND</button>`:'<p>Este fakemon todavía no tiene ficha DND.</p>'}</div>`;
  const d=dnd5(k);if(!d)return '<div class="card">poke5e no tiene datos de esta forma.</div>';
  const L=lv(p),st=dstats(p,d),known=dndKnown(d,f),feats=Object.values(st.D5.as||{}).map(a=>a.f).filter(Boolean),
   abn=dabs(p,d,f).map(id=>{const a=P5E.a[id]||[id,''],h=(d.ab.find(x=>x[0]==id)||[])[1];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary>${esc(a[0])}${h?' <small>(oculta)</small>':''}</summary><small>${esc(a[1])}</small></details>`}).join('');
@@ -202,6 +232,7 @@ function dnd(p,k,f){
  <p><small>SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
  <div class="six">${st.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${mod(n)>=0?'+':''}${mod(n)}</small></div>`).join('')}</div>
  <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
+ ${FK[k]?`<p><small>Vulnerable: ${d.vul}<br>Resiste: ${d.res}${d.inm?'<br>Inmune: '+d.inm:''}${d.se?'<br>Sentidos: '+d.se:''}</small></p>`:''}
  <p><b>Habilidad</b></p>${abn}
  <p><b>Movimientos</b></p>${known.map(dndCard).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}</div>${todo&&V.di==null?'':panel}`}
 /* ---- cambiar movimientos ---- */
@@ -270,7 +301,7 @@ function undoLv(){const p=live();if(!confirm('¿Borrar tiradas de vida, mejoras 
 /* ---- evoluciones hechas antes de este sistema ---- */
 /* cadena desde la primera etapa hasta la especie actual, según poke5e */
 function chain(slug){const c=[slug];for(;;){const k=Object.keys(P5E.ev).find(q=>q.split('>')[1]==c[0]);if(!k)break;const f=k.split('>')[0];if(c.includes(f)||!P5E.s[f])break;c.unshift(f)}return c}
-function retroInfo(p){const k=key(p);if(FK[k])return null;const s=(PKD.s[k]||{}).d,d=P5E.s[s];if(!d||(p.x&&p.x.d&&p.x.d.orig))return null;
+function retroInfo(p){const k=key(p),d=dnd5(k),s=slugOfK(k);if(!d||(p.x&&p.x.d&&p.x.d.orig))return null;
  const c=chain(s);if(c.length<2)return null;const ml=P5E.s[c[0]].ml||1,lvls=ASIL.filter(l=>l>ml&&l<=Math.min(lv(p),d.ml||1));
  return lvls.length?{c,ml,lvls}:null}
 function retroApply(p){const r=retroInfo(p);if(!r)return false;const x=p.x=p.x||{},D5=x.d=x.d||{};
@@ -289,8 +320,8 @@ function retroUndo(){const p=live();if(!confirm('¿Quitar los bonos de evolució
 /* se llama justo antes de que el DM cambie la especie (evolución) */
 function evolve(p,num,form){
  if(!window.PKD||!window.P5E)return;
- const k=key(p),nk=PKD.s[num+(form||'')]?num+(form||''):String(num),d=dnd5(k),to=(PKD.s[nk]||{}).d,nd=P5E.s[to];
- if(!d||!nd)return;const pts=P5E.ev[PKD.s[k].d+'>'+to];if(pts===undefined)return; /* no es una evolución real: no se toca */
+ const k=key(p),nk=FK[num+(form||'')]||PKD.s[num+(form||'')]?num+(form||''):String(num),d=dnd5(k),nd=dnd5(nk),to=slugOfK(nk);
+ if(!d||!nd)return;const pts=P5E.ev[slugOfK(k)+'>'+to];if(pts===undefined)return; /* no es una evolución real: no se toca */
  const f=sheet(p,'',null),x=p.x=p.x||{},D5=x.d=x.d||{},had=dabs(p,d,f);
  if(!D5.orig||D5.orig.retro){const aml=D5.orig&&D5.orig.ml;if(aml){delete D5.ev;D5.ep=D5.n=D5.eh=0;D5.evs=Date.now()}D5.orig={hp:d.hp,con:d.at[2],ml:d.ml,at:d.at.slice(),...(aml?{aml}:{})}}
  D5.ep=(D5.ep||0)+pts;D5.n=(D5.n||0)+1;D5.eh=(D5.eh||0)+2*lv(p);
