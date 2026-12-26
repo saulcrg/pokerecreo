@@ -163,7 +163,7 @@ const xd=p=>(p.x&&p.x.d)||{};
 /* lo que ha anotado el jugador (S.mvs[u]); el DM lo lee de su progreso */
 const ownOf=p=>V&&V.di!=null?(V.peer||{})[p.u]:(S.mvs||{})[p.u];
 /* progreso de nivel = lo del DM (p.x.d) + lo del jugador; en caso de choque manda el DM. rs: si el DM borra, lo anterior no cuenta */
-function effD(p,own){const a=xd(p),o=own&&own.d&&(own.d.rs||0)==(a.rs||0)?own.d:{},ev=[0,1,2,3,4,5].map(i=>((a.ev||[])[i]||0)+((o.ev||[])[i]||0));
+function effD(p,own){const a=xd(p),o=own&&own.d&&(own.d.rs||0)==(a.rs||0)?own.d:{},old=a.orig&&a.orig.retro,mine=(o.evs||0)==(a.evs||0)?o.ev||[]:[],ev=[0,1,2,3,4,5].map(i=>old?0:((a.ev||[])[i]||0)+(mine[i]||0));
  return {...a,rl:{...o.rl,...a.rl},as:{...o.as,...a.as},ev}}
 /* dado fijo para cada Pokémon y nivel: repetir la tirada da lo mismo */
 const dieRoll=(p,l,die)=>1+rng('hp|'+p.u+'|'+l+'|'+(xd(p).rs||0))()%die;
@@ -171,13 +171,13 @@ const dieRoll=(p,l,die)=>1+rng('hp|'+p.u+'|'+l+'|'+(xd(p).rs||0))()%die;
 function dabs(p,d,f){const x=p.x||{},ids=d.ab.map(a=>a[0]),set=(x.dab||[]).filter(i=>ids.includes(i));if(set.length)return set;
  const nh=d.ab.filter(a=>!a[1]);const l=nh.length?nh:d.ab;return l.length?[l[(f.slot-1)%l.length][0]]:[]}
 /* estadísticas actuales según las reglas de subida de nivel de poke5e */
-function dstats(p,d,own){const D5=effD(p,own===undefined?ownOf(p):own),o=D5.orig||d,L=lv(p),ml=o.ml||1,die=+String(d.hd).replace(/\D/g,'')||6;
+function dstats(p,d,own){const D5=effD(p,own===undefined?ownOf(p):own),old=!!(D5.orig&&D5.orig.retro),/* ya evolucionado: ficha actual, sin puntos de evolución; solo las mejoras de niveles anteriores */o=old?d:D5.orig||d,L=lv(p),ml=o.ml||1,aml=D5.orig&&(old?D5.orig.ml:D5.orig.aml)||ml,die=+String(d.hd).replace(/\D/g,'')||6;
  const at=o.at.map((n,i)=>{let v=n;Object.values(D5.as||{}).forEach(a=>v+=(a.a||[])[i]||0);return v+((D5.ev||[])[i]||0)+((D5.ad||[])[i]||0)});
  const con=at[2],base=mod(o.con!=null?o.con:o.at[2]),rolls=[],pend=[];
  for(let l=ml+1;l<=L;l++){const r=(D5.rl||{})[l];if(r)rolls.push(r);else pend.push(l)}
- const hp=o.hp+rolls.reduce((a,r)=>a+Math.max(1,r+mod(con)),0)+(mod(con)-base)*ml+(D5.eh||0)+(D5.hpa||0);
- return {D5,at,hp,die,pend,asi:ASIL.filter(l=>l>ml&&l<=L&&!(D5.as||{})[l]&&!(D5.done||[]).includes(l)),
-  pts:[4,3,2][(d.st||1)-1],ep:Math.max(0,(D5.ep||0)-(D5.ev||[]).reduce((a,b)=>a+b,0)),prof:2+Math.floor((L-1)/4)}}
+ const hp=o.hp+rolls.reduce((a,r)=>a+Math.max(1,r+mod(con)),0)+(mod(con)-base)*ml+(old?0:D5.eh||0)+(D5.hpa||0);
+ return {D5,at,hp,die,pend,asi:ASIL.filter(l=>l>aml&&l<=L&&!(D5.as||{})[l]&&!(D5.done||[]).includes(l)),
+  pts:[4,3,2][(d.st||1)-1],ep:old?0:Math.max(0,(D5.ep||0)-(D5.ev||[]).reduce((a,b)=>a+b,0)),prof:2+Math.floor((L-1)/4)}}
 const sixIn=(id,v=[0,0,0,0,0,0])=>`<div class="six">${Object.values(AT).map((n,i)=>`<label>${n}<input id="${id}${i}" type="number" value="${v[i]||0}"></label>`).join('')}</div>`;
 const sixOut=id=>[0,1,2,3,4,5].map(i=>Math.round(+g(id+i).value||0));
 function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
@@ -190,7 +190,7 @@ function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
  <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}${isDM&&D5.orig&&D5.orig.retro?'<button class="b" onclick="PKF.retroUndo()">Se capturó ya evolucionado</button>':''}</div>`}
 const movBtn='<button class="b" onclick="PKF.moves(1)">🔁 Cambiar movimientos</button>';
 const dndKnown=(d,f)=>(f.dm||d.mv.start||[]).filter(m=>P5E.m[m]).slice(0,4);
-const keptProf=(p,d,q)=>[...new Set([...(xd(p).orig?chain((PKD.s[key(p)]||{}).d).flatMap(n=>(P5E.s[n]||{})[q]||[]):[]),...d[q]])];
+const keptProf=(p,d,q)=>[...new Set([...(xd(p).orig&&!xd(p).orig.retro?chain((PKD.s[key(p)]||{}).d).flatMap(n=>(P5E.s[n]||{})[q]||[]):[]),...d[q]])];
 function dnd(p,k,f){
  if(FK[k])return `<div class="card">${FAKE[k]?`<p>La ficha DND de este fakemon está en poke5e.</p><button class="b" onclick="window.open('https://poke5e.app/fakemon?id=${FAKE[k]}','_blank','noopener')">Abrir ficha DND</button>`:'<p>Este fakemon todavía no tiene ficha DND.</p>'}</div>`;
  const d=dnd5(k);if(!d)return '<div class="card">poke5e no tiene datos de esta forma.</div>';
@@ -264,39 +264,35 @@ function asi(l){const {d,D5,st,dmv}=lvState(),a=sixOut('l_as'),ft=g('l_ft').valu
 function evoPts(){const {D5,st,dmv}=lvState(),a=sixOut('l_ev'),sum=a.reduce((x,y)=>x+y),old=D5.ev||[0,0,0,0,0,0];
  if(a.some(n=>n<0)||!sum||sum>st.ep)return msg('Reparte entre 1 y '+st.ep+' puntos.');
  if(a.some((n,i)=>n&&(st.D5.ev[i]+n>4*(st.D5.n||1)||st.at[i]+n>20)))return msg('Máximo 4 por característica y sin pasar de 20.');
- D5.ev=old.map((n,i)=>n+a[i]);keep(dmv)}
+ D5.ev=old.map((n,i)=>n+a[i]);D5.evs=st.D5.evs||0;keep(dmv)}
 function undoLv(){const p=live();if(!confirm('¿Borrar tiradas de vida, mejoras y puntos de evolución de este Pokémon?'))return;
- const D5=xd(p),n={ad:D5.ad,hpa:D5.hpa,rs:Date.now()};if(D5.orig)Object.assign(n,{orig:D5.orig,eh:D5.eh,ep:D5.ep,n:D5.n});p.x.d=n;done()}
+ const D5=xd(p),n={ad:D5.ad,hpa:D5.hpa,rs:Date.now()};if(D5.orig)Object.assign(n,{orig:D5.orig,eh:D5.eh,ep:D5.ep,n:D5.n,evs:D5.evs});p.x.d=n;done()}
 /* ---- evoluciones hechas antes de este sistema ---- */
 /* cadena desde la primera etapa hasta la especie actual, según poke5e */
 function chain(slug){const c=[slug];for(;;){const k=Object.keys(P5E.ev).find(q=>q.split('>')[1]==c[0]);if(!k)break;const f=k.split('>')[0];if(c.includes(f)||!P5E.s[f])break;c.unshift(f)}return c}
 function retroInfo(p){const k=key(p);if(FK[k])return null;const s=(PKD.s[k]||{}).d,d=P5E.s[s];if(!d||(p.x&&p.x.d&&p.x.d.orig))return null;
- const c=chain(s);if(c.length<2)return null;let prev=1;const steps=c.slice(1).map((to,i)=>{const id=c[i]+'>'+to,l=P5E.lv[id]||P5E.s[to].ml||prev+1;prev=Math.max(prev,Math.min(l,lv(p)));return {pts:P5E.ev[id]||0,lv:prev}});
- return {c,steps}}
-/* lvs: nivel al que evolucionó en cada paso */
-function retroApply(p,lvs){const r=retroInfo(p);if(!r)return false;const o=P5E.s[r.c[0]],x=p.x=p.x||{},D5=x.d=x.d||{};
- D5.orig={hp:o.hp,con:o.at[2],ml:o.ml,at:o.at.slice(),from:r.c[0],retro:1};
- D5.ep=r.steps.reduce((a,q)=>a+q.pts,0);D5.n=r.steps.length;
- D5.eh=r.steps.reduce((a,q,i)=>a+2*Math.min(lv(p),Math.max(1,(lvs&&lvs[i])||q.lv)),0);return true}
+ const c=chain(s);if(c.length<2)return null;const ml=P5E.s[c[0]].ml||1,lvls=ASIL.filter(l=>l>ml&&l<=Math.min(lv(p),d.ml||1));
+ return lvls.length?{c,ml,lvls}:null}
+function retroApply(p){const r=retroInfo(p);if(!r)return false;const x=p.x=p.x||{},D5=x.d=x.d||{};
+ D5.orig={ml:r.ml,from:r.c[0],retro:1};return true}
 let RT=[];
 async function retro(){const e=ui();V=null;document.body.style.overflow='hidden';e.innerHTML='<div class="w"><div class="card">Cargando datos…</div></div>';
  try{await Promise.all([load('pkdata.js','PKD'),load('pk5e.js','P5E')])}catch(x){e.innerHTML='<div class="w"><div class="card">No se han podido cargar los datos.<br><button class="b" onclick="PKF.close()">Cerrar</button></div></div>';return}
  RT=[];pls().forEach(n=>D.players[n].forEach(p=>{const r=retroInfo(p);if(r)RT.push({n,u:p.u,p,r})}));
- e.innerHTML=`<div class="w"><div class="card"><b>Evoluciones anteriores</b><p><small>Marca los que evolucionaron con su entrenador y revisa a qué nivel. Desmarca los que se capturaron ya evolucionados.</small></p>
- ${RT.map((t,j)=>`<div style="border-top:1px solid var(--bd);padding:8px 0"><label><input type="checkbox" id="rt${j}" style="width:auto" checked> <b>${esc(t.p.k||nm(t.p))}</b> <small>de ${esc(t.n)} · Nv. ${lv(t.p)}</small></label>
- ${t.r.steps.map((q,i)=>`<div class="row"><small style="flex:1">${esc((PKD.s[keyOfSlug(t.r.c[i])]||{}).n||t.r.c[i])} → ${esc((PKD.s[keyOfSlug(t.r.c[i+1])]||{}).n||t.r.c[i+1])}, al nivel</small><input id="rt${j}_${i}" type="number" min="1" max="${lv(t.p)}" value="${q.lv}" style="width:70px"></div>`).join('')}</div>`).join('')||'<p>No queda ninguno por revisar.</p>'}
+ e.innerHTML=`<div class="w"><div class="card"><b>Evoluciones anteriores</b><p><small>Los marcados reciben las mejoras de estadísticas de los niveles anteriores a evolucionar (sin puntos de evolución). Desmarca los que se capturaron ya evolucionados.</small></p>
+ ${RT.map((t,j)=>`<div style="border-top:1px solid var(--bd);padding:8px 0"><label><input type="checkbox" id="rt${j}" style="width:auto" checked> <b>${esc(t.p.k||nm(t.p))}</b> <small>de ${esc(t.n)} · Nv. ${lv(t.p)} · mejoras de nivel ${t.r.lvls.join(', ')}</small></label></div>`).join('')||'<p>No queda ninguno por revisar.</p>'}
  ${RT.length?'<button class="b" onclick="PKF.retroOk()">Aplicar a los marcados</button>':''}<button class="b" onclick="PKF.close()">Cerrar</button></div></div>`}
 const keyOfSlug=s=>Object.keys(PKD.s).find(k=>PKD.s[k].d==s);
-function retroOk(){let n=0;RT.forEach((t,j)=>{if(!g('rt'+j).checked)return;const p=(D.players[t.n]||[]).find(q=>q.u==t.u);if(p&&retroApply(p,t.r.steps.map((q,i)=>+g('rt'+j+'_'+i).value)))n++});
+function retroOk(){let n=0;RT.forEach((t,j)=>{if(!g('rt'+j).checked)return;const p=(D.players[t.n]||[]).find(q=>q.u==t.u);if(p&&retroApply(p))n++});
  if(n)sv();close();if(cur=='dm')window.dm();alert(n?n+' Pokémon actualizados. Publica para que los jugadores reciban el aviso.':'No se ha cambiado ninguno.')}
-function retroUndo(){const p=live();if(!confirm('¿Quitar los bonos de evolución anterior de este Pokémon?'))return;const D5=p.x.d;['orig','eh','ep','n','ev'].forEach(q=>delete D5[q]);D5.rs=Date.now();done()}
+function retroUndo(){const p=live();if(!confirm('¿Quitar los bonos de evolución anterior de este Pokémon?'))return;const D5=p.x.d;['orig','eh','ep','n','ev','evs'].forEach(q=>delete D5[q]);D5.rs=Date.now();done()}
 /* se llama justo antes de que el DM cambie la especie (evolución) */
 function evolve(p,num,form){
  if(!window.PKD||!window.P5E)return;
  const k=key(p),nk=PKD.s[num+(form||'')]?num+(form||''):String(num),d=dnd5(k),to=(PKD.s[nk]||{}).d,nd=P5E.s[to];
  if(!d||!nd)return;const pts=P5E.ev[PKD.s[k].d+'>'+to];if(pts===undefined)return; /* no es una evolución real: no se toca */
  const f=sheet(p,'',null),x=p.x=p.x||{},D5=x.d=x.d||{},had=dabs(p,d,f);
- if(!D5.orig)D5.orig={hp:d.hp,con:d.at[2],ml:d.ml,at:d.at.slice()};
+ if(!D5.orig||D5.orig.retro){const aml=D5.orig&&D5.orig.ml;if(aml){delete D5.ev;D5.ep=D5.n=D5.eh=0;D5.evs=Date.now()}D5.orig={hp:d.hp,con:d.at[2],ml:d.ml,at:d.at.slice(),...(aml?{aml}:{})}}
  D5.ep=(D5.ep||0)+pts;D5.n=(D5.n||0)+1;D5.eh=(D5.eh||0)+2*lv(p);
  if(!x.dm){x.dm=dndKnown(d,f);x.tdm=x.tdm||0}
  /* la habilidad que pierde se cambia por una de la forma evolucionada */
