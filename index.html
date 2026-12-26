@@ -943,8 +943,8 @@ function edit(i,k,p){if(!ed||ed.i!=i||ed.k!=k)return '';
 const evq=v=>{const m=String(v).trim().toLowerCase().match(/^(\d{1,4})([a-z]{1,3}\d?)?$/);return m&&+m[1]>=1&&+m[1]<=NAMES.length?{n:+m[1],f:m[2]||''}:null};
 const evn=v=>{const q=evq(v);if(!q)return '?';if(q.f&&!FORM[q.n+q.f])return 'Esa forma no existe';return nm({i:q.n,f:q.f||undefined})};
 function evp(v){const e=g('ed_p');if(e)e.textContent=evn(v)}
-function edok(){const p=D.players[pls()[ed.i]][ed.k],v=g('ed_v').value;
- if(ed.t=='evo'){const q=evq(v);if(!q){g('ed_p').textContent='Número no válido';return}const n=q.n,f0=q.f||(p.f&&FORM[n+p.f]?p.f:'');if(f0&&!FORM[n+f0]){g('ed_p').textContent='Esa forma no existe';return}p.i=n;p.n=NAMES[n-1];if(f0)p.f=f0;else delete p.f;{const f=forced(n);if(f)p.g=f}}
+function edok(){if(ed.t=='evo'&&window.PKF&&!(window.PKD&&window.P5E)&&!ed.pr){ed.pr=1;ed.v=g('ed_v').value;PKF.prep().then(()=>{if(ed)edok()});return}const p=D.players[pls()[ed.i]][ed.k],v=g('ed_v').value;
+ if(ed.t=='evo'){const q=evq(v);if(!q){g('ed_p').textContent='Número no válido';return}const n=q.n,f0=q.f||(p.f&&FORM[n+p.f]?p.f:'');if(f0&&!FORM[n+f0]){g('ed_p').textContent='Esa forma no existe';return}if(window.PKF)PKF.evolve(p,n,f0);p.i=n;p.n=NAMES[n-1];if(f0)p.f=f0;else delete p.f;{const f=forced(n);if(f)p.g=f}}
  else p.k=v.trim();
  ed=null;sv();dm()}
 const LVMAX=20,lv=p=>Math.min(LVMAX,Math.max(1,+p.l||1)),hpOf=l=>8+6*l;
@@ -1024,7 +1024,7 @@ function bxData(){const p=S.roster[BX.sel];if(p&&window.PKF)return PKF.open(S.ro
 function bxItem(){BX.itm=!BX.itm;bxR()}
 function bxGive(id){const p=S.roster[BX.sel];if(!p||id.startsWith('pk')||(S.items&&S.items[id]||0)<1)return;S.hold=S.hold||{};const old=S.hold[p.u];S.items[id]--;if(old)S.items[old]=(S.items[old]||0)+1;S.hold[p.u]=id;BX.itm=false;touch();bxR()}
 function bxTake(){const p=S.roster[BX.sel];if(!p||!(S.hold||{})[p.u])return;const id=S.hold[p.u];S.items=S.items||{};S.items[id]=(S.items[id]||0)+1;delete S.hold[p.u];BX.itm=false;touch();bxR()}
-function pkTab(){const R=S.roster||[];$('#v').innerHTML=`<div class="card"><b>Datos de tus Pokémon</b><br><small>Pulsa uno para ver su ficha de videojuego o de DND.</small><div class="grid">${R.map((p,k)=>`<button class="opt" onclick="PKF.open(S.roster,${k},S.player)">${ic(pi(p),1)}<span>${esc(p.k||nm(p))}</span></button>`).join('')||'<small>Todavía no tienes Pokémon.</small>'}</div></div><div class="card"><button class="b" onclick="window.open('https://poke5e.app/es/pokemon','_blank','noopener')">Pokédex de poke5e ↗</button></div>`}
+function pkTab(){const R=S.roster||[];$('#v').innerHTML=`<div class="card"><b>Datos de tus Pokémon</b><br><small>Pulsa uno para ver su ficha de videojuego o de DND.</small><div class="grid">${R.map((p,k)=>`<button class="opt" onclick="PKF.open(S.roster,${k},S.player)">${ic(pi(p),1)}<span>${esc(p.k||nm(p))}${window.PKF&&PKF.pending(p)?' <b style="color:#c33">●</b>':''}</span></button>`).join('')||'<small>Todavía no tienes Pokémon.</small>'}</div></div><div class="card"><button class="b" onclick="window.open('https://poke5e.app/es/pokemon','_blank','noopener')">Pokédex de poke5e ↗</button></div>`}
 const dbs=n=>BXD[n]||(BXD[n]={p:0,sel:-1});
 function dbSel(i,k){const s=dbs(pls()[i]);s.sel=s.sel==k?-1:k;dm()}
 function dbPage(i,d){const s=dbs(pls()[i]);s.p+=d;s.sel=-1;dm()}
@@ -1066,7 +1066,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own),camp:Object.assign({},a.camp,b.camp)};['w','l','d','bf','bn','bd','ce','cs','xmas'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
 /* Fusión dato por dato: se compara lo de este dispositivo y lo de la nube con lo último que ambos compartían (S._base) */
-const BF=['st','b','pets','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq'];
+const BF=['st','b','pets','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq','mvs'];
 const bPick=o=>{const r={};BF.concat(['pc','soc']).forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return JSON.parse(JSON.stringify(r))};
 const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v=='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v===undefined?null:v);
 const eqv=(a,b)=>canon(a)===canon(b);
@@ -1088,7 +1088,7 @@ function merge3(B,o){const mine=(S.ts||0)>=(o.ts||0);let ch=false;
   else if(f=='coins')v=add(b,l,r);
   else if(f=='bw')v=bwMerge(r,l);else if(f=='dq')v=dqMerge(r,l);
   else if(f=='gr'||f=='uses'||f=='prz'||f=='pzg')v=m3List(b,l,r,mine);
-  else if((f=='st'||f=='hold'||f=='won'||f=='ach')&&isObj(l)&&isObj(r))v=byKey(b,l,r,pickv);
+  else if((f=='st'||f=='hold'||f=='won'||f=='ach'||f=='mvs')&&isObj(l)&&isObj(r))v=byKey(b,l,r,pickv);
   else v=pickv(b,l,r);
   if(!eqv(v,l)){S[f]=v===undefined?v:JSON.parse(JSON.stringify(v));ch=true}}
  if(BF.some(f=>o[f]!==undefined&&!eqv(S[f],o[f]))){S._dirty=1;S.ts=Math.max(Date.now(),(o.ts||0)+1)}else S.ts=Math.max(S.ts||0,o.ts||0);
@@ -1100,7 +1100,7 @@ function merge(o){let ch=false;
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
  if(S._pend&&(o.wids||[]).includes(S._pend.wid)){S._base=S._pend.o;S._pend=null}
  if(S._base&&S.ts){if(merge3(S._base,o))ch=true}
- else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
+ else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.mvs=o.mvs||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
 
@@ -1122,7 +1122,7 @@ async function putP(c,u,sha,msg){const body=pBody(),sent=bPick(JSON.parse(decode
  const p=await fetch(u,{method:'PUT',headers:ghH(c),body:JSON.stringify({message:msg,content:body,sha}),keepalive:body.length<60000});
  if(p.ok){S._base=sent;S._pend=null;if(S.ts===ts)S._dirty=0;wr('p5d',S)}
  return p}
-function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
+function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,mvs:S.mvs||{},claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
 /* reclama un premio una sola vez por entrenador: la nube decide (la escritura con 'sha' es atómica) */
 function claimOnce(key,fn){if(CLB)return Promise.resolve(false);CLB=true;return serial(()=>claimRun(key,fn))}
 async function claimRun(key,fn){
@@ -1163,7 +1163,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.bw=null;S.dq=null;S.xm=null;S.claims={};PULLED=false;S._base=null;S._pend=null;S._wids=[];S._dirty=0;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.mvs={};S.bw=null;S.dq=null;S.xm=null;S.claims={};PULLED=false;S._base=null;S._pend=null;S._wids=[];S._dirty=0;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -1740,7 +1740,7 @@ async function socSync(full,fresh){
    if(!s.fr.some(f=>slugOf(f)==slugOf(t.w))){t.x=1;t.t=Date.now();ch=true;return}
    const pt=pEnt(t);
    if(pt&&pt.x){t.x=1;t.t=Date.now();ch=true;return}
-   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){txGive(t.m.u);txGet({...pt.m,x:{ot:t.w,...(pt.m.x||{})}});t.done=1;t.r=pt.m;t.t=Date.now();cn('trd');ch=true;ros=true;
+   if(t.ok&&pt&&pt.ok&&pt.m&&t.m){{const om=((get(slugOf(t.w))||{}).mvs||{})[pt.m.u];if(om){S.mvs=S.mvs||{};S.mvs[pt.m.u]=om}}txGive(t.m.u);txGet({...pt.m,x:{ot:t.w,...(pt.m.x||{})}});t.done=1;t.r=pt.m;t.t=Date.now();cn('trd');ch=true;ros=true;
     msg.push('Intercambio completado con '+t.w+': recibes a '+(pt.m.k||nm(pt.m))+'.')}});
   const now=Date.now(),n0=s.tx.length+s.gv.length;
   s.tx=s.tx.filter(t=>!(t.done||t.x)||now-(t.t||0)<14*864e5);s.gv=s.gv.filter(g=>now-g.t<30*864e5);if(s.tx.length+s.gv.length!=n0)ch=true;
@@ -1853,5 +1853,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script><script src="datos.js?v=1"></script>
+</script><script src="datos.js?v=3"></script>
 </body></html>

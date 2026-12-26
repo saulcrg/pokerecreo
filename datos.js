@@ -2,7 +2,7 @@
    Los Pokémon guardados NO se modifican: la ficha se calcula a partir de su identificador (u)
    y solo lo que edite el DM se guarda aparte, en p.x. */
 (()=>{
-const VER=1;
+const VER=3;
 const TES={normal:'Normal',fire:'Fuego',water:'Agua',electric:'Eléctrico',grass:'Planta',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'};
 const TCO={normal:'#9099a1',fire:'#ff9c54',water:'#4d90d5',electric:'#e8b800',grass:'#55b354',ice:'#59c4b6',fighting:'#ce416b',poison:'#aa6bc8',ground:'#d97746',flying:'#7e98d4',psychic:'#f97176',bug:'#85a82a',rock:'#b3a476',ghost:'#5269ac',dragon:'#0b6dc3',dark:'#5a5366',steel:'#5a8ea1',fairy:'#e377d6'};
 const TID=['normal','fighting','flying','poison','ground','rock','bug','ghost','steel','fire','water','grass','electric','psychic','ice','dragon','dark','fairy'];
@@ -34,12 +34,15 @@ function rng(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCode
  let a=h>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0}}
 const hex4=x=>x>>>0;
 function key(p){const k=String(pi(p));return (window.PKD&&PKD.s[k])||FK[k]?k:String(p.i)}
-function sheet(p,owner){
+/* movimientos: gana el cambio más reciente entre el del DM (p.x) y el del jugador (S.mvs) */
+function chosen(p,m,own){const x=p.x||{},o=own!==undefined?own:(S.mvs||{})[p.u];
+ return o&&o[m]&&(o['t'+m]||0)>(x['t'+m]||0)?o[m]:x[m]||null}
+function sheet(p,owner,own){
  const r=rng('ficha|'+p.u),x=p.x||{};
  const ec=hex4(r()),pid=hex4(r()),iv=[0,0,0,0,0,0].map(()=>r()%32),nat=r()%25,slot=r()%2?1:2,hs=r()%256,ws=r()%256,sc=r()%256;
  const ot=(x.ot||owner||'DM').slice(0,12),t=rng('ot|'+ot.toLowerCase()),id32=t();
  return {ec,pid,iv:x.iv||iv,ev:x.ev||[0,0,0,0,0,0],nat:x.nat!=null?x.nat:nat,slot:x.ab||slot,sh:!!x.sh,hs,ws,sc,ball:x.ball||4,
-  ot,tid:id32&0xffff,sid:id32>>>16,date:x.date||'2026-12-25',lv:Math.min(100,Math.max(1,lv(p)*5)),gen:gen(p),mv:x.mv||null,dm:x.dm||null,tera:x.tera!=null?x.tera:null}}
+  ot,tid:id32&0xffff,sid:id32>>>16,date:x.date||'2026-12-25',lv:Math.min(100,Math.max(1,lv(p)*5)),gen:gen(p),mv:chosen(p,'mv',own),dm:chosen(p,'dm',own),tera:x.tera!=null?x.tera:null}}
 const spOf=k=>FK[k]||PKD.s[k];
 function defMoves(k,L){
  if(FK[k]){const a=FK[k].lv.split(',').map(s=>s.split(':')).filter(x=>+x[0]<=L).map(x=>x[1]);return [...new Set(a)].slice(-4)}
@@ -60,9 +63,9 @@ const ORDER=[[0,1,2,3],[0,1,3,2],[0,2,1,3],[0,3,1,2],[0,2,3,1],[0,3,2,1],[1,0,2,
 function why(p){const k=key(p);if(FK[k])return 'Es un fakemon: no existe en los videojuegos.';const S=PKD.s[k];
  if(!S)return 'No hay datos de esta forma.';if(!S.sv)return 'Esta especie o forma no está en Escarlata/Púrpura.';return ''}
 function crypt(d,from,to,seed){let s=seed>>>0;for(let o=from;o<to;o+=2){s=(Math.imul(0x41C64E6D,s)+0x6073)>>>0;d[o]^=(s>>>16)&255;d[o+1]^=(s>>>24)&255}}
-function pk9(p,owner){
+function pk9(p,owner,own){
  if(why(p))throw new Error(why(p));
- const k=key(p),S=PKD.s[k],f=sheet(p,owner),d=new Uint8Array(344),v=new DataView(d.buffer);
+ const k=key(p),f=sheet(p,owner,own),S=PKD.s[k],d=new Uint8Array(344),v=new DataView(d.buffer);
  const u8=(o,x)=>d[o]=x,u16=(o,x)=>v.setUint16(o,x,true),u32=(o,x)=>v.setUint32(o,x>>>0,true);
  const str=(o,s)=>{[...s].slice(0,12).forEach((c,i)=>u16(o+i*2,c.charCodeAt(0)))};
  /* PID coherente con la marca shiny */
@@ -102,8 +105,7 @@ const css=`#pkf{position:fixed;inset:0;z-index:200;background:var(--bg);overflow
 #pkf .w{max-width:600px;margin:auto;padding:10px 12px 90px}
 #pkf .hd{border-radius:12px;color:#fff;padding:10px;text-shadow:0 1px 2px #0007;position:relative;overflow:hidden}
 #pkf .hd .r{display:flex;align-items:center;gap:8px}#pkf .hd .r b{flex:1;font-size:19px}
-#pkf .art{display:flex;justify-content:center;align-items:center;height:210px}#pkf .art img{max-height:210px;max-width:100%}
-#pkf .art img.px{height:150px;image-rendering:pixelated}
+#pkf .art{display:flex;justify-content:center;align-items:center;height:210px}#pkf .art img{height:220px;max-width:100%;object-fit:contain;image-rendering:pixelated}
 #pkf .tag{border:2px solid #fff;border-radius:6px;padding:1px 7px;font-size:12px}
 #pkf .ty{display:inline-block;color:#fff;border-radius:6px;padding:4px 16px;font-size:14px;margin-right:4px}
 #pkf .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
@@ -122,9 +124,9 @@ function ui(){if(g('pkf'))return g('pkf');const s=document.createElement('style'
  const e=document.createElement('div');e.id='pkf';document.body.appendChild(e);return e}
 function close(){const e=g('pkf');if(e)e.remove();document.body.style.overflow='';V=null}
 function art(p,k,sh){
- if(FK[k])return `<img class="px" src="images/formas/${k}.${k=='43par'?'PNG':'png'}" alt="">`;
- const F=FORM[k],id=F?F[0]:p.i,u=PA+'other/home/'+(sh?'shiny/':'')+id+'.png';
- return `<img src="${u}" alt="" onerror="this.onerror=null;this.className='px';this.src='${PA}${sh?'shiny/':''}${id}.png'">`}
+ if(FK[k])return `<img src="images/formas/${k}.${k=='43par'?'PNG':'png'}" alt="">`;
+ const F=FORM[k],id=F?F[0]:p.i;
+ return `<img src="${PA}${sh?'shiny/':''}${id}.png" alt="">`}
 const tb=t=>`<span class="ty" style="background:${TCO[t]||'#888'}">${TES[t]||t}</span>`;
 function radar(st){const cx=130,cy=105,R=62,max=Math.max(100,...st),
  ORD=[0,1,2,5,4,3],pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]},
@@ -140,7 +142,7 @@ let BN=null;const byName=n=>{if(!BN){BN={};for(const i in PKD.m)BN[PKD.m[i][0].t
 const mvRow=o=>`<div class="mv"><i style="background:${TCO[o.t]||'#888'}">${TES[o.t]||'—'}</i><span>${esc(o.n)}<br><small>${esc(o.s||'')}</small></span></div>`;
 
 function videojuego(p,k,f){const S=spOf(k),st=statsOf(k,f),ab=abil(k,f),id=String((f.sid*65536+f.tid)%1000000).padStart(6,'0'),w=why(p);
- return `<div class="card">${radar(st)}${movesOf(k,f).map(m=>mvRow(mvInfo(k,m))).join('')||'<small>Sin movimientos.</small>'}
+ return `<div class="card">${radar(st)}${movesOf(k,f).map(m=>mvRow(mvInfo(k,m))).join('')||'<small>Sin movimientos.</small>'}${movBtn}
  <div class="two"><div><small>Habilidad</small><div class="pill">${esc(ab.n)}${ab.h?' (oculta)':''}</div></div><div><small>Naturaleza</small><div class="pill">${NAT[f.nat]}</div></div></div>
  ${FK[k]&&S.abd&&S.abd[ab.n]?`<p><small>${esc(S.abd[ab.n])}</small></p>`:''}
  <div class="two" style="margin-top:8px"><div class="pill"><small>EO</small> ${esc(f.ot)}</div><div class="pill"><small>N.º ID</small> ${id}</div>
@@ -156,28 +158,69 @@ const AT={str:'FUE',dex:'DES',con:'CON',int:'INT',wis:'SAB',cha:'CAR'},SPD={walk
 const dnd5=k=>{if(!window.P5E||FK[k])return null;return P5E.s[(PKD.s[k]||{}).d]};
 function dndLearn(d,L){const o=[];Object.entries(d.mv).forEach(([q,a])=>{if(q=='start')o.push(...a);else if(q.startsWith('level')&&+q.slice(5)<=L)o.push(...a)});return [...new Set(o)].filter(m=>P5E.m[m])}
 function dndCard(m){const M=P5E.m[m];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary><span class="ty" style="background:${TCO[M[1]]||'#888'};padding:2px 8px;font-size:11px">${TES[M[1]]||M[1]}</span> ${esc(M[0])} <small>PP ${M[4]}</small></summary><small>${esc((M[2]||[]).join?(M[2]||[]).map(a=>AT[a]||a).join('/'):M[2])} · ${esc(M[3]||'')} · ${esc(M[5]||'')}<br>${esc(M[6])}</small></details>`}
+const ASIL=[4,8,12,16,20],mod=n=>Math.floor((n-10)/2),AK=Object.keys(AT);
+const xd=p=>(p.x&&p.x.d)||{};
+/* lo que ha anotado el jugador (S.mvs[u]); el DM lo lee de su progreso */
+const ownOf=p=>V&&V.di!=null?(V.peer||{})[p.u]:(S.mvs||{})[p.u];
+/* progreso de nivel = lo del DM (p.x.d) + lo del jugador; en caso de choque manda el DM. rs: si el DM borra, lo anterior no cuenta */
+function effD(p,own){const a=xd(p),o=own&&own.d&&(own.d.rs||0)==(a.rs||0)?own.d:{},ev=[0,1,2,3,4,5].map(i=>((a.ev||[])[i]||0)+((o.ev||[])[i]||0));
+ return {...a,rl:{...o.rl,...a.rl},as:{...o.as,...a.as},ev}}
+/* dado fijo para cada Pokémon y nivel: repetir la tirada da lo mismo */
+const dieRoll=(p,l,die)=>1+rng('hp|'+p.u+'|'+l+'|'+(xd(p).rs||0))()%die;
+/* habilidades que tiene: las que marque el DM; si no, una al azar entre las no ocultas */
+function dabs(p,d,f){const x=p.x||{},ids=d.ab.map(a=>a[0]),set=(x.dab||[]).filter(i=>ids.includes(i));if(set.length)return set;
+ const nh=d.ab.filter(a=>!a[1]);const l=nh.length?nh:d.ab;return l.length?[l[(f.slot-1)%l.length][0]]:[]}
+/* estadísticas actuales según las reglas de subida de nivel de poke5e */
+function dstats(p,d,own){const D5=effD(p,own===undefined?ownOf(p):own),o=D5.orig||d,L=lv(p),ml=o.ml||1,die=+String(d.hd).replace(/\D/g,'')||6;
+ const at=o.at.map((n,i)=>{let v=n;Object.values(D5.as||{}).forEach(a=>v+=(a.a||[])[i]||0);return v+((D5.ev||[])[i]||0)+((D5.ad||[])[i]||0)});
+ const con=at[2],base=mod(o.con!=null?o.con:o.at[2]),rolls=[],pend=[];
+ for(let l=ml+1;l<=L;l++){const r=(D5.rl||{})[l];if(r)rolls.push(r);else pend.push(l)}
+ const hp=o.hp+rolls.reduce((a,r)=>a+Math.max(1,r+mod(con)),0)+(mod(con)-base)*ml+(D5.eh||0)+(D5.hpa||0);
+ return {D5,at,hp,die,pend,asi:ASIL.filter(l=>l>ml&&l<=L&&!(D5.as||{})[l]&&!(D5.done||[]).includes(l)),
+  pts:[4,3,2][(d.st||1)-1],ep:Math.max(0,(D5.ep||0)-(D5.ev||[]).reduce((a,b)=>a+b,0)),prof:2+Math.floor((L-1)/4)}}
+const sixIn=(id,v=[0,0,0,0,0,0])=>`<div class="six">${Object.values(AT).map((n,i)=>`<label>${n}<input id="${id}${i}" type="number" value="${v[i]||0}"></label>`).join('')}</div>`;
+const sixOut=id=>[0,1,2,3,4,5].map(i=>Math.round(+g(id+i).value||0));
+function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
+ if(st.ep)h+=`<p><b>Evolución:</b> ${st.ep} puntos por repartir (máx. 4 por característica, tope 20).</p>${sixIn('l_ev')}<button class="b" onclick="PKF.evoPts()">Repartir</button>`;
+ if(st.pend.length)h+=`<p><b>Vida pendiente:</b> ${st.pend.length} nivel(es) sin tirar (d${st.die}).</p><button class="b" onclick="PKF.roll(0)">🎲 Tirar nivel ${st.pend[0]}</button>${st.pend.length>1?'<button class="b" onclick="PKF.roll(1)">Tirar todos</button>':''}${isDM?`<div class="row"><input id="l_hp" type="number" min="1" max="${st.die}" placeholder="O pon el resultado" style="width:60%"><button class="b" onclick="PKF.roll(2)">Anotar</button></div>`:''}`;
+ if(st.asi.length){const l=st.asi[0];h+=`<p><b>Mejora de nivel ${l}:</b> ${st.pts} puntos (tope ${l==20?((d.sr||0)>=15?30:22):20}).</p>${sixIn('l_as')}<input id="l_ft" placeholder="Dote (opcional, gasta 2 puntos)" maxlength="40"><button class="b" onclick="PKF.asi(${l})">Aplicar mejora</button>`}
+ const hist=[...Object.entries(D5.rl||{}).map(([l,r])=>`Nv. ${l}: vida ${r}`),...Object.entries(D5.as||{}).map(([l,a])=>`Mejora ${l}: ${a.a.map((n,i)=>n?'+'+n+' '+Object.values(AT)[i]:'').filter(Boolean).join(', ')}${a.f?' · dote '+esc(a.f):''}`)];
+ if(!h&&!isDM&&!hist.length)return '';
+ return `<div class="card"><b>Subida de nivel</b>${h||(isDM?'<p><small>No hay nada pendiente. Sube el nivel con «⬆ Nv»; el jugador recibirá el aviso cuando publiques.</small></p>':'')}
+ <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}</div>`}
+const movBtn='<button class="b" onclick="PKF.moves(1)">🔁 Cambiar movimientos</button>';
+const dndKnown=(d,f)=>(f.dm||d.mv.start||[]).filter(m=>P5E.m[m]).slice(0,4);
 function dnd(p,k,f){
  if(FK[k])return `<div class="card">${FAKE[k]?`<p>La ficha DND de este fakemon está en poke5e.</p><button class="b" onclick="window.open('https://poke5e.app/fakemon?id=${FAKE[k]}','_blank','noopener')">Abrir ficha DND</button>`:'<p>Este fakemon todavía no tiene ficha DND.</p>'}</div>`;
  const d=dnd5(k);if(!d)return '<div class="card">poke5e no tiene datos de esta forma.</div>';
- const L=lv(p),mine=(f.dm||[]).filter(m=>P5E.m[m]),learn=dndLearn(d,L),
-  abn=d.ab.map(([id,h])=>{const a=P5E.a[id]||[id,''];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary>${esc(a[0])}${h?' <small>(oculta)</small>':''}</summary><small>${esc(a[1])}</small></details>`}).join('');
- return `<div class="card"><div class="six" style="grid-template-columns:repeat(3,1fr)"><div>CA<b>${d.ac}</b></div><div>PG base<b>${d.hp}</b></div><div>Dado golpe<b>${d.hd}</b></div></div>
- <p><small>Nivel mínimo ${d.ml} · SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
- <div class="six">${d.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${n>=10?'+':''}${Math.floor((n-10)/2)}</small></div>`).join('')}</div>
- <p><small>Salvaciones:</small> ${d.sv.map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${d.sk.map(a=>SKN[a]||a).join(', ')||'—'}</p>
+ const L=lv(p),st=dstats(p,d),known=dndKnown(d,f),feats=Object.values(st.D5.as||{}).map(a=>a.f).filter(Boolean),
+  abn=dabs(p,d,f).map(id=>{const a=P5E.a[id]||[id,''],h=(d.ab.find(x=>x[0]==id)||[])[1];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary>${esc(a[0])}${h?' <small>(oculta)</small>':''}</summary><small>${esc(a[1])}</small></details>`}).join('');
+ const todo=st.pend.length||st.asi.length||st.ep,panel=levelPanel(p,d,st);
+ return `${todo&&V.di==null?panel:''}<div class="card"><div class="six" style="grid-template-columns:repeat(4,1fr)"><div>CA<b>${d.ac}</b></div><div>PG máx.<b>${st.hp}</b></div><div>Dado golpe<b>${d.hd}</b></div><div>Compet.<b>+${st.prof}</b></div></div>
+ ${st.pend.length?`<p><small>⚠ Faltan ${st.pend.length} tirada(s) de vida.</small></p>`:''}
+ <p><small>SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
+ <div class="six">${st.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${mod(n)>=0?'+':''}${mod(n)}</small></div>`).join('')}</div>
+ <p><small>Salvaciones:</small> ${d.sv.map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${d.sk.map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
  <p><b>Habilidad</b></p>${abn}
- ${mine.length?'<p><b>Sus movimientos</b></p>'+mine.map(dndCard).join(''):''}
- <p><b>${mine.length?'Puede aprender':'Movimientos'} hasta el nivel ${L}</b></p>${learn.map(dndCard).join('')}</div>`}
-
+ <p><b>Movimientos</b></p>${known.map(dndCard).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}</div>${todo&&V.di==null?'':panel}`}
+/* ---- cambiar movimientos ---- */
+function movePanel(p,k,f){const dmView=V.di!=null;let list,cur;
+ if(V.mode){const d=dnd5(k);if(!d)return '';cur=dndKnown(d,f);
+  const ids=dmView?Object.values(d.mv).flat():dndLearn(d,lv(p));
+  list=[...new Set([...cur,...ids])].filter(m=>P5E.m[m]).map(m=>[m,P5E.m[m][0]])}
+ else{cur=movesOf(k,f);
+  if(FK[k]){const S5=FK[k],ids=dmView?S5.lv.split(',').map(s=>s.split(':')[1]).concat(S5.mt.split(',')):S5.lv.split(',').map(s=>s.split(':')).filter(x=>+x[0]<=f.lv).map(x=>x[1]);list=[...new Set([...cur,...ids])].map(n=>[n,n])}
+  else{const ids=dmView?PKD.s[k].m:PKD.s[k].l.filter(x=>x[0]<=f.lv).map(x=>x[1]);list=[...new Set([...cur,...ids])].filter(m=>PKD.m[m]).map(m=>[m,PKD.m[m][0]])}}
+ list.sort((a,b)=>a[1].localeCompare(b[1],'es'));
+ return `<div class="card"><b>Cambiar movimientos (${V.mode?'DND':'videojuego'})</b><p><small>Máximo 4. ${dmView?'Como DM puedes elegir cualquiera, incluidas las MT.':'Puedes elegir entre los que ya conoce y los de tu nivel.'}</small></p>
+ ${[0,1,2,3].map(i=>`<select id="m_${i}"><option value="">—</option>${list.map(([a,b])=>`<option value="${esc(a)}" ${String(a)==String(cur[i])?'selected':''}>${esc(b)}</option>`).join('')}</select>`).join('')}
+ <button class="b" onclick="PKF.saveMoves()">Guardar</button><button class="b" onclick="PKF.moves(0)">Cancelar</button></div>`}
 /* ---- editor (solo DM) ---- */
 function editor(p,k,f){
- const S=spOf(k),fk=!!FK[k],cur=movesOf(k,f);
- let mo;if(fk)mo=[...new Set(S.lv.split(',').map(s=>s.split(':')[1]).concat(S.mt.split(',')))].map(n=>[n,n]);
- else mo=S.m.filter(m=>PKD.m[m]).map(m=>[m,PKD.m[m][0]]);
- mo.sort((a,b)=>a[1].localeCompare(b[1],'es'));
+ const S=spOf(k),fk=!!FK[k];
  const sel=(id,list,v,empty)=>`<select id="${id}">${empty?'<option value="">—</option>':''}${list.map(([a,b])=>`<option value="${esc(a)}" ${String(a)==String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
  const abs=fk?[[1,S.ab[0]]].concat(S.ha?[[3,S.ha+' (oculta)']]:[]):[[1,PKD.a[S.a[0]]]].concat(S.a[1]!=S.a[0]?[[2,PKD.a[S.a[1]]]]:[]).concat(S.a[2]!=S.a[0]?[[3,PKD.a[S.a[2]]+' (oculta)']]:[]);
- const d=dnd5(k),dl=d?[...new Set(Object.values(d.mv).flat())].filter(m=>P5E.m[m]).map(m=>[m,P5E.m[m][0]]).sort((a,b)=>a[1].localeCompare(b[1],'es')):[];
+ const d=dnd5(k),has=d?dabs(p,d,f):[],D5=xd(p);
  const six=(id,a,max)=>`<div class="six">${a.map((n,i)=>`<label>${SN[i]}<input id="${id}${i}" type="number" min="0" max="${max}" value="${n}"></label>`).join('')}</div>`;
  return `<div class="card"><b>Editar ficha</b>
  <p><label><input type="checkbox" id="e_sh" style="width:auto" ${f.sh?'checked':''}> Shiny</label></p>
@@ -185,41 +228,110 @@ function editor(p,k,f){
  <div><small>Entrenador original</small><input id="e_ot" maxlength="12" value="${esc(f.ot)}"></div><div><small>Ball</small>${sel('e_ball',BALL,f.ball)}</div>
  <div><small>Teratipo</small>${sel('e_tera',TID.map((t,i)=>[i,TES[t]]),f.tera!=null?f.tera:TID.indexOf(S.t[0]))}</div><div><small>Fecha de captura</small><input id="e_date" type="date" value="${f.date}"></div></div>
  <p><small>IVs (0-31)</small></p>${six('e_iv',f.iv,31)}<p><small>EVs (máx. 252 cada uno, 510 en total)</small></p>${six('e_ev',f.ev,252)}
- <p><small>Movimientos (videojuego)</small></p>${[0,1,2,3].map(i=>sel('e_mv'+i,mo,cur[i]==null?'':cur[i],true)).join('')}
- ${dl.length?'<p><small>Movimientos (DND)</small></p>'+[0,1,2,3,4].map(i=>sel('e_dm'+i,dl,(f.dm||[])[i]||'',true)).join(''):''}
+ ${d?`<p><b>DND · habilidades que tiene</b></p>${d.ab.map(([id,h])=>`<label style="display:block"><input type="checkbox" class="e_dab" value="${id}" style="width:auto" ${has.includes(id)?'checked':''}> ${esc((P5E.a[id]||[id])[0])}${h?' (oculta)':''}</label>`).join('')}<p><small>Ajuste manual de características (naturaleza, dotes…)</small></p>${sixIn('e_ad',D5.ad)}<p><small>Ajuste manual de PG</small></p><input id="e_hpa" type="number" value="${D5.hpa||0}">`:''}
  <p id="e_msg" style="color:#c33"></p><button class="b" onclick="PKF.save()">Guardar</button><button class="b" onclick="PKF.edit(0)">Cancelar</button><button class="b red" onclick="PKF.reset()">Volver a los automáticos</button></div>`}
 function live(){if(V.di!=null)V.list=D.players[pls()[V.di]];return V.list[V.i]}
+function live(){if(V.di!=null)V.list=D.players[pls()[V.di]];return V.list[V.i]}
+const done=()=>{sv();draw();if(cur=='dm')window.dm()};
 function save(){
- const p=live(),k=key(p),val=id=>(g(id)||{}).value||'';
+ const p=live(),val=id=>(g(id)||{}).value||'';
  const n=(id,max)=>Math.min(max,Math.max(0,Math.round(+val(id)||0)));
  const iv=[0,1,2,3,4,5].map(i=>n('e_iv'+i,31)),ev=[0,1,2,3,4,5].map(i=>n('e_ev'+i,252));
  if(ev.reduce((a,b)=>a+b)>510){g('e_msg').textContent='Los EVs suman más de 510.';return}
- const mv=[...new Set([0,1,2,3].map(i=>val('e_mv'+i)).filter(Boolean).map(m=>FK[k]?m:+m))];
- const dm=[...new Set([0,1,2,3,4].map(i=>val('e_dm'+i)).filter(Boolean))];
- const x={iv,ev,nat:+val('e_nat'),ab:+val('e_ab'),sh:g('e_sh').checked?1:0,ot:val('e_ot').trim()||V.owner,ball:+val('e_ball'),tera:+val('e_tera'),date:val('e_date')||'2026-12-25'};
- if(mv.length)x.mv=mv;if(dm.length)x.dm=dm;
- p.x=x;sv();V.edit=false;draw();if(cur=='dm')window.dm()}
-function reset(){const p=live();if(!confirm('¿Quitar tus cambios de esta ficha? El Pokémon no se borra.'))return;delete p.x;sv();V.edit=false;draw()}
+ const x={...(p.x||{}),iv,ev,nat:+val('e_nat'),ab:+val('e_ab'),sh:g('e_sh').checked?1:0,ot:val('e_ot').trim()||V.owner,ball:+val('e_ball'),tera:+val('e_tera'),date:val('e_date')||'2026-12-25'};
+ if(g('e_hpa')){const dab=[...document.querySelectorAll('.e_dab:checked')].map(c=>c.value);if(dab.length)x.dab=dab;else delete x.dab;
+  x.d={...(x.d||{}),ad:sixOut('e_ad'),hpa:Math.round(+val('e_hpa')||0)}}
+ p.x=x;V.edit=false;done()}
+function reset(){const p=live();if(!confirm('¿Volver a los valores automáticos? Se conservan el progreso de nivel DND y los movimientos.'))return;
+ const x=p.x||{},keep={};['d','dm','tdm','mv','tmv'].forEach(q=>{if(x[q]!==undefined)keep[q]=x[q]});if(keep.d){delete keep.d.ad;delete keep.d.hpa}p.x=keep;V.edit=false;done()}
+/* ---- subida de nivel DND ---- */
+function lvState(){const dmv=V.di!=null,p=dmv?live():V.list[V.i],k=key(p),d=dnd5(k);let D5;
+ if(dmv){p.x=p.x||{};D5=p.x.d=p.x.d||{}}
+ else{S.mvs=S.mvs||{};const o=S.mvs[p.u]||{},rs=xd(p).rs||0;D5=o.d&&(o.d.rs||0)==rs?JSON.parse(JSON.stringify(o.d)):{rs};S.mvs[p.u]={...o,d:D5}}
+ return {p,k,d,D5,st:dstats(p,d),dmv}}
+const msg=t=>{g('l_msg').textContent=t};
+const keep=dmv=>{if(dmv)done();else{touch();draw();chk(true)}};
+function roll(m){const {p,D5,st,dmv}=lvState(),die=st.die;if(!st.pend.length)return;D5.rl=D5.rl||{};
+ if(m==2){if(!dmv)return;const v=Math.round(+g('l_hp').value);if(!(v>=1&&v<=die))return msg('Pon un número de 1 a '+die+'.');D5.rl[st.pend[0]]=v}
+ else (m?st.pend:st.pend.slice(0,1)).forEach(l=>D5.rl[l]=dieRoll(p,l,die));
+ keep(dmv)}
+function asi(l){const {d,D5,st,dmv}=lvState(),a=sixOut('l_as'),ft=g('l_ft').value.trim(),need=st.pts-(ft?Math.min(2,st.pts):0),cap=l==20?((d.sr||0)>=15?30:22):20;
+ if(!st.asi.includes(l))return;
+ if(a.some(n=>n<0)||a.reduce((x,y)=>x+y)!=need)return msg('Reparte exactamente '+need+' punto(s).');
+ if(a.some((n,i)=>n&&st.at[i]+n>cap))return msg('Alguna característica pasaría de '+cap+'.');
+ D5.as=D5.as||{};D5.as[l]=ft?{a,f:ft}:{a};keep(dmv)}
+function evoPts(){const {D5,st,dmv}=lvState(),a=sixOut('l_ev'),sum=a.reduce((x,y)=>x+y),old=D5.ev||[0,0,0,0,0,0];
+ if(a.some(n=>n<0)||!sum||sum>st.ep)return msg('Reparte entre 1 y '+st.ep+' puntos.');
+ if(a.some((n,i)=>n&&(st.D5.ev[i]+n>4*(st.D5.n||1)||st.at[i]+n>20)))return msg('Máximo 4 por característica y sin pasar de 20.');
+ D5.ev=old.map((n,i)=>n+a[i]);keep(dmv)}
+function undoLv(){const p=live();if(!confirm('¿Borrar tiradas de vida, mejoras y puntos de evolución de este Pokémon?'))return;
+ const D5=xd(p),n={ad:D5.ad,hpa:D5.hpa,rs:Date.now()};if(D5.orig)Object.assign(n,{orig:D5.orig,eh:D5.eh,ep:D5.ep,n:D5.n});p.x.d=n;done()}
+/* se llama justo antes de que el DM cambie la especie (evolución) */
+function evolve(p,num,form){
+ if(!window.PKD||!window.P5E)return;
+ const k=key(p),nk=PKD.s[num+(form||'')]?num+(form||''):String(num),d=dnd5(k),to=(PKD.s[nk]||{}).d,nd=P5E.s[to];
+ if(!d||!nd)return;const pts=P5E.ev[PKD.s[k].d+'>'+to];if(pts===undefined)return; /* no es una evolución real: no se toca */
+ const f=sheet(p,'',null),x=p.x=p.x||{},D5=x.d=x.d||{},had=dabs(p,d,f);
+ if(!D5.orig)D5.orig={hp:d.hp,con:d.at[2],ml:d.ml,at:d.at.slice()};
+ D5.ep=(D5.ep||0)+pts;D5.n=(D5.n||0)+1;D5.eh=(D5.eh||0)+2*lv(p);
+ if(!x.dm){x.dm=dndKnown(d,f);x.tdm=x.tdm||0}
+ /* la habilidad que pierde se cambia por una de la forma evolucionada */
+ const nids=nd.ab.map(a=>a[0]),out=[];
+ had.forEach(id=>{if(nids.includes(id))return out.push(id);const hid=(d.ab.find(a=>a[0]==id)||[])[1],l=nd.ab.filter(a=>!!a[1]==!!hid);if(l.length)out.push(l[(f.slot-1)%l.length][0])});
+ if(out.length)x.dab=[...new Set(out)];else delete x.dab}
+const prep=()=>Promise.all([load('pkdata.js','PKD'),load('pk5e.js','P5E')]).catch(()=>{});
+function moves(on){const open_=()=>{V.mc=!!on;draw();g('pkf').scrollTop=0};open_()}
+function saveMoves(){const p=live(),k=key(p),m=V.mode?'dm':'mv';
+ const list=[...new Set([0,1,2,3].map(i=>g('m_'+i).value).filter(Boolean).map(v=>m=='mv'&&!FK[k]?+v:v))];
+ if(!list.length)return;
+ if(V.di!=null){p.x=p.x||{};p.x[m]=list;p.x['t'+m]=Date.now();sv()}
+ else{S.mvs=S.mvs||{};S.mvs[p.u]={...(S.mvs[p.u]||{}),[m]:list,['t'+m]:Date.now()};touch()}
+ V.mc=false;draw()}
 
 function draw(){
  if(!V)return;const e=ui(),p=V.list[V.i];if(!p)return close();
- const k=key(p),S=spOf(k),f=sheet(p,V.owner),c=TCO[S.t[0]],c2=TCO[S.t[1]||S.t[0]],top=e.scrollTop;
+ const k=key(p),f=sheet(p,V.owner,V.di!=null?((V.peer||{})[p.u]||null):undefined),S=spOf(k),c=TCO[S.t[0]],c2=TCO[S.t[1]||S.t[0]],top=e.scrollTop;
  e.innerHTML=`<div class="w"><div class="hd" style="background:linear-gradient(160deg,${c},${c2})"><div class="r"><button class="b" onclick="PKF.close()">✕</button><b>${esc(p.k||nm(p))}</b><span>Nv. ${V.mode?lv(p):f.lv}</span><span class="tag">ES</span><span style="font-size:22px">${f.sh?'★':'☆'}</span></div><div class="art">${art(p,k,f.sh)}</div></div>
  <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div></div>
- ${V.edit?editor(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
+ ${V.edit?editor(p,k,f):V.mc?movePanel(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
  ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${V.mode?dnd(p,k,f):videojuego(p,k,f)}`}
  </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶</button></div>`;
  e.scrollTop=top}
+/* el DM ve los movimientos que haya cambiado el jugador */
+async function peerMoves(owner){try{const c=rd('p5gd',null)||gp();if(!c||!c.t)return;
+ const r=await fetch(ghU(c,'progreso/'+slugOf(owner)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});if(!r.ok)return;
+ const {o}=await readP(r);if(V&&V.owner==owner&&o.mvs){V.peer=o.mvs;if(!V.edit&&!V.mc&&window.PKD)draw()}}catch(e){}}
 async function open(list,i,owner,di){
- const e=ui();document.body.style.overflow='hidden';V={list,i,owner,di,mode:0,edit:false};
+ const e=ui();document.body.style.overflow='hidden';V={list,i,owner,di,mode:0,edit:false};if(di!=null)peerMoves(owner);
  e.innerHTML='<div class="w"><div class="card">Cargando datos…</div></div>';
  try{await load('pkdata.js','PKD')}catch(x){e.innerHTML='<div class="w"><div class="card">No se han podido cargar los datos (falta pkdata.js o no hay conexión).<br><button class="b" onclick="PKF.close()">Cerrar</button></div></div>';return}
  if(V)draw()}
 async function mode(m){if(!V)return;if(m&&!window.P5E){try{await load('pk5e.js','P5E')}catch(x){alert('No se ha podido cargar pk5e.js');return}}if(V){V.mode=m;draw()}}
 async function edit(on){if(on){try{await load('pk5e.js','P5E')}catch(x){}}if(V){V.edit=!!on;draw();g('pkf').scrollTop=0}}
-function step(d){V.i+=d;V.edit=false;draw()}
-function exp(){const p=V.list[V.i];let d;try{d=pk9(p,V.owner)}catch(x){alert(x.message);return}
+function step(d){V.i+=d;V.edit=false;V.mc=false;draw()}
+function exp(){const p=V.list[V.i];let d;try{d=pk9(p,V.owner,V.di!=null?((V.peer||{})[p.u]||null):undefined)}catch(x){alert(x.message);return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/octet-stream'}));
  a.download=String(p.i).padStart(4,'0')+' - '+(p.k||base(p)).replace(/[^\p{L}\p{N} _-]/gu,'')+'.pk9';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-window.PKF={open,close,mode,edit,step,save,reset,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
+/* ---- aviso al jugador ---- */
+function pending(p){if(!window.PKD||!window.P5E)return null;const d=dnd5(key(p));if(!d)return null;const st=dstats(p,d,(S.mvs||{})[p.u]||null);
+ const t=[];if(st.pend.length)t.push('vida por tirar');if(st.asi.length||st.ep)t.push('puntos por repartir');return t.length?t.join(' y '):null}
+let SIG='',OFF='';
+async function chk(force){
+ const R=S.roster||[],sig=JSON.stringify([S.player,R.map(p=>[p.u,p.i,p.f,p.l,p.x&&p.x.d]),R.map(p=>((S.mvs||{})[p.u]||{}).d)]);
+ let e=g('pkn');const hide=!S.player||!R.length||g('pkf')||cur=='ent'||cur=='dm';
+ if(hide){if(e)e.style.display='none';if(!force&&e)return;if(!S.player||!R.length)return}
+ else if(e&&sig==SIG){e.style.display=OFF==sig?'none':'flex';return}
+ if(!force&&sig==SIG&&!e)return;
+ if(!R.some(p=>lv(p)>1))return;
+ try{await Promise.all([load('pkdata.js','PKD'),load('pk5e.js','P5E')])}catch(x){return}
+ SIG=sig;const L=R.map((p,i)=>[p,i,pending(p)]).filter(x=>x[2]);e=g('pkn');
+ if(!L.length){if(e)e.remove();return}
+ if(!e){e=document.createElement('div');e.id='pkn';e.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;max-width:580px;margin:auto;z-index:150;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:8px 10px;align-items:center;gap:6px;box-shadow:0 4px 14px #0004;font-size:14px';document.body.appendChild(e)}
+ const [p,i,t]=L[0];
+ e.innerHTML=`<span style="flex:1"><b>¡${esc(p.k||nm(p))} ha subido de nivel!</b><br><small>Tiene ${t}.${L.length>1?' Hay '+(L.length-1)+' más.':''}</small></span><button class="b" onclick="PKF.visit(${i})">Ver</button><button class="b" onclick="PKF.later()">Luego</button>`;
+ e.style.display=g('pkf')||cur=='ent'||cur=='dm'||OFF==sig?'none':'flex'}
+async function visit(i){await open(S.roster,i,S.player);await mode(1)}
+function later(){OFF=SIG;const e=g('pkn');if(e)e.style.display='none'}
+setInterval(()=>{if(!document.hidden)chk()},2500);
+window.PKF={pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
 })();
