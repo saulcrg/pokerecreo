@@ -273,7 +273,9 @@ const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=rd('p5d',{roster:[],buddy:null,st:{},player:''});
 let D=rd('p5dm',{players:{}});D.codes=D.codes||{};D.money=D.money||{};
-S.b=S.b||{s:0,m:0,l:0};if(S.pets==null)S.pets=5;S.hi=S.hi||0;S.hq=S.hq||0;S.coins=S.coins||0;S.items=S.items||{};S.won=S.won||{};
+S.b=S.b||{s:0,m:0,l:0};if(S.pets==null)S.pets=5;
+/* caricias: 5 por minuto, contado desde la primera */
+function petRe(){if(S.pets<5&&Date.now()-(S.petT||0)>=60000)S.pets=5}S.hi=S.hi||0;S.hq=S.hq||0;S.coins=S.coins||0;S.items=S.items||{};S.won=S.won||{};
 let cur='rec',GM=null;const OPEN=rd('p5open',{});
 const gif=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${i}.gif`;
 const png=i=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i}.png`;
@@ -583,9 +585,9 @@ function rec(){
   let lx=null,ly=0,acc=0,dist=0,NT0=0;
   sp.onpointermove=e=>{if(lx===null){lx=e.clientX;ly=e.clientY;return}
    const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;acc+=d;dist+=d;
-   const s=stat(p.u),can=S.pets>0&&s.p<MAXP;
+   petRe();const s=stat(p.u),can=S.pets>0&&s.p<MAXP;
    if(acc>50){acc=0;if(can)wig();else if(Date.now()-NT0>2200){NT0=Date.now();sp.classList.remove('wob');void sp.offsetWidth;sp.classList.add('wob');setTimeout(()=>sp.classList.remove('wob'),900);const r=sp.getBoundingClientRect();note(r.left+r.width/2,r.top+8)}}
-   if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));S.pets--;s.p++;cn('pet');s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
+   if(dist>=500){dist=0;if(can){const k=Math.min(5,Math.max(1,6-S.pets));if(S.pets>=5)S.petT=Date.now();S.pets--;s.p++;cn('pet');s.pt=Date.now();touch();draw();burst(k,e.clientX,e.clientY)}}};
   sp.onpointerleave=sp.onpointerup=sp.onpointercancel=()=>{lx=null};
   const feed=b=>{const s=stat(p.u);if(S.b[b[0]]<1||s.p>=MAXP)return;S.b[b[0]]--;cn('feed');s.p=Math.min(MAXP,s.p+b[3]);s.pt=Date.now();touch();draw();sp.classList.remove('bite');void sp.offsetWidth;sp.classList.add('bite');const r=sp.getBoundingClientRect();setTimeout(()=>{sp.classList.remove('bite');heart(r.left+r.width/2,r.top+20)},900)};
   BER.forEach(b=>{const el=$('#b_'+b[0]);let fl=null,x0=0,y0=0,mv=false;
@@ -615,13 +617,13 @@ function jueQ(){
  $('#gg').innerHTML=`<div class="card"><b><img class="gi" src="images/juegos/UnownInterrogacion.png" alt="" onload="fitIcon(this)">¿Quién es ese Pokémon?</b><br><small>10 siluetas de Pokémon de las 5 primeras generaciones, un intento por cada una. Récord: <b id="hq">${S.hq||0}</b>/10</small>
  <div id="qa" style="text-align:center;min-height:130px;padding:10px"></div><div id="qo"></div><div id="qm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="qs">Jugar</button></div></div>
- <div class="card"><small>Premios según los aciertos: hasta 5 bayas pequeñas, 1 mediana con 5 aciertos y 2 con 9, y 1 grande solo con los 10. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios según los aciertos: hasta 5 bayas pequeñas, 1 mediana con 5 aciertos y 2 con 9, y 1 grande solo con los 10.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  $('#qs').onclick=()=>{$('#qs').style.display='none';let n=0,ok=0,lock=false;
   const fin=()=>{const r=gbr(ok/10);
-   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(ok>(S.hq||0))S.hq=ok;touch();
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;if(ok>(S.hq||0))S.hq=ok;touch();
    $('#hq').textContent=S.hq;inv();$('#qa').innerHTML='';$('#qo').innerHTML='';
-   $('#qm').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   $('#qm').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'.';
    $('#qs').textContent='Jugar otra vez';$('#qs').style.display=''};
   const next=()=>{if(n>=10){fin();return}n++;lock=false;
    const id=1+Math.random()*649|0,set=new Set([id]);while(set.size<4)set.add(1+Math.random()*649|0);
@@ -639,7 +641,7 @@ function jueMe(){
  $('#gg').innerHTML=`<div class="card"><b>${MI()}Memorama Pokémon</b><br><small>Destapa las cartas de dos en dos y encuentra las 8 parejas en los menos intentos posibles. Récord: <b id="hm">${S.hm||'—'}</b></small>
  <div class="memo" id="mg"></div><div id="mm" style="text-align:center;min-height:36px"></div>
  <div style="text-align:center"><button class="b" id="ms_">Jugar</button></div></div>
- <div class="card"><small>Premios al completar el tablero: de 1 a 5 bayas pequeñas, 1-2 medianas y 1 grande si lo haces en 11 intentos o menos (menos intentos, mejor premio). Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios al completar el tablero: de 1 a 5 bayas pequeñas, 1-2 medianas y 1 grande si lo haces en 11 intentos o menos (menos intentos, mejor premio).</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const back='<img src="images/juegos/UnownInterrogacion.png" alt="?">';
  $('#mg').innerHTML=('<button disabled>'+back+'</button>').repeat(16);
@@ -652,8 +654,8 @@ function jueMe(){
   $('#mg').innerHTML=deck.map((_,k)=>`<button data-k="${k}" aria-label="Carta ${k+1}">${back}</button>`).join('');
   const cards=[...document.querySelectorAll('#mg button')];
   const fin=()=>{const r=gbr(n<=11?1:n<=14?.9:n<=18?.7:n<=24?.5:.2);
-   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(!S.hm||n<S.hm)S.hm=n;touch();$('#hm').textContent=S.hm;inv();
-   $('#mm').innerHTML='¡Completado en '+n+' intentos! Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;if(!S.hm||n<S.hm)S.hm=n;touch();$('#hm').textContent=S.hm;inv();
+   $('#mm').innerHTML='¡Completado en '+n+' intentos! Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'.';
    $('#ms_').textContent='Jugar otra vez';$('#ms_').style.display=''};
   cards.forEach((c,k)=>c.onclick=()=>{if(lock||c.classList.contains('up'))return;
    c.classList.add('up');c.innerHTML=ic(deck[k],1.6);open.push(k);if(open.length<2)return;
@@ -673,16 +675,16 @@ function jueDu(){
  $('#gg').innerHTML=`<div class="card"><b>${DI()}¿Quién gana?</b><br><small>10 duelos de Pokémon de las 5 primeras generaciones: te decimos una estadística base y eliges cuál de los dos la tiene más alta. Récord: <b id="hd">${S.hd||0}</b>/10</small>
  <div class="duel" id="da"></div><div id="dn" style="text-align:center;min-height:44px"></div>
  <div style="text-align:center"><button class="b" id="ds_">Jugar</button></div></div>
- <div class="card"><small>Premios según los aciertos: hasta 5 bayas pequeñas, 1 mediana con 5 aciertos y 2 con 9, y 1 grande solo con los 10. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios según los aciertos: hasta 5 bayas pequeñas, 1 mediana con 5 aciertos y 2 con 9, y 1 grande solo con los 10.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  $('#ds_').onclick=()=>{$('#ds_').style.display='none';let n=0,ok=0,lock=false,nq=null;
   const pick=async()=>{for(let t=0;t<15;t++){const a=1+Math.random()*649|0,b=1+Math.random()*649|0;if(a==b)continue;const k=Math.random()*7|0;
     const [va,vb]=await Promise.all([bst(a),bst(b)]),f=v=>k==6?v.reduce((x,y)=>x+y,0):v[k];
     if(f(va)!=f(vb))return{a,b,k,fa:f(va),fb:f(vb)}}throw new Error('sin datos')};
   const fin=()=>{const r=gbr(ok/10);
-   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(ok>(S.hd||0))S.hd=ok;touch();
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;if(ok>(S.hd||0))S.hd=ok;touch();
    $('#hd').textContent=S.hd;inv();$('#da').innerHTML='';
-   $('#dn').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   $('#dn').innerHTML='Fin. Aciertos: '+ok+'/10. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'.';
    $('#ds_').textContent='Jugar otra vez';$('#ds_').style.display=''};
   const next=async()=>{if(!$('#da'))return;if(n>=10){fin();return}n++;lock=false;
    $('#dn').textContent='Cargando…';let q;
@@ -703,7 +705,7 @@ function jueEk(){
  <canvas id="cv" width="300" height="300" style="width:100%;max-width:300px;display:block;margin:8px auto;border-radius:18px;background:#9fd37a;touch-action:none;box-shadow:0 3px 0 rgba(0,60,0,.25)"></canvas>
  <div id="gm" style="text-align:center;min-height:40px"></div>
  <div style="text-align:center"><button class="b" id="gs">Jugar</button></div></div>
- <div class="card"><small>Premios según los puntos: hasta 5 bayas pequeñas, 1-2 medianas y 1 grande con 24 puntos o más. Al terminar se recargan tus 5 caricias.</small><div id="bi"></div></div>`;
+ <div class="card"><small>Premios según los puntos: hasta 5 bayas pequeñas, 1-2 medianas y 1 grande con 24 puntos o más.</small><div id="bi"></div></div>`;
  const inv=()=>{$('#bi').innerHTML='Tus bayas: '+BER.map(b=>bi(b)+' ×'+S.b[b[0]]).join('  ')};inv();
  const N=15,C=20,cv=$('#cv'),x=cv.getContext('2d');
  const mv=d=>GM&&GM.set(d);
@@ -728,9 +730,9 @@ function jueEk(){
    $('#gm').textContent='Puntos: '+sc};
   const end=()=>{clearInterval(tmr);GM=null;
    const r=gbr(Math.min(1,sc/24));
-   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;S.pets=5;if(sc>S.hi)S.hi=sc;touch();
+   bm(r);S.b.s+=r.s;S.b.m+=r.m;S.b.l+=r.l;if(sc>S.hi)S.hi=sc;touch();
    $('#hi').textContent=S.hi;inv();
-   $('#gm').innerHTML='Fin. Puntos: '+sc+'. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'. Caricias recargadas.';
+   $('#gm').innerHTML='Fin. Puntos: '+sc+'. Ganas '+BER.map(b=>bi(b)+' ×'+r[b[0]]).join(' ')+'.';
    $('#gs').textContent='Jugar otra vez';$('#gs').style.display=''};
   const step=()=>{dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
    if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(q=>q.x==h.x&&q.y==h.y)){end();return}
@@ -1066,7 +1068,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own),camp:Object.assign({},a.camp,b.camp)};['w','l','d','bf','bn','bd','ce','cs','xmas'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
 /* Fusión dato por dato: se compara lo de este dispositivo y lo de la nube con lo último que ambos compartían (S._base) */
-const BF=['st','b','pets','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq','mvs'];
+const BF=['st','b','pets','petT','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq','mvs'];
 const bPick=o=>{const r={};BF.concat(['pc','soc']).forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return JSON.parse(JSON.stringify(r))};
 const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v=='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v===undefined?null:v);
 const eqv=(a,b)=>canon(a)===canon(b);
@@ -1100,7 +1102,7 @@ function merge(o){let ch=false;
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
  if(S._pend&&(o.wids||[]).includes(S._pend.wid)){S._base=S._pend.o;S._pend=null}
  if(S._base&&S.ts){if(merge3(S._base,o))ch=true}
- else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.mvs=o.mvs||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
+ else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.petT=o.petT||0;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.mvs=o.mvs||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
 
@@ -1122,7 +1124,7 @@ async function putP(c,u,sha,msg){const body=pBody(),sent=bPick(JSON.parse(decode
  const p=await fetch(u,{method:'PUT',headers:ghH(c),body:JSON.stringify({message:msg,content:body,sha}),keepalive:body.length<60000});
  if(p.ok){S._base=sent;S._pend=null;if(S.ts===ts)S._dirty=0;wr('p5d',S)}
  return p}
-function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,mvs:S.mvs||{},claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
+function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,petT:S.petT||0,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,mvs:S.mvs||{},claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
 /* reclama un premio una sola vez por entrenador: la nube decide (la escritura con 'sha' es atómica) */
 function claimOnce(key,fn){if(CLB)return Promise.resolve(false);CLB=true;return serial(()=>claimRun(key,fn))}
 async function claimRun(key,fn){
