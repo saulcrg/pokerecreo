@@ -3,6 +3,8 @@
    y solo lo que edite el DM se guarda aparte, en p.x. */
 (()=>{
 const VER=4;
+/* marca de región de los Pokémon atrapados en la campaña */
+const REGION='data:image/png;base64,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';
 const TES={normal:'Normal',fire:'Fuego',water:'Agua',electric:'Eléctrico',grass:'Planta',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'};
 const TCO={normal:'#9099a1',fire:'#ff9c54',water:'#4d90d5',electric:'#e8b800',grass:'#55b354',ice:'#59c4b6',fighting:'#ce416b',poison:'#aa6bc8',ground:'#d97746',flying:'#7e98d4',psychic:'#f97176',bug:'#85a82a',rock:'#b3a476',ghost:'#5269ac',dragon:'#0b6dc3',dark:'#5a5366',steel:'#5a8ea1',fairy:'#e377d6'};
 const TID=['normal','fighting','flying','poison','ground','rock','bug','ghost','steel','fire','water','grass','electric','psychic','ice','dragon','dark','fairy'];
@@ -163,7 +165,7 @@ const FKD={
  ab:[['Mar Llamas','Este Pokémon duplica su bonificador por STAB cuando tiene 25% o menos de su salud máxima.',0],['Roca volcánica','Cuando este Pokémon golpea a una criatura con un movimiento de tipo Roca que requiere contacto, tira 1d10. Con un resultado de 1 a 5, el objetivo queda quemado.',1]],
  mv:{start:'Gruñido,Tajo Aéreo,Arañazo,Ascuas,Garra Dragón,Garra Umbría,Pantalla de Humo,Furia Dragón,Cara Susto',level14:'Colmillo Ígneo,Cuchillada,Lanzarrocas,Antiaéreo,Cólera Ardiente,Trampa Rocas',level18:'Infierno,Envite Ígneo,Testarazo,Avalancha',
  tm:'Avivar,Garra Dragón,Rugido,Tóxico,Poder Oculto,Día Soleado,Hiperrayo,Protección,Respiro,Frustración,Rayo Solar,Terremoto,Retribución,Demolición,Doble Equipo,Lanzallamas,Tormenta de Arena,Llamarada,Tumba Rocas,Golpe Aéreo,Imagen,Nitrocarga,Descanso,Atracción,Canon,Eco Voz,Sofoco,Ala de Acero,Onda Certera,Lanzamiento,Caída Libre,Giro Vil,Fuego Fatuo,Acróbata,Garra Umbría,Gigaimpacto,Danza Espada,Vuelo,Terratemblor,Avalancha,Cola Dragón,Contoneo,Sonámbulo,Sustituto,Confidencia,Derribo,Cara Susto,Colmillo Ígneo,Giro Fuego,Meteoros,Aguante,Excavar,Golpe Cuerpo,Puño Fuego,Puño Trueno,Danza Dragón,Triturar,Pulso Dragón,Onda Ígnea,Refuerzo,Voto Fuego,Anillo Ígneo,Enfado,Envite Ígneo,Teraexplosión,Golpe Calor,Puño Certero,Meteorobola,Doble Filo,Cólera Ardiente,Arenas Ardientes,Vasto Impacto,Bramido Dragón'}},
-'43par':{ac:13,hp:17,hd:'d6',sr:0.25,ml:1,st:1,sz:'tiny',sp:[['walking',20]],se:'Visión en la oscuridad 30 pies',
+'43par':{ac:13,hp:17,hd:'d6',sr:0.25,ml:1,st:3,sz:'tiny',sp:[['walking',20]],se:'Visión en la oscuridad 30 pies',
  at:[11,12,13,6,12,13],sk:['nature','survival'],sv:['con'],
  vul:'Fuego, Volador, Hielo, Veneno, Acero',res:'Siniestro, Eléctrico, Lucha, Planta, Tierra, Agua',inm:'Dragón',
  ab:[['Velo Aroma','Cualquier aliado a 15 pies o menos de este Pokémon supera automáticamente cualquier tirada de salvación de Sabiduría que deba realizar.',0],['Fuga','Este Pokémon no puede ser objetivo de un ataque de oportunidad.',1]],
@@ -176,12 +178,11 @@ const FKD={
  ab:[['Pika-festín','Al final del turno de este Pokémon, si ha usado una baya, tira un d4. En un resultado de 3 o 4, recupera la baya. Cuando este Pokémon come cualquier tipo de baya, se cura un 10% adicional de su salud máxima. Este Pokémon debe consumir la baya que tiene equipada cuando sus puntos de golpe bajen a la mitad o menos de su salud máxima.',0]],
  mv:{start:'Látigo,Impactrueno,Camaradería',level2:'Gruñido,Ataque Rápido,Onda Trueno',level6:'Bola Voltio,Relajo',level10:'Chispa,Descarga,Moflete Estático,Bostezo',level14:'Rayo,Señuelo,Beso Drenaje',level18:'Voltio Cruel,Pantalla de Luz,Trueno,Placaje Eléctrico',
  tm:'Tóxico,Poder Oculto,Pantalla de Luz,Protección,Danza Lluvia,Frustración,Rayo,Trueno,Retribución,Demolición,Doble Equipo,Reflejo,Imagen,Descanso,Atracción,Ladrón,Canon,Eco Voz,Lanzamiento,Rayo Carga,Voltiocambio,Onda Trueno,Hierba Lazo,Contoneo,Sonámbulo,Sustituto,Voltio Cruel,Surf,Confidencia,Derribo,Encanto,Llanto Falso,Agilidad,Voz Cautivadora,Abrecaminos,Meteoros,Beso Drenaje,Aguante,Excavar,Golpe Cuerpo,Puño Trueno,Bola Voltio,Onda Anómala,Otra Vez,Carantoña,Refuerzo,Inversión,Campo Eléctrico,Maquinación,Teraexplosión,Carga,Desarme,Puño Certero,Esfuerzo,Electrotela,Canto Encantador,Palma Rauda'}}};
-const FKT={'Cólera Ardiente':'fire','Voto Fuego':'fire','Anillo Ígneo':'fire','Arenas Ardientes':'ground','Bramido Dragón':'dragon','Abrecaminos':'grass','Fitoimpulso':'grass','Canto Encantador':'fairy','Palma Rauda':'fighting'};
 /* mete los fakemon en los datos de poke5e, como una especie más ('f-6par'...) */
 function fkInit(){if(P5E.fk)return;P5E.fk=1;const n=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),ids={};
  Object.entries(P5E.m).forEach(([i,m])=>ids[n(m[0])]=i);
  Object.entries(FKD).forEach(([k,F])=>{const slug='f-'+k,mv={};
-  Object.entries(F.mv).forEach(([q,l])=>mv[q]=[...new Set(l.split(',').map(x=>ids[n(x)]||(P5E.m['f-'+n(x)]=[x,FKT[x]||'normal',[],'',0,'','Sin descripción en los datos de la web; consúltalo en poke5e.'],'f-'+n(x))))]);
+  Object.entries(F.mv).forEach(([q,l])=>mv[q]=[...new Set(l.split(',').map(x=>ids[n(x)]).filter(Boolean))]);
   const ab=F.ab.map(([nm_,tx,h])=>{const id='f-'+n(nm_);P5E.a[id]=[nm_,tx];return [id,h]});
   P5E.s[slug]={...F,mv,ab};
   if(F.from){P5E.ev[F.from+'>'+slug]=F.pts;P5E.lv[F.from+'>'+slug]=F.evl}})}
@@ -317,6 +318,24 @@ const keyOfSlug=s=>Object.keys(PKD.s).find(k=>PKD.s[k].d==s);
 function retroOk(){let n=0;RT.forEach((t,j)=>{if(!g('rt'+j).checked)return;const p=(D.players[t.n]||[]).find(q=>q.u==t.u);if(p&&retroApply(p))n++});
  if(n)sv();close();if(cur=='dm')window.dm();alert(n?n+' Pokémon actualizados. Publica para que los jugadores reciban el aviso.':'No se ha cambiado ninguno.')}
 function retroUndo(){const p=live();if(!confirm('¿Quitar los bonos de evolución anterior de este Pokémon?'))return;const D5=p.x.d;['orig','eh','ep','n','ev','evs'].forEach(q=>delete D5[q]);D5.rs=Date.now();done()}
+/* ---- habilidad oculta: la da o la quita el DM ---- */
+let HD=[];
+function hidInfo(p){const k=key(p),d=dnd5(k),S=spOf(k),dh=d?d.ab.filter(a=>a[1]).map(a=>a[0]):[];
+ const vh=FK[k]?S.ha||'':S.a&&S.a[2]!=S.a[0]?PKD.a[S.a[2]]:'';if(!dh.length&&!vh)return null;
+ const x=p.x||{};return {d,dh,vh,has:(x.dab||[]).some(i=>dh.includes(i))||(!!vh&&x.ab==3)}}
+async function hidden(){const e=ui();V=null;document.body.style.overflow='hidden';e.innerHTML='<div class="w"><div class="card">Cargando datos…</div></div>';
+ try{await Promise.all([load('pkdata.js','PKD'),load('pk5e.js','P5E')])}catch(x){e.innerHTML='<div class="w"><div class="card">No se han podido cargar los datos.<br><button class="b" onclick="PKF.close()">Cerrar</button></div></div>';return}
+ hidDraw()}
+function hidDraw(){const e=ui(),top=e.scrollTop;HD=[];let h='';
+ pls().forEach(n=>{let rows='';D.players[n].forEach(p=>{const i=hidInfo(p);if(!i)return;const j=HD.push({n,u:p.u})-1,
+  names=[i.dh.length?'DND: '+i.dh.map(id=>(P5E.a[id]||[id])[0]).join(', '):'',i.vh?'Juego: '+i.vh:''].filter(Boolean).join(' · ');
+  rows+=`<div class="row" style="border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}${i.has?' · ✨ la tiene':''}<br>${esc(names)}</small></span><button class="b${i.has?' red':''}" onclick="PKF.hidSet(${j})">${i.has?'Quitar':'Dar'}</button></div>`});
+  if(rows)h+=`<p><b>${esc(n)}</b></p>${rows}`});
+ e.innerHTML=`<div class="w"><div class="card"><b>Habilidad oculta</b><p><small>Al terminar, publica para que les llegue a los jugadores.</small></p>${h||'<p>Ningún Pokémon de los entrenadores tiene habilidad oculta.</p>'}<button class="b" onclick="PKF.close()">Cerrar</button></div></div>`;e.scrollTop=top}
+function hidSet(j){const t=HD[j],p=(D.players[t.n]||[]).find(q=>q.u==t.u);if(!p)return;const i=hidInfo(p),had=i.d?dabs(p,i.d,sheet(p,'',null)):[],x=p.x=p.x||{};
+ if(i.has){const l=(x.dab||[]).filter(id=>!i.dh.includes(id));if(l.length)x.dab=l;else delete x.dab;if(x.ab==3)delete x.ab}
+ else{if(i.dh.length)x.dab=[...new Set([...had,...i.dh])];if(i.vh)x.ab=3}
+ sv();hidDraw()}
 /* se llama justo antes de que el DM cambie la especie (evolución) */
 function evolve(p,num,form){
  if(!window.PKD||!window.P5E)return;
@@ -343,7 +362,7 @@ function draw(){
  if(!V)return;const e=ui(),p=V.list[V.i];if(!p)return close();
  const k=key(p),f=sheet(p,V.owner,V.di!=null?((V.peer||{})[p.u]||null):undefined),S=spOf(k),c=TCO[S.t[0]],c2=TCO[S.t[1]||S.t[0]],top=e.scrollTop;
  e.innerHTML=`<div class="w"><div class="hd" style="background:linear-gradient(160deg,${c},${c2})"><div class="r"><button class="b" onclick="PKF.close()">✕</button><b>${esc(p.k||nm(p))}</b><span>Nv. ${V.mode?lv(p):f.lv}</span><span class="tag">ES</span><span style="font-size:22px">${f.sh?'★':'☆'}</span></div><div class="art">${art(p,k,f.sh)}</div></div>
- <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div></div>
+ <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div><div style="margin-top:8px"><span style="display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 14px;line-height:0"><img src="${REGION}" alt="Marca de región" title="Marca de región" width="24" height="23" style="background:none"></span></div></div>
  ${V.edit?editor(p,k,f):V.mc?movePanel(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
  ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${V.mode?dnd(p,k,f):videojuego(p,k,f)}`}
  </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶</button></div>`;
@@ -384,5 +403,5 @@ async function chk(force){
 async function visit(i){await open(S.roster,i,S.player);await mode(1)}
 function later(){OFF=SIG;const e=g('pkn');if(e)e.style.display='none'}
 setInterval(()=>{if(!document.hidden)chk()},2500);
-window.PKF={retro,retroOk,retroUndo,retroInfo,retroApply,pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
+window.PKF={hidden,hidSet,retro,retroOk,retroUndo,retroInfo,retroApply,pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
 })();
