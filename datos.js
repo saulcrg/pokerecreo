@@ -153,7 +153,7 @@ function videojuego(p,k,f){const S=spOf(k),st=statsOf(k,f),ab=abil(k,f),id=Strin
  <p><small>IVs</small></p><div class="six">${f.iv.map((n,i)=>`<div>${SN[i]}<b>${n}</b></div>`).join('')}</div>
  <p><small>EVs</small></p><div class="six">${f.ev.map((n,i)=>`<div>${SN[i]}<b>${n}</b></div>`).join('')}</div>
  ${FK[k]&&S.sig?'<p><b>Movimientos característicos</b></p>'+S.sig.map(s=>mvRow({n:s[0],t:s[1],s:s[2]})+`<small>${esc(s[3])}</small>`).join(''):''}
- <hr>${w?`<small>No se puede exportar. ${w}</small>`:`<button class="b" onclick="PKF.export()">⬇ Exportar .pk9</button><br><small>Para Escarlata/Púrpura. Hace falta PKHeX y una consola modificada; editar partidas puede acabar en baneo online y HOME puede rechazarlo.</small>`}</div>`}
+ <hr>${w?`<small>No se puede exportar. ${w}</small>`:`<button class="b" onclick="PKF.export()">⬇ Exportar .pk9</button><br><small>Para Escarlata/Púrpura. Hace falta PKHeX y una consola modificada; editar partidas puede acabar en baneo online y HOME puede rechazarlo.</small>`}${regMark()}</div>`}
 
 const SKN={acrobatics:'Acrobacias','animal-handling':'Trato con animales',arcana:'Arcanos',athletics:'Atletismo',deception:'Engaño',history:'Historia',insight:'Perspicacia',intimidation:'Intimidación',investigation:'Investigación',medicine:'Medicina',nature:'Naturaleza',perception:'Percepción',performance:'Interpretación',persuasion:'Persuasión',religion:'Religión','sleight-of-hand':'Juego de manos',stealth:'Sigilo',survival:'Supervivencia'};
 const AT={str:'FUE',dex:'DES',con:'CON',int:'INT',wis:'SAB',cha:'CAR'},SPD={walking:'a pie',flying:'volando',swimming:'nadando',climbing:'trepando',burrowing:'excavando',hover:'flotando',hovering:'flotando'};
@@ -235,7 +235,9 @@ function dnd(p,k,f){
  <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
  ${FK[k]?`<p><small>Vulnerable: ${d.vul}<br>Resiste: ${d.res}${d.inm?'<br>Inmune: '+d.inm:''}${d.se?'<br>Sentidos: '+d.se:''}</small></p>`:''}
  <p><b>Habilidad</b></p>${abn}
- <p><b>Movimientos</b></p>${known.map(dndCard).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}</div>${todo&&V.di==null?'':panel}`}
+ <p><b>Movimientos</b></p>${known.map(dndCard).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}${regMark()}</div>${todo&&V.di==null?'':panel}`}
+/* marca de región, al pie de la ficha */
+const regMark=()=>`<div style="text-align:center;margin-top:12px"><span style="display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 14px;line-height:0"><img src="${REGION}" alt="Marca de región" title="Marca de región" width="24" height="23" style="background:none"></span></div>`;
 /* ---- cambiar movimientos ---- */
 function movePanel(p,k,f){const dmView=V.di!=null;let list,cur;
  if(V.mode){const d=dnd5(k);if(!d)return '';cur=dndKnown(d,f);
@@ -362,7 +364,7 @@ function draw(){
  if(!V)return;const e=ui(),p=V.list[V.i];if(!p)return close();
  const k=key(p),f=sheet(p,V.owner,V.di!=null?((V.peer||{})[p.u]||null):undefined),S=spOf(k),c=TCO[S.t[0]],c2=TCO[S.t[1]||S.t[0]],top=e.scrollTop;
  e.innerHTML=`<div class="w"><div class="hd" style="background:linear-gradient(160deg,${c},${c2})"><div class="r"><button class="b" onclick="PKF.close()">✕</button><b>${esc(p.k||nm(p))}</b><span>Nv. ${V.mode?lv(p):f.lv}</span><span class="tag">ES</span><span style="font-size:22px">${f.sh?'★':'☆'}</span></div><div class="art">${art(p,k,f.sh)}</div></div>
- <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div><div style="margin-top:8px"><span style="display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 14px;line-height:0"><img src="${REGION}" alt="Marca de región" title="Marca de región" width="24" height="23" style="background:none"></span></div></div>
+ <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div></div>
  ${V.edit?editor(p,k,f):V.mc?movePanel(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
  ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${V.mode?dnd(p,k,f):videojuego(p,k,f)}`}
  </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶</button></div>`;
