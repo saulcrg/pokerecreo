@@ -2,7 +2,7 @@
    Los Pokémon guardados NO se modifican: la ficha se calcula a partir de su identificador (u)
    y solo lo que edite el DM se guarda aparte, en p.x. */
 (()=>{
-const VER=3;
+const VER=4;
 const TES={normal:'Normal',fire:'Fuego',water:'Agua',electric:'Eléctrico',grass:'Planta',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'};
 const TCO={normal:'#9099a1',fire:'#ff9c54',water:'#4d90d5',electric:'#e8b800',grass:'#55b354',ice:'#59c4b6',fighting:'#ce416b',poison:'#aa6bc8',ground:'#d97746',flying:'#7e98d4',psychic:'#f97176',bug:'#85a82a',rock:'#b3a476',ghost:'#5269ac',dragon:'#0b6dc3',dark:'#5a5366',steel:'#5a8ea1',fairy:'#e377d6'};
 const TID=['normal','fighting','flying','poison','ground','rock','bug','ghost','steel','fire','water','grass','electric','psychic','ice','dragon','dark','fairy'];
@@ -187,9 +187,10 @@ function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
  const hist=[...Object.entries(D5.rl||{}).map(([l,r])=>`Nv. ${l}: vida ${r}`),...Object.entries(D5.as||{}).map(([l,a])=>`Mejora ${l}: ${a.a.map((n,i)=>n?'+'+n+' '+Object.values(AT)[i]:'').filter(Boolean).join(', ')}${a.f?' · dote '+esc(a.f):''}`)];
  if(!h&&!isDM&&!hist.length)return '';
  return `<div class="card"><b>Subida de nivel</b>${h||(isDM?'<p><small>No hay nada pendiente. Sube el nivel con «⬆ Nv»; el jugador recibirá el aviso cuando publiques.</small></p>':'')}
- <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}</div>`}
+ <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}${isDM&&D5.orig&&D5.orig.retro?'<button class="b" onclick="PKF.retroUndo()">Se capturó ya evolucionado</button>':''}</div>`}
 const movBtn='<button class="b" onclick="PKF.moves(1)">🔁 Cambiar movimientos</button>';
 const dndKnown=(d,f)=>(f.dm||d.mv.start||[]).filter(m=>P5E.m[m]).slice(0,4);
+const keptProf=(p,d,q)=>[...new Set([...(xd(p).orig?chain((PKD.s[key(p)]||{}).d).flatMap(n=>(P5E.s[n]||{})[q]||[]):[]),...d[q]])];
 function dnd(p,k,f){
  if(FK[k])return `<div class="card">${FAKE[k]?`<p>La ficha DND de este fakemon está en poke5e.</p><button class="b" onclick="window.open('https://poke5e.app/fakemon?id=${FAKE[k]}','_blank','noopener')">Abrir ficha DND</button>`:'<p>Este fakemon todavía no tiene ficha DND.</p>'}</div>`;
  const d=dnd5(k);if(!d)return '<div class="card">poke5e no tiene datos de esta forma.</div>';
@@ -200,7 +201,7 @@ function dnd(p,k,f){
  ${st.pend.length?`<p><small>⚠ Faltan ${st.pend.length} tirada(s) de vida.</small></p>`:''}
  <p><small>SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
  <div class="six">${st.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${mod(n)>=0?'+':''}${mod(n)}</small></div>`).join('')}</div>
- <p><small>Salvaciones:</small> ${d.sv.map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${d.sk.map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
+ <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
  <p><b>Habilidad</b></p>${abn}
  <p><b>Movimientos</b></p>${known.map(dndCard).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}</div>${todo&&V.di==null?'':panel}`}
 /* ---- cambiar movimientos ---- */
@@ -266,6 +267,29 @@ function evoPts(){const {D5,st,dmv}=lvState(),a=sixOut('l_ev'),sum=a.reduce((x,y
  D5.ev=old.map((n,i)=>n+a[i]);keep(dmv)}
 function undoLv(){const p=live();if(!confirm('¿Borrar tiradas de vida, mejoras y puntos de evolución de este Pokémon?'))return;
  const D5=xd(p),n={ad:D5.ad,hpa:D5.hpa,rs:Date.now()};if(D5.orig)Object.assign(n,{orig:D5.orig,eh:D5.eh,ep:D5.ep,n:D5.n});p.x.d=n;done()}
+/* ---- evoluciones hechas antes de este sistema ---- */
+/* cadena desde la primera etapa hasta la especie actual, según poke5e */
+function chain(slug){const c=[slug];for(;;){const k=Object.keys(P5E.ev).find(q=>q.split('>')[1]==c[0]);if(!k)break;const f=k.split('>')[0];if(c.includes(f)||!P5E.s[f])break;c.unshift(f)}return c}
+function retroInfo(p){const k=key(p);if(FK[k])return null;const s=(PKD.s[k]||{}).d,d=P5E.s[s];if(!d||(p.x&&p.x.d&&p.x.d.orig))return null;
+ const c=chain(s);if(c.length<2)return null;let prev=1;const steps=c.slice(1).map((to,i)=>{const id=c[i]+'>'+to,l=P5E.lv[id]||P5E.s[to].ml||prev+1;prev=Math.max(prev,Math.min(l,lv(p)));return {pts:P5E.ev[id]||0,lv:prev}});
+ return {c,steps}}
+/* lvs: nivel al que evolucionó en cada paso */
+function retroApply(p,lvs){const r=retroInfo(p);if(!r)return false;const o=P5E.s[r.c[0]],x=p.x=p.x||{},D5=x.d=x.d||{};
+ D5.orig={hp:o.hp,con:o.at[2],ml:o.ml,at:o.at.slice(),from:r.c[0],retro:1};
+ D5.ep=r.steps.reduce((a,q)=>a+q.pts,0);D5.n=r.steps.length;
+ D5.eh=r.steps.reduce((a,q,i)=>a+2*Math.min(lv(p),Math.max(1,(lvs&&lvs[i])||q.lv)),0);return true}
+let RT=[];
+async function retro(){const e=ui();V=null;document.body.style.overflow='hidden';e.innerHTML='<div class="w"><div class="card">Cargando datos…</div></div>';
+ try{await Promise.all([load('pkdata.js','PKD'),load('pk5e.js','P5E')])}catch(x){e.innerHTML='<div class="w"><div class="card">No se han podido cargar los datos.<br><button class="b" onclick="PKF.close()">Cerrar</button></div></div>';return}
+ RT=[];pls().forEach(n=>D.players[n].forEach(p=>{const r=retroInfo(p);if(r)RT.push({n,u:p.u,p,r})}));
+ e.innerHTML=`<div class="w"><div class="card"><b>Evoluciones anteriores</b><p><small>Marca los que evolucionaron con su entrenador y revisa a qué nivel. Desmarca los que se capturaron ya evolucionados.</small></p>
+ ${RT.map((t,j)=>`<div style="border-top:1px solid var(--bd);padding:8px 0"><label><input type="checkbox" id="rt${j}" style="width:auto" checked> <b>${esc(t.p.k||nm(t.p))}</b> <small>de ${esc(t.n)} · Nv. ${lv(t.p)}</small></label>
+ ${t.r.steps.map((q,i)=>`<div class="row"><small style="flex:1">${esc((PKD.s[keyOfSlug(t.r.c[i])]||{}).n||t.r.c[i])} → ${esc((PKD.s[keyOfSlug(t.r.c[i+1])]||{}).n||t.r.c[i+1])}, al nivel</small><input id="rt${j}_${i}" type="number" min="1" max="${lv(t.p)}" value="${q.lv}" style="width:70px"></div>`).join('')}</div>`).join('')||'<p>No queda ninguno por revisar.</p>'}
+ ${RT.length?'<button class="b" onclick="PKF.retroOk()">Aplicar a los marcados</button>':''}<button class="b" onclick="PKF.close()">Cerrar</button></div></div>`}
+const keyOfSlug=s=>Object.keys(PKD.s).find(k=>PKD.s[k].d==s);
+function retroOk(){let n=0;RT.forEach((t,j)=>{if(!g('rt'+j).checked)return;const p=(D.players[t.n]||[]).find(q=>q.u==t.u);if(p&&retroApply(p,t.r.steps.map((q,i)=>+g('rt'+j+'_'+i).value)))n++});
+ if(n)sv();close();if(cur=='dm')window.dm();alert(n?n+' Pokémon actualizados. Publica para que los jugadores reciban el aviso.':'No se ha cambiado ninguno.')}
+function retroUndo(){const p=live();if(!confirm('¿Quitar los bonos de evolución anterior de este Pokémon?'))return;const D5=p.x.d;['orig','eh','ep','n','ev'].forEach(q=>delete D5[q]);D5.rs=Date.now();done()}
 /* se llama justo antes de que el DM cambie la especie (evolución) */
 function evolve(p,num,form){
  if(!window.PKD||!window.P5E)return;
@@ -333,5 +357,5 @@ async function chk(force){
 async function visit(i){await open(S.roster,i,S.player);await mode(1)}
 function later(){OFF=SIG;const e=g('pkn');if(e)e.style.display='none'}
 setInterval(()=>{if(!document.hidden)chk()},2500);
-window.PKF={pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
+window.PKF={retro,retroOk,retroUndo,retroInfo,retroApply,pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
 })();

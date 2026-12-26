@@ -844,7 +844,7 @@ function dm(){
  <hr><b>Token de datos para los jugadores</b><br><small>Token de tu repositorio privado de datos. Va cifrado dentro de jugadores.json y cada jugador lo recibe al entrar con su código.</small>
  <input id="dt" type="password" placeholder="Token de datos" value="${esc(gd().t)}"><input id="dto" placeholder="Usuario de GitHub" value="${esc(gd().o||guess()[0])}"><input id="dtr" placeholder="Repositorio de datos" value="${esc(gd().r||'pokerecreo-datos')}">
   <button class="b" id="gsv">Guardar</button><button class="b" id="dld">Cargar datos de la nube</button><button class="b" id="dbr">Recuperar copia anterior</button><button class="b" onclick="dmRebuild()">Reconstruir desde jugadores.json</button><div id="dst"></div><button class="b" id="gnow">Publicar ahora</button><div id="gst"></div></div>
- <div class="card"><b>Publicar jugadores a mano</b><br><small>Descarga jugadores.json y súbelo a GitHub junto a index.html (mismo sitio, mismo nombre) para que cada jugador reciba sus Pokémon entrando con su nombre y código.</small><br><button class="b" id="dpb">Descargar jugadores.json</button></div>
+ <div class="card"><button class="b" onclick="window.PKF&&PKF.retro()">🧬 Evoluciones anteriores</button><br><b>Publicar jugadores a mano</b><br><small>Descarga jugadores.json y súbelo a GitHub junto a index.html (mismo sitio, mismo nombre) para que cada jugador reciba sus Pokémon entrando con su nombre y código.</small><br><button class="b" id="dpb">Descargar jugadores.json</button></div>
  <div class="card"><b>Copia de seguridad del DM</b><br><small>Guarda la lista de jugadores y Pokémon. Restaurarla sustituye la actual.</small><br><button class="b" id="dbk">Descargar copia</button><br><input type="file" id="drf" accept=".json,application/json"><div id="drm"></div></div>`;
  dbkp();$('#pa').onclick=()=>{const n=$('#pn').value.trim();if(n&&!D.players[n]){D.players[n]=[];D.money[n]=3000;OPEN[n]=true;wr('p5open',OPEN);sv();dm()}}}
 const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';crypto.getRandomValues(new Uint8Array(8)).forEach(v=>c+=a[v%a.length]);return c};
@@ -1853,5 +1853,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script><script src="datos.js?v=3"></script>
+</script><script src="datos.js?v=4"></script>
 </body></html>
