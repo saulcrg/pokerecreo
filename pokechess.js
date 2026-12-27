@@ -281,6 +281,8 @@ css.textContent=`#pcb{display:grid;grid-template-columns:repeat(8,1fr);width:100
 .pcbp{max-width:420px;margin:10px auto}.pcbar{height:10px;background:#eadbd8;border-radius:99px;overflow:hidden;margin:6px 0}.pcbar i{display:block;height:100%;background:linear-gradient(90deg,#f0b429,#d94b3d)}
 .pctr{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;scroll-behavior:smooth}.pctr button{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid #d8cbc8;border-radius:12px;background:#fff;color:#1a1a1e;padding:5px 2px;font-size:11px;line-height:1.2}
 .pctr button.rd{border-color:#f0a020;background:#fff4d6;box-shadow:0 0 0 2px rgba(240,160,32,.4)}.pctr button.ok{background:#e3f3e6;border-color:#2e8b57}.pctr button:disabled:not(.rd):not(.ok){opacity:.6}.pctr .r{height:36px;display:flex;align-items:center;justify-content:center;line-height:0}
+.pcbp{padding:8px 10px}.pcbp .pcbar{height:7px;margin:4px 0}.pcbp .pctr{gap:5px;padding:3px 1px}.pcbp .pctr button{width:60px;gap:1px;padding:3px 1px;font-size:10px;border-radius:10px}.pcbp .pctr .r{height:26px}
+.pcban.av .mw{left:61%;height:150px;width:52%;object-fit:contain;object-position:center bottom;transition:opacity .25s}.pcban.av .nm{left:61%;bottom:10px;font-size:17px}
 .pcban .fr{position:absolute;right:6px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;z-index:2;line-height:0}
 .pchi{display:flex;gap:4px;overflow-x:auto;max-width:444px;margin:4px auto;padding:3px 0;scrollbar-width:none;min-height:32px;align-items:center}.pchi::-webkit-scrollbar{display:none}
 .pchi button{flex:none;display:flex;align-items:center;gap:3px;border:0;border-bottom:3px solid #d94b3d;background:#f1e9e7;color:#1a1a1e;border-radius:8px;padding:2px 7px;font-size:12px;cursor:pointer;line-height:1.2}
@@ -327,7 +329,7 @@ document.head.appendChild(css);
 const me=()=>slugOf(S.player||'');
 let G=wr&&rd('p5pc',null);if(G&&G.r!==2)G=null;/* partidas con las reglas antiguas */
 let SEL=-1,BUSY=false,CUR=null;/* CUR = id de la partida en directo abierta */
-let NEXT=null,TIP=null,TIPT=null,LASTPT='',ABIL=null,PICK=[],SLOT=null,FOCUS=null,LAST_PULL=null;const REW={};
+let NEXT=null,TIP=null,TIPT=null,LASTPT='',ABIL=null,PICK=[],SLOT=null,FOCUS=null,LAST_PULL=null;const REW={},REWP={};
 const save=()=>wr('p5pc',G);
 const inView=()=>cur==='jue'&&gsel==='pc'&&!!g('gg');
 const stats=()=>{const p=S.pc=S.pc||{};['w','l','d','bf','bn','bd','ce','cs','dn'].forEach(k=>p[k]=+p[k]||0);p.done=p.done||[];p.own=p.own||{};if(p.own.gengarK){p.own.fluttermane=1;delete p.own.gengarK}p.camp=p.camp||{};return p};
@@ -341,15 +343,15 @@ function record(id,res,lvl,len){const p=stats();if(p.done.includes(id))return;p.
  if(N){if(res==='w'&&!p.camp[N.id]){p.camp[N.id]=1;gain=N.coins;if(N.prize){if(p.own[N.prize])gain+=200;else p.own[N.prize]=1}}}
  else if(lvl){if(res==='w'){p['b'+lvl]++;if(p.day!==today()){p.day=today();p.dn=0}if(p.dn<DAYCAP){p.dn++;gain=50}}}
  else{p[res]++;if(len>=4)gain=res==='w'?100:20}
- bpAdd(N?(res==='w'?(gain?100:30):10):lvl?(res==='w'?{f:30,n:50,d:70}[lvl]||30:len>=4?10:0):len>=4?(res==='w'?100:40):0);
+ REWP[id]=bpAdd(N?(res==='w'?(gain?100:30):10):lvl?(res==='w'?{f:30,n:50,d:70}[lvl]||30:len>=4?10:0):len>=4?(res==='w'?100:40):0);
  p.ce+=gain;REW[id]=gain;cn('gam');touch('pokechess')}
 const icon=(s,z)=>ic(SP[s][0],z||1);
 const info=s=>`<b>${SP[s][1]} · ${CLS[SP[s][2]]}</b> <small style="color:${rarCol(s)};font-weight:bold">${rarName(s)}</small> ${stars(s)}<br><small>${SP[s][5]}${SP[s][6]?' Cuesta '+cost(SP[s][6])+'.':''}${E.EVO[s]&&s!=='pawniard'&&SP[s][5].indexOf('Evoluciona')<0?' Evoluciona a '+SP[E.EVO[s]][1]+'.':''}</small>`;
 
 /* ---------- pase de batalla ---------- */
-const BP={id:'bp1',name:'Cielos Legendarios',to:new Date(2027,1,1).getTime(),step:100,cap:500};
-/* [tipo, cantidad o pieza] por nivel: m monedas, p pieza, d dinero */
-const BPR=[['m',40],['d',300],['m',40],['d',300],['m',100],['m',50],['d',500],['m',50],['d',500],['p','aerodactyl'],['m',60],['d',700],['m',60],['d',700],['m',200],['m',80],['d',1000],['m',80],['d',1000],['p','zapdos']];
+const BP={id:'bp1',name:'Mewtwo Contraataca',to:new Date(2027,1,1).getTime(),step:100,cap:500};
+/* [tipo, cantidad o pieza] por nivel: m monedas, p pieza (nunca P: es el dinero de la web) */
+const BPR=[['m',40],['m',30],['m',40],['m',30],['m',100],['m',50],['m',50],['m',50],['m',50],['p','aerodactyl'],['m',60],['m',70],['m',60],['m',70],['m',200],['m',80],['m',100],['m',80],['m',100],['p','zapdos']];
 const bpOn=()=>Date.now()<BP.to;
 const bpData=()=>{const p=stats();return p.bp&&p.bp.id===BP.id?p.bp:(p.bp={id:BP.id,pts:0,day:'',dp:0})};
 function bpAdd(n){if(!bpOn()||!n)return 0;const b=bpData();if(b.day!==today()){b.day=today();b.dp=0}const k=Math.max(0,Math.min(n,BP.cap-b.dp));b.dp+=k;b.pts+=k;return k}
@@ -358,9 +360,8 @@ async function bpClaim(i){const[t,v]=BPR[i];if(!bpOn()||bpGot(i)||bpData().pts<(
  await claimOnce(bpKey(i),()=>{if(bpData().pts<(i+1)*BP.step)return false;const p=stats();if(t==='m')p.ce+=v;else if(t==='d')addEarn(v);else if(p.own[v])p.ce+=200;else p.own[v]=1});
  if(inView()&&g('pchome'))home()}
 function bpCard(){if(!bpOn())return '';const b=bpData(),lvl=Math.min(BPR.length,Math.floor(b.pts/BP.step)),d=Math.ceil((BP.to-Date.now())/864e5);
- return `<div class="card pcbp"><b>Pase de batalla · ${BP.name}</b><br><small>Nivel ${lvl} de ${BPR.length} · quedan ${d} días · hoy ${b.day===today()?b.dp:0}/${BP.cap} puntos</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
- <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" data-bp="${i}" ${rd?'':'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?icon(v,1.1):t==='m'?coin():'₽'}</span><span>${t==='p'?SP[v][1]:t==='m'?v+' monedas':v+'P'}</span><b>${got?'✔':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div>
- <small>Puntos: en directo 100 (perder 40) · máquina 30 / 50 / 70 · campaña 100 · perder contra la máquina 10. Pieza repetida: 200 monedas.</small></div>`}
+ return `<div class="card pcbp"><b>Pase · ${BP.name}</b><br><small>Nv. ${lvl}/${BPR.length} · ${d} días · hoy ${b.day===today()?b.dp:0}/${BP.cap} pts</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
+ <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" data-bp="${i}" ${rd?'':'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?icon(v,1.1):coin()}</span><span>${t==='p'?SP[v][1]:v+' monedas'}</span><b>${got?'✔':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div></div>`}
 
 /* ---------- inicio y subpestañas ---------- */
 const coin=()=>`<img class="pccoin" alt="monedas" src="${ITM}amulet-coin.png" onerror="this.onerror=null;this.src='${ITM}relic-gold.png'">`;
@@ -378,9 +379,9 @@ function home(){const k=myLineup().k[0],n=pending();
  g('pcjug').onclick=modes;if(g('pcxgo'))g('pcxgo').onclick=()=>tab(0);g('pcq').onclick=()=>{SLOT=null;team()}}
 function modes(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;const p=stats(),box=g('gg');
  const resume=G&&!E.replay(G.moves,G.lw,G.lb,G.eb).over,left=DAYCAP-(p.day===today()?p.dn:0);
- box.innerHTML=`<div class="card"><b>Campaña</b><br><small>Capítulo 1 · ${CAMP.filter(n=>beaten(n.id)).length} de ${CAMP.length} rivales superados</small><div class="pcrow"><button class="b" id="pccp">Ver el mapa</button></div></div>
- <div class="card"><b>Contra la máquina</b><br><small>+50 ${coin()} por victoria · ${left>0?left+' con premio hoy':'sin más premios hoy'}</small><div class="pcrow">${Object.keys(LV).map(k=>`<button class="b" data-bot="${k}">${LV[k]}</button>`).join('')}</div>${resume?`<div class="pcrow"><button class="b" id="pcres">Continuar partida ${G.camp?'('+node(G.camp).n+')':G.mode==='bot'?'('+LV[G.lvl]+')':'(2 jugadores)'}</button></div>`:''}<small>Victorias: fácil ${p.bf} · normal ${p.bn} · difícil ${p.bd}</small></div>
- <div class="card"><b>En directo</b><br><small>Ganar 100 ${coin()} · perder o empatar 20 ${coin()}<br>Victorias ${p.w} · Derrotas ${p.l} · Tablas ${p.d}</small><div id="pcon"><small>Conectando…</small></div></div>
+ box.innerHTML=`<div class="card"><b>Campaña</b><br><small>Capítulo 1 · ${CAMP.filter(n=>beaten(n.id)).length} de ${CAMP.length} rivales superados${bpOn()?'<br>Pase: victoria +100 pts (30 si ya no da monedas) · derrota +10':''}</small><div class="pcrow"><button class="b" id="pccp">Ver el mapa</button></div></div>
+ <div class="card"><b>Contra la máquina</b><br><small>+50 ${coin()} por victoria · ${left>0?left+' con premio hoy':'sin más premios hoy'}${bpOn()?'<br>Pase: fácil +30 · normal +50 · difícil +70 · derrota +10':''}</small><div class="pcrow">${Object.keys(LV).map(k=>`<button class="b" data-bot="${k}">${LV[k]}</button>`).join('')}</div>${resume?`<div class="pcrow"><button class="b" id="pcres">Continuar partida ${G.camp?'('+node(G.camp).n+')':G.mode==='bot'?'('+LV[G.lvl]+')':'(2 jugadores)'}</button></div>`:''}<small>Victorias: fácil ${p.bf} · normal ${p.bn} · difícil ${p.bd}</small></div>
+ <div class="card"><b>En directo</b><br><small>Ganar 100 ${coin()} · perder o empatar 20 ${coin()}<br>${bpOn()?'Pase: ganar +100 pts · perder o empatar +40<br>':''}Victorias ${p.w} · Derrotas ${p.l} · Tablas ${p.d}</small><div id="pcon"><small>Conectando…</small></div></div>
  <div class="card"><b>Dos jugadores en este móvil</b><br><small>Los dos usan tu equipo. Sin premio.</small><div class="pcrow"><button class="b" id="pc2">Empezar</button></div></div>${back()}`;
  box.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>newLocal('bot',b.dataset.bot));
  g('pc2').onclick=()=>newLocal('two');g('pccp').onclick=()=>campMap();if(resume)g('pcres').onclick=()=>{CUR=null;board()};
@@ -416,9 +417,13 @@ const pool=r=>Object.keys(SP).filter(s=>SP[s][3]===r);
 const BANNERS=[{id:'mewtwo',name:'Mewtwo<br>Contraataca',feat:'mewtwo',art:'gengar mimikyu gyarados'.split(' '),
  1:'magikarp caterpie diglett wooper rattata joltik mismagius scizor steelix arcanine dragapult aegislash mimikyu'.split(' '),
  2:'ralts gengar machamp gyarados zoroark gardevoir dragonite fluttermane blissey ditto'.split(' '),3:['salazzle'],4:['mewtwo']},
- {id:'aves',name:'Cielos<br>Legendarios',perm:1,feats:['articuno','zapdos','moltres'],
+ {id:'aves',name:'Cielos<br>Legendarios',perm:1,feats:['articuno','zapdos','moltres'],art:['honchkrow','aerodactyl','skarmory'],
  1:['pidgey','farfetchd','dodrio'],2:['aerodactyl','skarmory','staraptor'],3:['honchkrow'],4:['articuno','zapdos','moltres']}];
 const any=l=>l[Math.random()*l.length|0];
+/* el ave grande del banner permanente cambia cada pocos segundos */
+let BIRD=0;
+setInterval(()=>{const b=document.querySelector('.pcban.av');if(!b||document.hidden)return;const bn=BANNERS.find(x=>x.perm),id=bn.feats[++BIRD%3],im=b.querySelector('.mw');
+ im.style.opacity=0;setTimeout(()=>{im.onerror=()=>{im.onerror=null;im.src=PA+SP[id][0]+'.png'};im.src=PA+'versions/generation-v/black-white/animated/'+SP[id][0]+'.gif';im.alt=SP[id][1];b.querySelector('.nm span').textContent=SP[id][1];im.style.opacity=1},260)},3500);
 function roll(bn){const x=Math.random();if(x<.72)return any(bn[1]);if(x<.97)return any(bn[2]);if(x<.99)return any(bn[3]);return any(bn[4])}
 function pull(i,times){const p=stats(),cost=PRICE*times;if(coins()<cost)return;p.cs+=cost;LAST_PULL=[];
  const got=Array.from({length:times},()=>roll(BANNERS[i]));
@@ -431,7 +436,7 @@ function gacha(){if(!inView())return;const L=LAST_PULL;
  if(L&&L.length===1){const{s,dup}=L[0];res=`<div class="pcfo" style="border-color:${rarCol(s)}"><div class="pcic" style="height:56px">${icon(s,1.6)}</div>${info(s)}<br><b>${dup?'Repetida: +'+DUP+' '+coin():'¡Nueva!'}</b></div>`}
  else if(L){const nw=L.filter(r=>!r.dup).length;res=`<div class="card"><b>Resultado</b><div class="pcgr10">${L.map(({s,dup})=>`<div class="pctl" style="border-color:${rarCol(s)};border-width:3px"><span class="pcic">${icon(s)}</span>${SP[s][1]}<span class="pcst5">${stars(s)}</span><b style="color:${dup?'#888':'#1b8a3a'}">${dup?'+'+DUP:'Nueva'}</b></div>`).join('')}</div><small>${nw} nueva${nw===1?'':'s'} · ${(L.length-nw)*DUP} ${coin()} devueltas</small></div>`}
  const gif=id=>`src="${PA}versions/generation-v/black-white/animated/${SP[id][0]}.gif" onerror="this.onerror=null;this.src='${PA}${SP[id][0]}.png'"`;
- const art=bn=>bn.perm?`<div class="pcban av"><h3>${bn.name}</h3><span class="tg">★ Banner permanente</span><div class="trio">${bn.feats.map(f=>`<img alt="${SP[f][1]}" ${gif(f)}>`).join('')}</div><div class="nm">${bn.feats.map(f=>SP[f][1]).join(' · ')}<small>${stars(bn.feats[0])}</small></div></div>`
+ const art=bn=>bn.perm?`<div class="pcban av"><h3>${bn.name}</h3><span class="tg">★ Banner permanente</span><img class="mw" alt="${SP[bn.feats[BIRD%3]][1]}" ${gif(bn.feats[BIRD%3])}><div class="nm"><span>${SP[bn.feats[BIRD%3]][1]}</span><small>${stars(bn.feats[BIRD%3])}</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>`
   :`<div class="pcban"><h3>${bn.name}</h3><span class="tg">★ Banner de evento</span><img class="mw" alt="${SP[bn.feat][1]}" ${gif(bn.feat)}><div class="nm">${SP[bn.feat][1]}<small>${stars(bn.feat)}</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>`;
  g('gg').innerHTML=`${tabs()}${money()}${BANNERS.map((bn,i)=>{const all=bn[1].concat(bn[2],bn[3],bn[4]);return `${art(bn)}
  <div class="pcrow"><button class="b" data-p1="${i}" ${coins()<PRICE?'disabled style="opacity:.5"':''}>Tirar ×1 · ${PRICE} ${coin()}</button><button class="b" data-p10="${i}" ${coins()<PRICE*10?'disabled style="opacity:.5"':''}>Tirar ×10 · ${PRICE*10} ${coin()}</button></div>
@@ -563,7 +568,7 @@ function board(){if(!inView())return;const c=ctx();if(!c)return menu();
  const myC=c.side||1,names=c.side===0?{1:'Rojo','-1':'Azul'}:{[c.side]:'Tú',[-c.side]:c.rival};
  let msg;
  if(x&&x.st==='inv')msg='Esperando a que '+esc(c.rival)+' acepte…';
- else if(over){const gain=REW[gid];msg=(over.win===0?'Tablas: '+over.why:c.side===0?'Gana el bando '+(over.win>0?'rojo':'azul')+': '+over.why:(over.win===c.side?'¡Has ganado! ':'Has perdido. ')+over.why)+(gain?' · +'+gain+' '+coin():'')+(gain&&!x&&G.camp&&node(G.camp).prize&&over.win>0?' y '+SP[node(G.camp).prize][1]:'')}
+ else if(over){const gain=REW[gid];msg=(over.win===0?'Tablas: '+over.why:c.side===0?'Gana el bando '+(over.win>0?'rojo':'azul')+': '+over.why:(over.win===c.side?'¡Has ganado! ':'Has perdido. ')+over.why)+(gain?' · +'+gain+' '+coin():'')+(REWP[gid]?' · +'+REWP[gid]+' pts de pase':'')+(gain&&!x&&G.camp&&node(G.camp).prize&&over.win>0?' y '+SP[node(G.camp).prize][1]:'')}
  else msg=(c.side===0?'Turno del bando '+(S0.t>0?'rojo (abajo)':'azul (arriba)'):turnMine?'Tu turno':'Turno de '+esc(c.rival))+(st.check?' · ¡Jaque!':'')+(turnMine&&S0.used?' · Habilidad usada, ahora mueve':'');
  if(ABIL!==null){const k=abil[0][0];msg={P:'Elige a qué aliado proteger',F:'Elige qué pieza rival paralizar',G:'Elige qué pieza rival congelar',R:'Elige dónde vuelve tu pieza',V:'Elige dónde vuela tu rey',X:PICK.length?'Elige la segunda pieza':'Elige la primera pieza',D:PICK.length?'Elige dónde va tu rey':'Elige de qué aliado copiar',K:PICK.length===0?'Elige el aliado':PICK.length===1?'Primer movimiento':'Segundo movimiento'}[k]}
  const tk=turnMine?S0.t:myC,king=S0.b[E.kingAt(S0,tk)],K=SP[king.s];

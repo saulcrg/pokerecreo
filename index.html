@@ -337,8 +337,8 @@ dark:['#6f5a4e','#cbbfb7','repeating-linear-gradient(135deg,#00000018 0 6px,tran
 steel:['#a8a8c0','#e8e8f2','linear-gradient(#ffffff66 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#ffffff66 1px,transparent 1px) 0 0/24px 24px'],
 fairy:['#ee99ac','#ffe3ea','radial-gradient(circle at 25% 25%,#ffffffbb 0 2px,transparent 3px) 0 0/40px 40px,radial-gradient(circle at 75% 70%,#ffffff99 0 3px,transparent 4px) 0 0/52px 52px']};
 const TYP=rd('p5typ',{}),TYQ={};
-function typeOf(p){const d=+p.i||parseInt(pi(p),10)||0;if(!d)return null;if(TYP[d])return TYP[d];
- if(!TYQ[d]){TYQ[d]=1;try{fetch('https://pokeapi.co/api/v2/pokemon/'+d).then(r=>r.json()).then(j=>{TYP[d]=j.types.map(x=>x.type.name);wr('p5typ',TYP);typeBg();if(cur=='eq')eq();try{if(achCheck())touch()}catch(e){}}).catch(()=>{})}catch(e){}}
+function typeOf(p){const sp=+p.i||parseInt(pi(p),10)||0,fm=p.f&&FORM[sp+p.f],d=fm&&fm[0]?fm[0]:sp;/* las formas regionales tienen sus propios tipos */if(!d)return null;if(TYP[d])return TYP[d];
+ if(!TYQ[d]){TYQ[d]=1;try{fetch('https://pokeapi.co/api/v2/pokemon/'+d).then(r=>r.json()).then(j=>{TYP[d]=j.types.map(x=>x.type.name);wr('p5typ',TYP);typeBg();if(cur=='eq')eq();if(cur=='log')logr();try{if(achCheck())touch()}catch(e){}}).catch(()=>{setTimeout(()=>delete TYQ[d],15000)})}catch(e){}}
  return null}
 const TYM={fire:'<path d="M24 6c4 8 10 11 10 20a10 10 0 0 1-20 0c0-5 3-7 4-11 2 3 3 4 4 5 1-4 1-9 2-14z"/>',water:'<path d="M24 6c6 9 11 15 11 22a11 11 0 0 1-22 0c0-7 5-13 11-22z"/>',grass:'<path d="M8 40C8 20 20 8 42 8c0 20-12 32-34 32z"/><path d="M8 40L30 18" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>',electric:'<path d="M28 4L12 28h10l-4 16 18-26H26z"/>',ice:'<g stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M24 5v38M7 14l34 20M7 34l34-20"/></g>',fighting:'<path d="M24 4l5 14 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/>',poison:'<circle cx="16" cy="30" r="9"/><circle cx="34" cy="16" r="6"/><circle cx="35" cy="36" r="4"/>',ground:'<path d="M3 42L18 14l8 14 6-8 13 22z"/>',flying:'<path d="M3 30q10-16 21 0q11-16 21 0q-10-8-21 6q-11-14-21-6z"/>',psychic:'<g stroke="#fff" stroke-width="3" fill="none"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="20"/></g>',bug:'<path d="M24 5l15 9v19l-15 10-15-10V14z" stroke="#fff" stroke-width="3.5" fill="none"/>',rock:'<path d="M24 4l14 15-14 25L10 19z"/>',ghost:'<path d="M9 43V22a15 15 0 0 1 30 0v21l-5-5-5 5-5-5-5 5-5-5z"/>',dragon:'<g stroke="#fff" stroke-width="3" fill="none"><path d="M4 26a10 10 0 0 1 20 0a10 10 0 0 1 20 0M14 38a10 10 0 0 1 20 0"/></g>',dark:'<path d="M30 6a18 18 0 1 0 12 28A15 15 0 0 1 30 6z"/>',steel:'<rect x="9" y="9" width="30" height="30" rx="5" stroke="#fff" stroke-width="3.5" fill="none"/><circle cx="24" cy="24" r="5"/>',fairy:'<path d="M24 3q2 19 21 21-19 2-21 21-2-19-21-21 19-2 21-21z"/>',normal:'<circle cx="16" cy="16" r="6"/><circle cx="36" cy="34" r="8"/>'};
 function tyBg(t){const a=TYC[t];if(!a)return '';const m=TYM[t]||'',svg=`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><g fill="#fff" opacity=".38"><g transform="translate(4,4) scale(.8)">${m}</g><g transform="translate(52,52) scale(.8) rotate(8 24 24)">${m}</g></g></svg>`;
@@ -610,7 +610,7 @@ let gsel=null;
 function cas(){if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;$('#v').innerHTML='<div id="gg"></div>';jueSl()}
 const JG=[['pc','PokeChess','','Ajedrez Pokémon con reyes con habilidad y gacha de fichas.',5],['ek','Ekans','images/juegos/ekans.png','Guía a Ekans por el tablero y come bayas. Se juega deslizando el dedo.',2],['q','¿Quién es ese Pokémon?','images/juegos/UnownInterrogacion.png','Adivina 10 siluetas de Pokémon de las 5 primeras generaciones.',4],['me','Memorama','images/juegos/memo.png','Encuentra las parejas de cartas con el menor número de intentos.',3],['du','¿Quién gana?','images/juegos/quiengana.png','10 duelos de estadísticas base: elige qué Pokémon la tiene más alta.',5]];
 let PCL=null;
-function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=11';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
+function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokechess.js?v=12';e.onload=()=>ok(window.PokeChess);e.onerror=()=>{PCL=null;e.remove();ko()};document.head.appendChild(e)}))}
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 function jue(){if(gsel=='sl')gsel=null;if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
@@ -809,9 +809,12 @@ function dioInit(){
 let LGT=0;
 const LGC=id=>/^(enc|fail|leg|orb|gam|vf|med|rich)/.test(id)?0:/^(aff|ros|pz|cls_|led_|am_)/.test(id)?1:2;
 function logSet(t){LGT=t;logr()}
-function logr(){const L=ACH.filter(a=>LGC(a[0])==LGT),n=ACH.filter(a=>(S.ach||{})[a[0]]).length;
+/* cuántos Pokémon del tipo cuenta la web para los logros que faltan */
+function tyProg(id){const m=/^(cls|led|am)_(\w+)/.exec(id);if(!m)return '';const t=m[2],l=(S.roster||[]).filter(p=>(typeOf(p)||[]).includes(t));if(!l.length)return '';
+ return `<br><b>Llevas ${l.length}/${m[1]=='am'?10:6}${m[1]=='cls'?'':` · medallas ${mcount()}/8`}</b>: ${l.map(p=>esc(p.k||nm(p))).join(', ')}`}
+function logr(){if(achCheck())touch();const L=ACH.filter(a=>LGC(a[0])==LGT),n=ACH.filter(a=>(S.ach||{})[a[0]]).length;
  $('#v').innerHTML=`<div class="lgh"><b>Logros</b> <small>${n}/${ACH.length}</small></div><div class="lgt">${['Aventura','Pokémon','Otros'].map((x,i)=>`<button class="${i==LGT?'on':''}" onclick="logSet(${i})">${x}</button>`).join('')}</div>`+
- L.map(a=>{const on=(S.ach||{})[a[0]],tt=S.ttl==a[0];return `<div class="lgr ${on?'':'off'}" ${on?`onclick="achSet('${a[0]}')"`:''}><span class="lgi" style="${on?'background:'+achCol(a[0]):''}">${itIcon_(a[3])}</span><span class="lgx"><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span>${on?`<span class="lgs">${tt?'Título ✓':'Usar como título'}</span>`:'<span class="lgs">Bloqueado</span>'}</div>`}).join('')}
+ L.map(a=>{const on=(S.ach||{})[a[0]],tt=S.ttl==a[0];return `<div class="lgr ${on?'':'off'}" ${on?`onclick="achSet('${a[0]}')"`:''}><span class="lgi" style="${on?'background:'+achCol(a[0]):''}">${itIcon_(a[3])}</span><span class="lgx"><b>${esc(a[1])}</b><small>${esc(a[2])}${on?'':tyProg(a[0])}</small></span>${on?`<span class="lgs">${tt?'Título ✓':'Usar como título'}</span>`:'<span class="lgs">Bloqueado</span>'}</div>`}).join('')}
 function ent(){
  if(achCheck())touch();const li=!!(S.cred&&S.player);
  $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}${S.player&&window.TRN?` <small class="tlv">Nv. ${TRN.my()}</small>`:''}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
@@ -1876,5 +1879,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script><script src="datos.js?v=9"></script><script src="entrenador.js?v=2"></script>
+</script><script src="datos.js?v=9"></script><script src="entrenador.js?v=3"></script>
 </body></html>

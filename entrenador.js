@@ -12,22 +12,37 @@ const CLSK=['acr','atl','psp','itm','inv','med','nat','per','itp','psu','man','s
 const SPE={normal:['Poké Fan','cha'],fighting:['Cinturón Negro','atl'],flying:['Ornitólogo','per'],poison:['Punki','man'],ground:['Campista','sup'],rock:['Montañero','con'],bug:['Cazabichos','nat'],ghost:['Místico','rel'],steel:['Obrero','str'],fire:['Pirómano','itm'],water:['Nadador','dex'],grass:['Jardinero','med'],electric:['Ingeniero','int'],psychic:['Médium','arc'],ice:['Esquiador','acr'],dragon:['Domadragones','wis'],dark:['Delincuente','sig'],fairy:['Actor','itp']};
 const TN={normal:'Normal',fighting:'Lucha',flying:'Volador',poison:'Veneno',ground:'Tierra',rock:'Roca',bug:'Bicho',ghost:'Fantasma',steel:'Acero',fire:'Fuego',water:'Agua',grass:'Planta',electric:'Eléctrico',psychic:'Psíquico',ice:'Hielo',dragon:'Dragón',dark:'Siniestro',fairy:'Hada'};
 const F=(n,t)=>[n,t];
+const P_=(n,o,f,res)=>({n,o,f:{2:f[0],5:f[1],9:f[2],15:f[3]},res});
 const PATHS={
- ace:{n:'As Entrenador',o:'Ace Trainer',f:{2:F('Rasgo de As','Tus Pokémon: +1 al ataque y al daño.'),5:F('Maestro de batalla','Dados de batalla: 1 + mod. Des (d6).'),9:F('Maestría táctica','+1 a una característica de todos tus Pokémon. Dados d8.'),15:F('Cambio rápido','Acción o movimiento al entrar. Dados d10.')},res:['Dados de batalla',5,a=>Math.max(1,1+md(a[1]))]},
- hob:{n:'Aficionado',o:'Hobbyist',f:{2:F('Polivalencia','Una especialización distinta extra y 2 competencias.'),5:F('Versátil','Dados de habilidad: 1 + mod. Sab (d6).'),9:F('Generalista','Media competencia en lo que no dominas. Dados d8.'),15:F('Multitalento','Cada Pokémon gana una competencia. Dados d10.')},res:['Dados de habilidad',5,a=>Math.max(1,1+md(a[4]))]},
- men:{n:'Mentor Poké',o:'Poké Mentor',f:{2:F('Mentor','Las MT se usan dos veces.'),5:F('Retención','Dote Movimiento extra por 1 punto.'),9:F('Animador','1 vez por descanso corto.'),15:F('Gran maestro','Cambiar movimientos en cada descanso largo.')},res:['Animador',9,()=>1]},
- res:{n:'Investigador',o:'Researcher',f:{2:F('Entendimiento','Suma tu mod. Int a las habilidades de tus Pokémon.'),5:F('Analista',''),9:F('Experto en evolución',''),15:F('Profesor','')}},
- col:{n:'Coleccionista Pokémon',o:'Pokémon Collector',f:{2:F('Coleccionista','Pericia en Trato con animales.'),5:F('¡Hazte con todos!',''),9:F('Golpes disciplinados',''),15:F('Rastreador experto','')}},
- nur:{n:'Enfermero Pokémon',o:'Nurse',f:{2:F('Cuidados','Competencia en Medicina; curas + mod. Sab.'),5:F('Pokéchef',''),9:F('Médico de campo',''),15:F('En plena forma','')}},
- typ:{n:'Maestro de Tipo',o:'Type Master',f:{2:F('Afinidad','+1 STAB a los tipos de tus especializaciones (+2 si ambos).'),5:F('Potencia ofensiva','+2 al ataque.'),9:F('Acumular poder',''),15:F('Liberar poder','')}},
- com:{n:'Comandante',o:'Commander',f:{2:F('Compañero','Vínculo de tu inicial +2.'),5:F('Sígueme',''),9:F('Muéstrame lo que sabes',''),15:F('Somos un equipo','')}},
- gru:{n:'Recluta',o:'Grunt',f:{2:F('Sabotaje','Puntos de sombra iguales a tu nivel.'),5:F('Ventaja oscura',''),9:F('Esquiva siniestra',''),15:F('Aturdimiento infame','')},res:['Puntos de sombra',2,(a,l)=>l]},
- tac:{n:'Estratega',o:'Tactician',f:{2:F('Táctica','Puntos tácticos iguales a tu nivel.'),5:F('Golpe dirigido',''),9:F('Subid la defensa',''),15:F('Esta vez no','')},res:['Puntos tácticos',2,(a,l)=>l]},
- ran:{n:'Guardabosques',o:'Ranger',f:{2:F('Explorador','Naturaleza y Supervivencia, +10 pies, trepar y nadar a media velocidad.'),5:F('Capturador',''),9:F('Compañeros',''),15:F('Poké asistencia','')}},
- gur:{n:'Gurú',o:'Guru',f:{2:F('Sabio','SR máximo +1.'),5:F('Mente',''),9:F('Cuerpo',''),15:F('Espíritu','')}},
- bre:{n:'Criador Pokémon',o:'Pokémon Breeder',f:{2:F('Criador','Suma mod. Sab a las tiradas de cría.'),5:F('Cuidado cariñoso',''),9:F('Buenos genes',''),15:F('Diversidad','')}},
- par:{n:'Parashiano',o:'Parashi',f:{1:[F('Cuerpo paradisíaco','Constitución +2, Sabiduría +1.'),F('Leyendas de cuna','Competencia en Religión.'),F('Ecos del paraíso escondido','1 vez por descanso largo: 1 min estudiando una ruina, reliquia o grabado; el DM revela su función, su leyenda y si guarda peligro o Pokémon. Ventaja en Percepción para hallar inscripciones, trampas o pasadizos allí.')]},res:['Ecos del paraíso escondido',1,()=>1],lang:'Parashiano'}
+ ace:P_('As Entrenador','Ace Trainer',[F('Rasgo de As','Todos tus Pokémon: +1 al ataque y al daño.'),F('Maestro de batalla','Dados de batalla (d6): 1 + mod. Des; súmalos al ataque o daño de un Pokémon.'),F('Maestría táctica','+1 a una característica, la misma para todos tus Pokémon. Dados d8.'),F('Cambio rápido','Al entrar, tu Pokémon puede actuar o moverse. Dados d10.')],['Dados de batalla',5,a=>Math.max(1,1+md(a[1]))]),
+ hob:P_('Aficionado','Hobbyist',[F('Polivalencia','Una especialización distinta extra y 2 competencias.'),F('Versátil','Dados de habilidad (d6): 1 + mod. Sab.'),F('Generalista','Media competencia en lo que no dominas, tú y tus Pokémon. Dados d8.'),F('Multitalento','Cada Pokémon gana una competencia. Dados d10.')],['Dados de habilidad',5,a=>Math.max(1,1+md(a[4]))]),
+ men:P_('Mentor Poké','Poké Mentor',[F('Mentor','Tus MT se pueden usar dos veces.'),F('Retención','La dote Movimiento extra cuesta 1 punto.'),F('Animador','Acción adicional: suma mod. Car al ataque, daño o CA aliados.'),F('Gran maestro','Cambia movimientos en cada descanso largo.')],['Animador (descanso corto)',9,()=>1]),
+ res:P_('Investigador','Researcher',[F('Entendimiento','Suma mod. Int a las habilidades de tus Pokémon.'),F('Analista','Investigación contra Engaño: descubre la habilidad y un movimiento.'),F('Experto en evolución','Al evolucionar, 2 puntos pueden gastarse en una dote.'),F('Profesor','Analista como acción adicional y revela un dato más.')],['Entendimiento',2,(a,l)=>prof(l)]),
+ col:P_('Coleccionista Pokémon','Pokémon Collector',[F('Coleccionista','Pericia en Trato con animales.'),F('¡Hazte con todos!','1 por descanso largo: Trato con animales con ventaja.'),F('Golpes disciplinados','Puedes dejar al rival a 1 PS en vez de debilitarlo.'),F('Rastreador experto','Rastreador Pokémon dos veces y elige qué encuentras (CD 11).')],['¡Hazte con todos!',5,()=>1]),
+ nur:P_('Enfermero Pokémon','Nurse',[F('Cuidados','Competencia en Medicina; tus curas suman mod. Sab.'),F('Pokéchef','Golosinas que curan 2d4+2, tantas como tu competencia.'),F('Médico de campo','Medicina CD 12 cura un estado. Golosina: 3d10+6.'),F('En plena forma','Ventaja contra estados. Golosina: 4d12+10.')],['Golosinas Pokéchef',5,(a,l)=>prof(l)]),
+ typ:P_('Maestro de Tipo','Type Master',[F('Afinidad','+1 STAB a los Pokémon de tus tipos especializados (+2 si ambos).'),F('Potencia ofensiva','+2 al ataque a los Pokémon de esos tipos.'),F('Acumular poder','Esos Pokémon resisten uno de tus tipos (elección fija).'),F('Liberar poder','Pueden sumar STAB a cualquier movimiento de daño.')]),
+ com:P_('Comandante','Commander',[F('Vínculo férreo','Tu inicial tiene Vínculo +2; +1 punto de vínculo.'),F('Sígueme','Nuevos Pokémon +1 de vínculo; no baja al perder.'),F('Muéstrame lo que sabes','Nueva opción para gastar puntos de vínculo.'),F('Somos un equipo','Reacción: un Pokémon comparte su vínculo con un aliado.')]),
+ gru:P_('Recluta','Grunt',[F('Sabotaje','Puntos de sombra iguales a tu nivel.'),F('Ventaja oscura','3 puntos: ventaja en una tirada.'),F('Esquiva siniestra','4 puntos (reacción): un grado de resistencia.'),F('Aturdimiento infame','2 puntos: retroceso pasa a aturdido.')],['Puntos de sombra',2,(a,l)=>l]),
+ tac:P_('Estratega','Tactician',[F('Táctica','Puntos tácticos iguales a tu nivel.'),F('Golpe dirigido','2 puntos: tira el daño dos veces y quédate el mejor.'),F('Subid la defensa','Hasta 5 puntos a la CA o salvación de un Pokémon.'),F('Esta vez no','Sube la CD hasta 5, un punto por cada +1.')],['Puntos tácticos',2,(a,l)=>l]),
+ ran:P_('Guardabosques','Ranger',[F('Explorador','Naturaleza y Supervivencia, +10 pies, trepar y nadar a media velocidad.'),F('Capturador','Rodea al Pokémon: +10 a la captura.'),F('Compañeros','Tu compañero del día suma mod. Sab.'),F('Poké asistencia','Ventaja con los tipos de tu compañero.')]),
+ gur:P_('Gurú','Guru',[F('Sabio','SR máximo +1.'),F('Mente','Tus Pokémon son competentes en salvaciones de Sabiduría.'),F('Cuerpo','Dos habilidades por Pokémon; Incansable cuesta 1 punto.'),F('Espíritu','Suma mod. Sab al ataque o daño de un Pokémon.')]),
+ bre:P_('Criador Pokémon','Pokémon Breeder',[F('Criador','Suma mod. Sab al criar.'),F('Cuidado cariñoso','Ventaja al reducir la incubación.'),F('Buenos genes','Tus Pokémon de huevo ganan 2 puntos.'),F('Diversidad','Heredan un movimiento de un padre.')])
 };
+/* orígenes (la «raza»): [car. +2/+1, competencia, idioma, rasgos] */
+const OR={
+ alo:{n:'Alolano',ab:['int','cha'],sk:'nat',lg:'Alolano',f:[F('Un vínculo diferente','1 por descanso largo: conjuro Hablar con Pokémon.')],res:['Hablar con Pokémon',1]},
+ gal:{n:'Galariano',ab:'gal',sk:'itm',lg:'Galariano',f:[F('Mi madre pega más fuerte','Reacción al recibir daño: reduce 1d12 + mod. Con. 1 por descanso corto o largo.')],res:['Reducir daño (1d12 + Con)',1]},
+ hoe:{n:'Hoennés',ab:['wis','int'],sk:'sup',lg:'Hoennés',f:[F('No hay lugar como el hogar','Una ventaja según tu entorno.')]},
+ joh:{n:'Johtiano',ab:['int','str'],sk:'his',lg:'Johtiano',f:[F('Golpes ensayados','Crítico con arma: tira un dado de daño extra.')]},
+ kal:{n:'Kalosiano',ab:['cha','int'],sk:'psu',lg:'Kalosiano',f:[F('Bon chance','Si sacas un 1 en el d20, repite (solo tiradas de entrenador).')]},
+ kan:{n:'Kantoniano',ab:'any',sk:'inv',lg:'Kantoniano',f:[F('Mi momento de brillar','Una dote a tu elección.')]},
+ sin:{n:'Sinnoense',ab:['con','str'],sk:'atl',lg:'Sinnoense',f:[F('Cuerpo y mente','Competencia en salvaciones de Constitución.')]},
+ uno:{n:'Teselino',ab:['dex','wis'],sk:'psp',lg:'Teselino',f:[F('Muchos talentos','Competencia en 2 habilidades a tu elección.')]},
+ par:{n:'Parashiano',ab:['con','wis'],sk:'rel',lg:'Parashiano',f:[F('Cuerpo paradisíaco','Constitución +2, Sabiduría +1.'),F('Leyendas de cuna','Competencia en Religión.'),F('Ecos del paraíso escondido','1 vez por descanso largo: 1 min estudiando una ruina, reliquia o grabado; el DM revela su función, su leyenda y si guarda peligro o Pokémon. Ventaja en Percepción para hallar inscripciones, trampas o pasadizos allí.')],res:['Ecos del paraíso escondido',1]}
+};
+const ENVS={coast:['Costa','Nadas a tu velocidad de caminar.'],desert:['Desierto','El calor no te afecta.'],forest:['Bosque','Puedes esconderte con poca cobertura.'],mount:['Montaña','Trepas a 10 ft.']};
+/* fichas guardadas antes: Parashiano estaba como senda */
+const orOf=t=>OR[t.or]?t.or:t.path=='par'?'par':'',pathOf=t=>PATHS[t.path]?t.path:'';
 const CLASSF={1:['Pokémon inicial','Especialización'],2:['Senda de entrenador'],3:['Control mejorado (SR 5)'],4:['Mejora de característica'],5:['Hueco de Pokémon (4)'],6:['Control (SR 8)'],7:['Especialización'],8:['Mejora de característica','Control (SR 10)'],10:['Determinación del entrenador','Hueco (5)'],11:['Control (SR 12)'],12:['Mejora de característica'],13:['Rastreador Pokémon'],14:['Control (SR 14)'],15:['Hueco (6)'],16:['Mejora de característica'],17:['Control (SR 15)'],18:['Especialización'],19:['Don épico (dote)'],20:['Maestro entrenador']};
 
 /* nivel de entrenador según la suma de niveles de sus mejores Pokémon */
@@ -42,44 +57,61 @@ const dmLv=n=>{const m=mode();if(m=='dex')return dexLv(+((D.dex||{})[n])||0);ret
 const tag=k=>{const l=(S.lvs||{})[k];return l?` <small class="tlv">Nv. ${l}</small>`:''};
 
 /* ---------- ficha ---------- */
-const tr=()=>S.tr&&S.tr.path?S.tr:null;
+const tr=()=>S.tr&&S.tr.b?S.tr:null;
 function sheet(t,L){
- const P=PATHS[t.path],ab=(t.b||[10,10,10,10,10,10]).map(Number),sk={},pend=[],add=(i,n)=>{ab[i]=Math.min(20,ab[i]+n)};
+ const ok=orOf(t),O=OR[ok],pk=L>=2?pathOf(t):'',P=PATHS[pk],og=t.og||{},ab=(t.b||[10,10,10,10,10,10]).map(Number),sk={},pend=[],add=(i,n)=>{ab[i]=Math.min(20,ab[i]+n)};
  const give=(k,up)=>{sk[k]=sk[k]&&up?2:Math.max(sk[k]||0,1)};
  give('ani');(t.sk||[]).forEach(k=>give(k));
- if(t.path=='par'){add(2,2);add(4,1);give('rel')}
+ if(!O)pend.push(['or']);else{give(O.sk);
+  const a=Array.isArray(O.ab)?O.ab:og.ab;if(a){add(AB.indexOf(a[0]),2);add(AB.indexOf(a[1]),1)}else pend.push(['oab']);
+  if(ok=='hoe'&&!ENVS[og.env])pend.push(['oenv']);if(ok=='kan'&&!og.feat)pend.push(['ofeat']);
+  if(ok=='uno'){const h=(og.sk||[]).filter(Boolean);h.forEach(k=>give(k));if(h.length<2)pend.push(['osk'])}}
+ if(L>=2&&!P)pend.push(['path']);
  const spec=[];
- const spk=[1,7,18].filter(l=>l<=L).map(l=>[l,(t.sp||{})[l]]);if(t.path=='hob'&&L>=2)spk.push(['h',(t.sp||{}).h]);
+ const spk=[1,7,18].filter(l=>l<=L).map(l=>[l,(t.sp||{})[l]]);if(pk=='hob')spk.push(['h',(t.sp||{}).h]);
  spk.forEach(([l,k])=>{if(!SPE[k]){pend.push(['sp',l]);return}spec.push(k);const v=SPE[k][1],i=AB.indexOf(v);if(i>=0)add(i,1);else give(v,true)});
- if(t.path=='hob'&&L>=2){const h=(t.hsk||[]).filter(Boolean);h.forEach(k=>give(k));if(h.length<2)pend.push(['hsk'])}
- if(L>=2&&t.path=='nur')give('med');if(L>=2&&t.path=='ran'){give('nat');give('sup')}if(L>=2&&t.path=='col')sk.ani=2;
+ if(pk=='hob'){const h=(t.hsk||[]).filter(Boolean);h.forEach(k=>give(k));if(h.length<2)pend.push(['hsk'])}
+ if(pk=='nur')give('med');if(pk=='ran'){give('nat');give('sup')}if(pk=='col')sk.ani=2;
  if(L>=13)sk.ani=2;
  [4,8,12,16].filter(l=>l<=L).forEach(l=>{const a=(t.asi||{})[l];if(!a){pend.push(['asi',l]);return}if(a.a)a.a.forEach(k=>add(AB.indexOf(k),1))});
  if(L>=19&&!t.boon)pend.push(['boon']);if(L>=10&&!t.sv2)pend.push(['sv2']);
- const sv=['cha'];if(t.sv2)sv.push(t.sv2);
+ const sv=['cha'];if(t.sv2)sv.push(t.sv2);if(ok=='sin'&&!sv.includes('con'))sv.push('con');
  let hp=6+md(ab[2]);for(let l=2;l<=L;l++){const r=(t.hp||{})[l];if(r)hp+=Math.max(1,r+md(ab[2]));else pend.push(['hp',l])}
- const feats=[];for(let l=1;l<=L;l++){(CLASSF[l]||[]).forEach(n=>feats.push([l,n,'']));if(P.f[l])(Array.isArray(P.f[l][0])?P.f[l]:[P.f[l]]).forEach(f=>feats.push([l,f[0],f[1]]))}
+ const feats=[];if(O)O.f.forEach(f=>feats.push([1,f[0],ok=='hoe'&&ENVS[og.env]?ENVS[og.env][0]+': '+ENVS[og.env][1]:f[1],O.n]));
+ for(let l=1;l<=L;l++){(CLASSF[l]||[]).forEach(n=>feats.push([l,n,'','Clase']));if(P&&P.f[l])feats.push([l,P.f[l][0],P.f[l][1],'Senda'])}
  const pb=prof(L),skv=k=>{const s=SKS.find(x=>x[0]==k);return md(ab[s[2]])+pb*(sk[k]||0)};
- return {P,L,ab,sk,sv,pb,hp,feats,pend,spec,skv,ac:10+md(ab[1]),speed:30+(t.path=='ran'&&L>=2?10:0),slots:SLOTS[L],msr:MSR[L]+(t.path=='gur'&&L>=2?1:0)}}
+ const res=[];if(O&&O.res)res.push(O.res);if(P&&P.res&&L>=P.res[1])res.push([P.res[0],P.res[2](ab,L)]);if(L>=13)res.push(['Rastreador Pokémon',pk=='col'&&L>=15?2:1]);if(L>=20)res.push(['Maestro entrenador',2]);
+ return {O,P,L,ab,sk,sv,pb,hp,feats,pend,spec,skv,res,ac:10+md(ab[1]),speed:30+(pk=='ran'?10:0),slots:SLOTS[L],msr:MSR[L]+(pk=='gur'?1:0)}}
 let ED=null;
 const sel=(id,opts,v,ph)=>`<select id="${id}"><option value="">${ph}</option>${opts.map(o=>`<option value="${o[0]}" ${o[0]==v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
 const spOpts=()=>Object.entries(SPE).map(([k,v])=>[k,`${TN[k]} · ${v[0]} (+${AB.includes(v[1])?'1 '+ABN[AB.indexOf(v[1])]:SKN_[v[1]]})`]);
 function save(){S.tr=ED||S.tr;touch()}
+const orOpts=()=>Object.entries(OR).map(([k,v])=>[k,v.n+' ('+(Array.isArray(v.ab)?'+2 '+ABN[AB.indexOf(v.ab[0])]+', +1 '+ABN[AB.indexOf(v.ab[1])]:v.ab=='gal'?'+2/+1 Fuerza y Destreza':'+2 y +1 a elegir')+')']);
+const pathOpts=()=>Object.entries(PATHS).map(([k,v])=>[k,v.n+': '+v.f[2][0]]);
 function formHtml(){const t=ED,L=my();
- return `<div class="card"><b>${S.tr?'Editar':'Crear'} ficha</b><br><small>Clase: <b>Entrenador Pokémon</b> (nivel ${L})</small>
- <p><small>Senda (tu «raza»)</small>${sel('tr_path',Object.entries(PATHS).map(([k,v])=>[k,v.n]),t.path,'Elige senda')}</p>
+ return `<div class="card"><b>${tr()?'Editar':'Crear'} ficha</b><br><small>Clase: <b>Entrenador Pokémon</b> (nivel ${L})</small>
+ <p><small>Origen (tu raza)</small>${sel('tr_or',orOpts(),orOf(t),'Elige origen')}</p>
+ ${L>=2?`<p><small>Senda (subclase, desde el nivel 2)</small>${sel('tr_path',pathOpts(),pathOf(t),'Elige senda')}</p>`:'<p><small>La senda (subclase) se elige al llegar a nivel 2.</small></p>'}
  <p><small>Características base (sin bonificadores). Matriz estándar: 15, 14, 13, 12, 10, 8.</small></p><div class="tsix">${ABN.map((n,i)=>`<label>${n}<input id="tr_b${i}" type="number" min="3" max="18" value="${(t.b||[])[i]||''}"></label>`).join('')}</div>
  <p><small>Dos habilidades de clase (además de Trato con animales)</small>${[0,1].map(i=>sel('tr_sk'+i,CLSK.map(k=>[k,SKN_[k]]),(t.sk||[])[i],'Habilidad '+(i+1))).join('')}</p>
  <p><small>Especialización inicial</small>${sel('tr_sp1',spOpts(),(t.sp||{})[1],'Elige especialización')}</p>
- <p id="tr_msg" style="color:#c33"></p><button class="b" onclick="TRN.ok()">Guardar ficha</button>${S.tr?'<button class="b" onclick="TRN.cancel()">Cancelar</button>':''}</div>`}
-function ok(){const v=i=>g(i).value,b=[0,1,2,3,4,5].map(i=>Math.round(+v('tr_b'+i))),sk=[v('tr_sk0'),v('tr_sk1')],m=t=>g('tr_msg').textContent=t;
- if(!v('tr_path'))return m('Elige una senda.');if(b.some(x=>!(x>=3&&x<=18)))return m('Cada característica debe estar entre 3 y 18.');
+ <p id="tr_msg" style="color:#c33"></p><button class="b" onclick="TRN.ok()">Guardar ficha</button>${tr()?'<button class="b" onclick="TRN.cancel()">Cancelar</button>':''}</div>`}
+function ok(){const v=i=>g(i).value,b=[0,1,2,3,4,5].map(i=>Math.round(+v('tr_b'+i))),sk=[v('tr_sk0'),v('tr_sk1')],m=t=>g('tr_msg').textContent=t,or=v('tr_or');
+ if(!or)return m('Elige un origen.');if(b.some(x=>!(x>=3&&x<=18)))return m('Cada característica debe estar entre 3 y 18.');
  if(!sk[0]||!sk[1]||sk[0]==sk[1])return m('Elige dos habilidades distintas.');if(!v('tr_sp1'))return m('Elige una especialización.');
- ED={...ED,path:v('tr_path'),b,sk,sp:{...ED.sp,1:v('tr_sp1')}};save();ED=null;ent()}
+ const path=g('tr_path')?v('tr_path'):pathOf(ED);
+ ED={...ED,or,path,og:or==orOf(ED)?ED.og:{},b,sk,sp:{...ED.sp,1:v('tr_sp1')}};save();ED=null;ent()}
 const edit=()=>{ED=JSON.parse(JSON.stringify(S.tr||{}));ent()},cancel=()=>{ED=null;ent()};
 const set=fn=>{const t=JSON.parse(JSON.stringify(S.tr));fn(t);S.tr=t;touch();ent()};
 function pendHtml(c){if(!c.pend.length)return '';const t=S.tr,[k,l]=c.pend[0];let h='';
- if(k=='hp')h=`<p>Vida del nivel ${l}: tira 1d6 o toma 4 (+ mod. Constitución).</p><button class="b" onclick="TRN.hp(${l},0)">🎲 Tirar d6</button><button class="b" onclick="TRN.hp(${l},4)">Tomar 4</button>`;
+ const two=(a,b,o)=>`${sel('tr_h0',o,'',a)}${sel('tr_h1',o,'',b)}<button class="b" onclick="TRN.og('${k}')">Guardar</button>`;
+ if(k=='or')h=`<p>Elige tu origen (tu raza).</p>${sel('tr_p',orOpts(),'','Elige')}<button class="b" onclick="TRN.og('or')">Guardar</button>`;
+ if(k=='oab')h=c.O.ab=='gal'?`<p>Origen: ¿cuál sube 2 puntos?</p>${sel('tr_p',[['str','Fuerza +2, Destreza +1'],['dex','Destreza +2, Fuerza +1']],'','Elige')}<button class="b" onclick="TRN.og('oab')">Guardar</button>`:`<p>Origen: elige qué sube +2 y qué sube +1.</p>${two('+2 a…','+1 a…',AB.map((a,i)=>[a,ABN[i]]))}`;
+ if(k=='oenv')h=`<p>¿Cuál es tu entorno?</p>${sel('tr_p',Object.entries(ENVS).map(([a,v])=>[a,v[0]+': '+v[1]]),'','Elige')}<button class="b" onclick="TRN.og('oenv')">Guardar</button>`;
+ if(k=='ofeat')h=`<p>Dote de origen</p><input id="tr_ft" placeholder="Nombre de la dote" maxlength="40"><button class="b" onclick="TRN.og('ofeat')">Guardar</button>`;
+ if(k=='osk')h=`<p>Origen: dos competencias nuevas</p>${two('Habilidad 1','Habilidad 2',SKS.filter(s=>!c.sk[s[0]]).map(s=>[s[0],s[1]]))}`;
+ if(k=='path')h=`<p>Elige tu senda (subclase). Sus mejoras llegan a los niveles 2, 5, 9 y 15.</p>${sel('tr_p',pathOpts(),'','Elige')}<button class="b" onclick="TRN.og('path')">Guardar</button>`;
+ if(k=='hp')h=`<p>Vida del nivel ${l}: tira 1d6 o toma 4 (+ mod. Constitución).</p><button class="b" onclick="TRN.hp(${l},0)">🎲 Tirar d6</button><button class="b" onclick="TRN.hp(${l},4)">Tomar 4</button>${c.pend.filter(x=>x[0]=='hp').length>1?'<br><button class="b" onclick="TRN.hpAll(0)">🎲 Tirar todos</button><button class="b" onclick="TRN.hpAll(4)">4 en todos</button>':''}`;
  if(k=='sp')h=`<p>${l=='h'?'Especialización extra (distinta)':'Especialización del nivel '+l}</p>${sel('tr_p',spOpts().filter(o=>l!='h'||!Object.values(t.sp||{}).includes(o[0])),'','Elige')}<button class="b" onclick="TRN.sp('${l}')">Guardar</button>`;
  if(k=='hsk'){const o=SKS.filter(s=>!c.sk[s[0]]||(t.hsk||[]).includes(s[0])).map(s=>[s[0],s[1]]);h=`<p>Dos competencias nuevas</p>${sel('tr_h0',o,(t.hsk||[])[0],'Habilidad 1')}${sel('tr_h1',o,(t.hsk||[])[1],'Habilidad 2')}<button class="b" onclick="TRN.hsk()">Guardar</button>`}
  if(k=='asi'){const o=AB.map((a,i)=>[a,ABN[i]+' ('+c.ab[i]+')']);h=`<p>Mejora de nivel ${l}: dos puntos (tope 20) o una dote.</p>${sel('tr_a0',o,'','Punto 1')}${sel('tr_a1',o,'','Punto 2')}<input id="tr_ft" placeholder="…o nombre de la dote" maxlength="40"><button class="b" onclick="TRN.asi(${l})">Aplicar</button>`}
@@ -89,9 +121,9 @@ function pendHtml(c){if(!c.pend.length)return '';const t=S.tr,[k,l]=c.pend[0];le
 function html(){
  if(ED||!tr())return ED?formHtml():`<div class="card"><b>Ficha de entrenador</b><br><small>Todavía no tienes ficha. Se rellena sola con lo que te da tu clase, senda y especialización.</small><br><button class="b" onclick="TRN.edit()">Crear ficha</button></div>`;
  const t=S.tr,c=sheet(t,my()),P=c.P,cur=t.cur==null?c.hp:t.cur,use=t.use||{};
- const res=[];if(P.res&&c.L>=P.res[1])res.push([P.res[0],P.res[2](c.ab,c.L)]);if(c.L>=13)res.push(['Rastreador Pokémon',1]);if(c.L>=20)res.push(['Maestro entrenador',2]);
+ const res=c.res,O=c.O;
  const box=(n,v)=>`<div>${n}<b>${v}</b></div>`,dot=on=>`<span class="tdot ${on==2?'ex':on?'on':''}"></span>`;
- return pendHtml(c)+`<div class="card"><b>${esc(S.player||'Entrenador')}</b> <small>Nv. ${c.L}</small><br><small>Entrenador Pokémon · ${P.n}${c.spec.length?' · '+c.spec.map(k=>SPE[k][0]).join(', '):''}</small>
+ return pendHtml(c)+`<div class="card"><b>${esc(S.player||'Entrenador')}</b> <small>Nv. ${c.L}</small><br><small>${O?O.n+' · ':''}Entrenador Pokémon${P?' ('+P.n+')':''}${c.spec.length?' · '+c.spec.map(k=>SPE[k][0]).join(', '):''}</small>
  <div class="tsix" style="margin-top:8px">${c.ab.map((n,i)=>`<div>${ABN[i]}<b>${sg(md(n))}</b><small>${n}</small></div>`).join('')}</div>
  <div class="tsix" style="margin-top:8px">${box('CA',c.ac)}${box('Iniciativa',sg(md(c.ab[1])))}${box('Velocidad',c.speed+' ft')}${box('Competencia','+'+c.pb)}${box('Percep. pasiva',10+c.skv('per'))}${box('Dados golpe',c.L+'d6')}</div>
  <div class="thp"><span>PG</span><button class="b" onclick="TRN.dmg(-1)">−</button><b>${cur} / ${c.hp}</b><button class="b" onclick="TRN.dmg(1)">+</button></div></div>
@@ -99,11 +131,19 @@ function html(){
  <b>Habilidades</b> <small>● competencia · ◉ pericia</small><div class="tsk">${SKS.map(s=>`<div>${dot(c.sk[s[0]])}<span>${s[1]}</span><b>${sg(c.skv(s[0]))}</b></div>`).join('')}</div></div>
  <div class="card"><b>Pokémon</b><div class="tsix" style="grid-template-columns:repeat(2,1fr)">${box('Huecos',c.slots)}${box('SR máximo',c.msr)}</div>
  ${res.map(([n,m])=>`<div class="bg"><span class="bn">${n}<br><small>${m-(use[n]||0)} de ${m} disponibles</small></span><button class="b" onclick="TRN.use('${n.replace(/'/g,'')}',${m})">Usar</button></div>`).join('')}${res.length?'<button class="b" onclick="TRN.rest()">Descanso largo</button>':''}</div>
- <div class="card"><b>Rasgos y atributos</b>${c.feats.map(f=>`<div class="tft"><small>Nv. ${f[0]}</small> <b>${f[1]}</b>${f[2]?`<br><small>${f[2]}</small>`:''}</div>`).join('')}${[4,8,12,16].map(l=>(t.asi||{})[l]&&t.asi[l].f?`<div class="tft"><small>Dote</small> <b>${esc(t.asi[l].f)}</b></div>`:'').join('')}${t.boon?`<div class="tft"><small>Don épico</small> <b>${esc(t.boon)}</b></div>`:''}</div>
- <div class="card"><b>Competencias e idiomas</b><p><small>Armas y armaduras: ninguna<br>Herramientas: Poké Balls<br>Idiomas: Común${P.lang?', '+P.lang:''}</small></p>
+ <div class="card"><b>Rasgos y atributos</b>${c.feats.map(f=>`<div class="tft"><small>Nv. ${f[0]} · ${f[3]}</small> <b>${f[1]}</b>${f[2]?`<br><small>${f[2]}</small>`:''}</div>`).join('')}${[4,8,12,16].map(l=>(t.asi||{})[l]&&t.asi[l].f?`<div class="tft"><small>Dote</small> <b>${esc(t.asi[l].f)}</b></div>`:'').join('')}${(t.og||{}).feat&&orOf(t)=='kan'?`<div class="tft"><small>Dote de origen</small> <b>${esc(t.og.feat)}</b></div>`:''}${t.boon?`<div class="tft"><small>Don épico</small> <b>${esc(t.boon)}</b></div>`:''}</div>
+ <div class="card"><b>Competencias e idiomas</b><p><small>Armas y armaduras: ninguna<br>Herramientas: Poké Balls<br>Idiomas: Común${O?', '+O.lg:''}</small></p>
  <b>Equipo y notas</b><textarea id="tr_eq" rows="5" style="width:100%" onchange="TRN.eq(this.value)">${esc(t.eq!=null?t.eq:'5 Poké Balls, 1 Poción, Licencia de entrenador, Pokédex')}</textarea>
  <button class="b" onclick="TRN.edit()">Editar ficha</button></div>`}
 const hp=(l,v)=>set(t=>{(t.hp=t.hp||{})[l]=v||1+Math.floor(Math.random()*6)});
+const hpAll=v=>{const l=sheet(S.tr,my()).pend.filter(x=>x[0]=='hp').map(x=>x[1]);set(t=>{t.hp=t.hp||{};l.forEach(n=>t.hp[n]=v||1+Math.floor(Math.random()*6))})};
+function og(k){const v=i=>g(i)?g(i).value:'';
+ if(k=='or'){if(v('tr_p'))set(t=>{t.or=v('tr_p');if(t.path=='par')t.path='';t.og={}})}
+ else if(k=='path'){if(v('tr_p'))set(t=>t.path=v('tr_p'))}
+ else if(k=='oab'){let a;if(g('tr_h0')){a=[v('tr_h0'),v('tr_h1')];if(!a[0]||!a[1]||a[0]==a[1])return}else{if(!v('tr_p'))return;a=v('tr_p')=='str'?['str','dex']:['dex','str']}set(t=>(t.og=t.og||{}).ab=a)}
+ else if(k=='oenv'){if(v('tr_p'))set(t=>(t.og=t.og||{}).env=v('tr_p'))}
+ else if(k=='ofeat'){const f=v('tr_ft').trim();if(f)set(t=>(t.og=t.og||{}).feat=f)}
+ else if(k=='osk'){const a=[v('tr_h0'),v('tr_h1')];if(a[0]&&a[1]&&a[0]!=a[1])set(t=>(t.og=t.og||{}).sk=a)}}
 const sp=l=>{const v=g('tr_p').value;if(v)set(t=>{(t.sp=t.sp||{})[l]=v})};
 const hsk=()=>{const a=g('tr_h0').value,b=g('tr_h1').value;if(a&&b&&a!=b)set(t=>t.hsk=[a,b])};
 const asi=l=>{const f=g('tr_ft').value.trim(),a=g('tr_a0').value,b=g('tr_a1').value;if(!f&&!(a&&b))return;const c=sheet(S.tr,my());
@@ -119,7 +159,7 @@ const tier=L=>L>=17?3:L>=10?2:L>=5?1:0;
 function stats(m,p,d,st){const M=P5E.m[m],x=DX[m],L=lv(p),mv=Math.max(...(M[2]||[]).map(a=>md(st.at[AB.indexOf(a)])).filter(Number.isFinite),0),pb=st.prof,
   types=st.tk||[],n=st.dmi!=null?pls()[st.dmi]:null,owner=n?((DE[n]||{}).tr):S.tr,ol=n?dmLv(n):my();
  let atk=0,dm=0,stab=types.includes(M[1])?pb:0;
- if(owner&&ol>=2){if(owner.path=='ace'){atk=1;dm=1}if(owner.path=='typ'){const n=Object.values(owner.sp||{}).filter(k=>types.includes(k)).length;if(types.includes(M[1])&&Object.values(owner.sp||{}).includes(M[1]))stab+=n>1?2:1}}
+ if(owner&&ol>=2){if(owner.path=='ace'){atk=1;dm=1}if(owner.path=='typ'){const n=types.filter(k=>Object.values(owner.sp||{}).includes(k)).length;if(n){if(types.includes(M[1]))stab+=Math.min(2,n);if(ol>=5)atk+=2}}}
  const die=x?x[0][tier(L)]:'',bonus=x?(x[1]?mv:0)+(x[2]?0:stab+dm):0;
  return {x,die,bonus,atk:mv+pb+atk,dc:8+pb+mv}}
 function brief(m,p,d,st){const s=stats(m,p,d,st);return s.die?` <small><b>${s.die}${s.bonus?sg(s.bonus):''}</b></small>`:''}
@@ -177,7 +217,7 @@ function hito(id){const py=pById(id),m=py.m.filter(n=>D.players[n]);if(!m.length
 const tlHtml=(i,n)=>{const m=mode(),opts=Array.from({length:20},(_,k)=>k+1),cur=dmLv(n);
  const ctl=m=='dex'?`Entradas en la Pokédex: <input type="number" min="0" style="width:80px" value="${+((D.dex||{})[n])||0}" onchange="TRN.setDex(${i},this.value)"> → Nv. ${cur}`
   :`Nivel de entrenador: <select onchange="TRN.setTl(${i},this.value)">${m=='pk'?`<option value="">Automático (${auto(D.players[n])})</option>`:''}${opts.map(k=>`<option value="${k}" ${m=='pk'?(D.tl&&D.tl[n]==k?'selected':''):cur==k?'selected':''}>${k}</option>`).join('')}</select>`;
- return `<div>${ctl}${DE[n]&&DE[n].tr&&DE[n].tr.path?` <small>${PATHS[DE[n].tr.path].n}</small>`:''}${D.txp&&D.txp[n]?` <small>· ${D.txp[n]} XP recibida</small>`:''}</div>`};
+ return `<div>${ctl}${DE[n]&&DE[n].tr?` <small>${[OR[orOf(DE[n].tr)],PATHS[DE[n].tr.path]].filter(Boolean).map(x=>x.n).join(' · ')}</small>`:''}${D.txp&&D.txp[n]?` <small>· ${D.txp[n]} XP recibida</small>`:''}</div>`};
 
 /* ---------- enganches ---------- */
 const st=document.createElement('style');st.textContent=`.tlv{opacity:.75;font-weight:400}.tdot{width:10px;height:10px;border-radius:50%;border:1.5px solid #b3262c;flex:none}.tdot.on{background:#b3262c}.tdot.ex{background:#b3262c;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #b3262c}
@@ -188,5 +228,5 @@ const ent0=ent;ent=function(){ent0();const c=$('#v').firstElementChild;if(c)c.in
 const dm0=dm;dm=function(){dm0();if(!window.dmOk)return;
  const bar=`<div style="display:flex;gap:6px;margin-bottom:8px"><button class="t sel ${DMT=='pl'?'on':''}" onclick="TRN.tab('pl')">Jugadores</button><button class="t sel ${DMT=='py'?'on':''}" onclick="TRN.tab('py')">Parties y XP</button></div>`;
  if(DMT=='py')$('#v').innerHTML=bar+partyHtml();else $('#v').insertAdjacentHTML('afterbegin',bar)};
-return {XPT,auto,my,dmLv,tag,sheet,html,edit,cancel,ok,hp,sp,hsk,asi,sv2,boon,dmg,use,rest,eq,brief,detail,roll,tab,pNew,pDel,pAdd,pRem,chk,calc,give,setTl,setDex,setMode,hito,tlHtml}
+return {XPT,auto,my,dmLv,tag,sheet,html,edit,cancel,ok,og,hpAll,hp,sp,hsk,asi,sv2,boon,dmg,use,rest,eq,brief,detail,roll,tab,pNew,pDel,pAdd,pRem,chk,calc,give,setTl,setDex,setMode,hito,tlHtml}
 })();
