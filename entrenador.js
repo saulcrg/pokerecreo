@@ -38,6 +38,7 @@ const OR={
  kan:{n:'Kantoniano',ab:'any',sk:'inv',lg:'Kantoniano',f:[F('Mi momento de brillar','Una dote a tu elección.')]},
  sin:{n:'Sinnoense',ab:['con','str'],sk:'atl',lg:'Sinnoense',f:[F('Cuerpo y mente','Competencia en salvaciones de Constitución.')]},
  uno:{n:'Teselino',ab:['dex','wis'],sk:'psp',lg:'Teselino',f:[F('Muchos talentos','Competencia en 2 habilidades a tu elección.')]},
+ pal:{n:'Paldeano',ab:['cha','wis'],sk:'per',lg:'Paldeano',f:[F('Picnic paldeano','1 vez por descanso largo, durante un descanso corto: preparas bocadillos y cada Pokémon de tu equipo gana PG temporales iguales a 1d6 + tu competencia.')],res:['Picnic paldeano',1]},
  par:{n:'Parashiano',ab:['con','wis'],sk:'rel',lg:'Parashiano',f:[F('Cuerpo paradisíaco','Constitución +2, Sabiduría +1.'),F('Leyendas de cuna','Competencia en Religión.'),F('Ecos del paraíso escondido','1 vez por descanso largo: 1 min estudiando una ruina, reliquia o grabado; el DM revela su función, su leyenda y si guarda peligro o Pokémon. Ventaja en Percepción para hallar inscripciones, trampas o pasadizos allí.')],res:['Ecos del paraíso escondido',1]}
 };
 const ENVS={coast:['Costa','Nadas a tu velocidad de caminar.'],desert:['Desierto','El calor no te afecta.'],forest:['Bosque','Puedes esconderte con poca cobertura.'],mount:['Montaña','Trepas a 10 ft.']};
