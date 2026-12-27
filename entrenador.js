@@ -32,8 +32,13 @@ const CLASSF={1:['Pokémon inicial','Especialización'],2:['Senda de entrenador'
 
 /* nivel de entrenador según la suma de niveles de sus mejores Pokémon */
 function auto(r){const ls=(r||[]).map(lv).sort((a,b)=>b-a);let L=1;while(L<20&&ls.slice(0,SLOTS[L]).reduce((a,b)=>a+b,0)>=TH[L+1])L++;return L}
-const my=()=>+S.tl||auto(S.roster);
-const dmLv=n=>(D.tl&&+D.tl[n])||auto(D.players[n]);
+/* formas de subir según poke5e: hitos (por defecto), niveles de Pokémon o entradas de la Pokédex */
+const LVM={hito:'Por hitos (tú decides)',pk:'Por niveles de sus Pokémon',dex:'Por entradas de la Pokédex'};
+const DEX=[0,0,8,15,25,35,45,58,75,87,100,110,122,138,154,168,178,186,192,197,200];
+const mode=()=>LVM[D.lvm]?D.lvm:'hito';
+const dexLv=c=>{let L=1;while(L<20&&c>=DEX[L+1])L++;return L};
+const my=()=>+S.tl||1;
+const dmLv=n=>{const m=mode();if(m=='dex')return dexLv(+((D.dex||{})[n])||0);return (D.tl&&+D.tl[n])||(m=='pk'?auto(D.players[n]):1)};
 const tag=k=>{const l=(S.lvs||{})[k];return l?` <small class="tlv">Nv. ${l}</small>`:''};
 
 /* ---------- ficha ---------- */
@@ -134,7 +139,8 @@ const pById=id=>parties().find(x=>x.id==id);
 const defSel=(n,p)=>{const t=(DE[n]&&DE[n].team)||[],r=D.players[n];return t.length?t.includes(p.u):[...r].sort((a,b)=>lv(b)-lv(a)).slice(0,SLOTS[dmLv(n)]).includes(p)};
 const XSEL={};const isSel=(id,n,p)=>{const k=id+'|'+p.u;return XSEL[k]!==undefined?XSEL[k]:defSel(n,p)};
 function partyHtml(){
- return `<div class="card"><b>Nueva party</b><div style="display:flex;gap:6px"><input id="py_n" placeholder="Nombre de la party" maxlength="30"><button class="b" onclick="TRN.pNew()">Crear</button></div></div>
+ return `<div class="card"><b>Nivel de los entrenadores</b>${sel('lv_m',Object.entries(LVM),mode(),'…').replace('<select id="lv_m">','<select id="lv_m" onchange="if(this.value)TRN.setMode(this.value)">')}<br><small>${mode()=='hito'?'Todos empiezan en nivel 1 y suben cuando tú lo marcas: aquí por party o en la pestaña Jugadores uno a uno. La XP solo sube a los Pokémon.':mode()=='pk'?'El nivel sale de la suma de niveles de sus mejores Pokémon.':'El nivel sale de las entradas que anotes a cada uno en la pestaña Jugadores.'}</small></div>
+ <div class="card"><b>Nueva party</b><div style="display:flex;gap:6px"><input id="py_n" placeholder="Nombre de la party" maxlength="30"><button class="b" onclick="TRN.pNew()">Crear</button></div></div>
  <div class="card"><b>Calculadora de XP</b><br><small>200 × nivel × SR de cada Pokémon derrotado (capturado: 1/5).</small>
  <div style="display:flex;gap:6px"><input id="cx_k" placeholder="Nº Pokédex (25, 26a)" autocapitalize="off"><input id="cx_l" type="number" min="1" max="20" placeholder="Nivel"></div>
  <label class="txp"><input type="checkbox" id="cx_c"> Capturado</label> <button class="b" onclick="TRN.calc()">Sumar</button> <button class="b" onclick="TRN.calc(1)">Poner a 0</button><br><small id="cx_m">Total: <b>${CALC}</b> XP</small></div>
@@ -144,6 +150,7 @@ function partyHtml(){
   <div style="display:flex;gap:6px">${sel('py_a'+py.id,pls().filter(n=>!py.m.includes(n)).map(n=>[esc(n),n]),'','Añadir entrenador…')}<button class="b" onclick="TRN.pAdd('${py.id}')">Añadir</button></div>
   ${mem.map(n=>`<div class="tpm"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">${esc(n)} <small>Nv. ${dmLv(n)}</small></b><button class="b" onclick="TRN.pRem('${py.id}',${pls().indexOf(n)})" aria-label="Quitar">✕</button></div>
    ${D.players[n].map(p=>`<label class="txp"><input type="checkbox" ${isSel(py.id,n,p)?'checked':''} onchange="TRN.chk('${py.id}','${p.u}',this.checked)"><span>${esc(p.k||nm(p))} <small>Nv. ${lv(p)} · ${Math.max(p.xp||0,XPT[lv(p)-1])}${lv(p)<20?' / '+XPT[lv(p)]:''} XP</small></span></label>`).join('')||'<small>Sin Pokémon.</small>'}</div>`).join('')||'<small>Sin entrenadores todavía.</small>'}
+  ${mem.length&&mode()=='hito'?`<button class="b" onclick="TRN.hito('${py.id}')">⬆ Subir nivel a la party</button>`:''}
   ${mem.length?`<p><small>XP del combate: se reparte a partes iguales entre los Pokémon marcados.</small></p><div style="display:flex;gap:6px"><input id="py_x${py.id}" type="number" min="1" placeholder="XP total" value="${CALC||''}"><button class="b" onclick="TRN.give('${py.id}')">Dar XP</button></div>`:''}</div>`}).join('')}`}
 function pNew(){const n=g('py_n').value.trim();if(!n)return;parties().push({id:Math.random().toString(36).slice(2,9),name:n,m:[]});sv();dm()}
 function pDel(id){const p=pById(id);if(p&&confirm('¿Borrar la party «'+p.name+'»? Los entrenadores y su XP no cambian.')){D.parties=parties().filter(x=>x!==p);sv();dm()}}
@@ -163,7 +170,14 @@ function give(id){const py=pById(id),total=Math.floor(+g('py_x'+id).value);if(!(
  PMSG=`${share} XP a cada Pokémon marcado de «${esc(py.name)}».${ups.length?'<br>'+ups.join('<br>'):' Nadie sube de nivel.'}`;CALC=0;sv();dm()}
 const tab=t=>{DMT=t;PMSG='';dm()};
 function setTl(i,v){const n=pls()[i];D.tl=D.tl||{};if(+v)D.tl[n]=+v;else delete D.tl[n];sv();dm()}
-const tlHtml=(i,n)=>`<div>Nivel de entrenador: <select onchange="TRN.setTl(${i},this.value)"><option value="">Automático (${auto(D.players[n])})</option>${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${D.tl&&D.tl[n]==k+1?'selected':''}>${k+1}</option>`).join('')}</select>${DE[n]&&DE[n].tr&&DE[n].tr.path?` <small>${PATHS[DE[n].tr.path].n}</small>`:''}${D.txp&&D.txp[n]?` <small>· ${D.txp[n]} XP recibida</small>`:''}</div>`;
+function setDex(i,v){const n=pls()[i];D.dex=D.dex||{};D.dex[n]=Math.max(0,Math.floor(+v)||0);sv();dm()}
+function setMode(v){D.lvm=v;sv();dm()}
+function hito(id){const py=pById(id),m=py.m.filter(n=>D.players[n]);if(!m.length||!confirm('¿Subir 1 nivel de entrenador a todos los de «'+py.name+'»?'))return;
+ D.tl=D.tl||{};m.forEach(n=>D.tl[n]=Math.min(20,dmLv(n)+1));PMSG=m.map(n=>esc(n)+': entrenador Nv. '+D.tl[n]).join('<br>');sv();dm()}
+const tlHtml=(i,n)=>{const m=mode(),opts=Array.from({length:20},(_,k)=>k+1),cur=dmLv(n);
+ const ctl=m=='dex'?`Entradas en la Pokédex: <input type="number" min="0" style="width:80px" value="${+((D.dex||{})[n])||0}" onchange="TRN.setDex(${i},this.value)"> → Nv. ${cur}`
+  :`Nivel de entrenador: <select onchange="TRN.setTl(${i},this.value)">${m=='pk'?`<option value="">Automático (${auto(D.players[n])})</option>`:''}${opts.map(k=>`<option value="${k}" ${m=='pk'?(D.tl&&D.tl[n]==k?'selected':''):cur==k?'selected':''}>${k}</option>`).join('')}</select>`;
+ return `<div>${ctl}${DE[n]&&DE[n].tr&&DE[n].tr.path?` <small>${PATHS[DE[n].tr.path].n}</small>`:''}${D.txp&&D.txp[n]?` <small>· ${D.txp[n]} XP recibida</small>`:''}</div>`};
 
 /* ---------- enganches ---------- */
 const st=document.createElement('style');st.textContent=`.tlv{opacity:.75;font-weight:400}.tdot{width:10px;height:10px;border-radius:50%;border:1.5px solid #b3262c;flex:none}.tdot.on{background:#b3262c}.tdot.ex{background:#b3262c;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #b3262c}
@@ -174,5 +188,5 @@ const ent0=ent;ent=function(){ent0();const c=$('#v').firstElementChild;if(c)c.in
 const dm0=dm;dm=function(){dm0();if(!window.dmOk)return;
  const bar=`<div style="display:flex;gap:6px;margin-bottom:8px"><button class="t sel ${DMT=='pl'?'on':''}" onclick="TRN.tab('pl')">Jugadores</button><button class="t sel ${DMT=='py'?'on':''}" onclick="TRN.tab('py')">Parties y XP</button></div>`;
  if(DMT=='py')$('#v').innerHTML=bar+partyHtml();else $('#v').insertAdjacentHTML('afterbegin',bar)};
-return {XPT,auto,my,dmLv,tag,sheet,html,edit,cancel,ok,hp,sp,hsk,asi,sv2,boon,dmg,use,rest,eq,brief,detail,roll,tab,pNew,pDel,pAdd,pRem,chk,calc,give,setTl,tlHtml}
+return {XPT,auto,my,dmLv,tag,sheet,html,edit,cancel,ok,hp,sp,hsk,asi,sv2,boon,dmg,use,rest,eq,brief,detail,roll,tab,pNew,pDel,pAdd,pRem,chk,calc,give,setTl,setDex,setMode,hito,tlHtml}
 })();
