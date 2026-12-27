@@ -42,7 +42,19 @@ function ENGINE(){
   ditto:[132,'Ditto','k',2,0,'Transformación: el rey se mueve como un aliado. Solo gasta turno si captura.',2],
   mewtwo:[150,'Mewtwo','k',4,0,'Psíquico: intercambia de sitio dos piezas aliadas. No gasta turno.',3],
   regice:[378,'Regice','k',4,0,'Congelación: congela una pieza rival (no el rey). No se mueve ni ataca hasta que su dueño gaste un turno en descongelarla. No gasta turno.',4,1]};
- const EVO={pawniard:'bisharp',magikarp:'gyarados',ralts:'gardevoir',caterpie:'butterfree',diglett:'dugtrio',wooper:'quagsire',rattata:'raticate',joltik:'galvantula'};
+ Object.assign(SP,{
+  pidgey:[16,'Pidgey','p',1,130,'Peón que puede avanzar 2 casillas desde cualquier fila. Evoluciona a Pidgeot (alfil).'],
+  farfetchd:[83,'Farfetch’d','n',1,365,'Salta en L, o da 1 paso en diagonal.'],
+  dodrio:[85,'Dodrio','r',1,440,'Hasta 3 en recto, o 1 paso en diagonal.'],
+  aerodactyl:[142,'Aerodactyl','n',2,400,'Salta en L, o salta 2 casillas en recto.'],
+  skarmory:[227,'Skarmory','r',2,570,'Como una torre, y además puede saltar una pieza.'],
+  staraptor:[398,'Staraptor','b',2,390,'Diagonales. También puede saltar en L a una casilla vacía.'],
+  honchkrow:[430,'Honchkrow','q',3,850,'Hasta 3 casillas en recto o en diagonal, o salta en L.'],
+  articuno:[144,'Articuno','b',4,430,'Diagonales, y además 1 paso en recto.'],
+  zapdos:[145,'Zapdos','n',4,450,'Salta en L, o da un salto largo: 3 en una dirección y 1 de lado.'],
+  moltres:[146,'Moltres','r',4,650,'Como una torre, y además hasta 2 en diagonal.'],
+  pidgeot:[18,'Pidgeot','b',-1,330,'Se mueve en diagonal las casillas que quiera.']});
+ const EVO={pidgey:'pidgeot',pawniard:'bisharp',magikarp:'gyarados',ralts:'gardevoir',caterpie:'butterfree',diglett:'dugtrio',wooper:'quagsire',rattata:'raticate',joltik:'galvantula'};
  const BASE={p:'pawniard',b:'bisharp',n:'rapidash',r:'golurk',q:'tsareena',k:'kingambit'};
  const SIZE={p:8,b:2,n:2,r:2,q:1,k:1};
  const KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],LONG=[[1,3],[3,1],[3,-1],[1,-3],[-1,-3],[-3,-1],[-3,1],[-1,3]],
@@ -70,7 +82,7 @@ function ENGINE(){
   if(cls==='p'){const dy=-c,ny=y+dy,start=c>0?6:1,target=j=>(foe(j)&&b[j].s!=='steelix')||king(j);
    if(on(x,ny)){const max=s==='joltik'?2:1;
     for(const dx of[-1,1])for(let d=1;d<=max;d++){const X=x+dx*d,Y=y+dy*d;if(!on(X,Y))break;const j=Y*8+X;if(b[j]){if(target(j))add(j);break}}
-    const f=ny*8+x;if(!b[f]){add(f);if(y===start&&!b[f+dy*8])add(f+dy*8)}else if(s==='rattata'&&target(f))add(f)}
+    const f=ny*8+x;if(!b[f]){add(f);if((y===start||s==='pidgey')&&on(x,ny+dy)&&!b[f+dy*8])add(f+dy*8)}else if(s==='rattata'&&target(f))add(f)}
    if(s==='diglett')for(const dx of[-1,1])if(on(x+dx,y)&&!b[i+dx])add(i+dx);
    if(s==='wooper'&&on(x,y-dy)&&!b[i-dy*8])add(i-dy*8);
    /* captura al paso */
@@ -79,6 +91,11 @@ function ENGINE(){
   switch(s){
    case 'mismagius':slide(DI,3,{jump:1});break;case 'scizor':slide(DI,2);step(OR);break;case 'gengar':slide(DI,7,{ghost:1});break;
    case 'steelix':slide(OR,3);break;case 'machamp':slide(OR,7);step(DI);break;case 'gyarados':slide(OR,7,{over:1});break;
+   case 'farfetchd':step(KN);step(DI);break;case 'dodrio':slide(OR,3);step(DI);break;
+   case 'aerodactyl':step(KN);step([[2,0],[-2,0],[0,2],[0,-2]]);break;case 'skarmory':slide(OR,7,{jump:1});break;
+   case 'staraptor':slide(DI,7);for(const[dx,dy]of KN)if(on(x+dx,y+dy)&&!b[(y+dy)*8+x+dx])add((y+dy)*8+x+dx);break;
+   case 'honchkrow':slide(ALL,3);step(KN);break;
+   case 'articuno':slide(DI,7);step(OR);break;case 'zapdos':step(KN);step(LONG);break;case 'moltres':slide(OR,7);slide(DI,2);break;
    case 'arcanine':step(KN);step(OR);break;case 'dragapult':step(LONG);break;
    case 'zoroark':{/* tras capturar, se mueve SOLO como la pieza copiada */
      if(p.z&&p.z!=='zoroark'&&!depth){const cp=reach(S,i,p.z,1);if(cp.length||SP[p.z][2]!=='p'||(y>0&&y<7))return cp}
@@ -248,7 +265,7 @@ css.textContent=`#pcb{display:grid;grid-template-columns:repeat(8,1fr);width:100
 .pcmoney{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.94);border-radius:99px;padding:3px 14px 3px 6px;font-weight:bold;box-shadow:0 2px 0 rgba(120,30,30,.18);color:var(--h2)}
 .pcmoney .pccoin{width:36px;height:36px;margin:-4px 0}.lgi .pccoin{width:42px;height:42px;margin:0}
 .pctop{display:flex;justify-content:flex-end;margin:6px 0}
-.pchero{display:flex;justify-content:center;align-items:flex-end;height:260px;line-height:0;overflow:hidden;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18))}.pchero>*{flex:none}
+.pchero{display:flex;justify-content:center;align-items:flex-end;height:190px;line-height:0;overflow:hidden;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18))}.pchero>*{flex:none}
 .pchm{display:flex;gap:10px;align-items:center;max-width:420px;margin:12px auto}
 .pchm button.b{margin:0}.pcplay{flex:1;position:relative;font-size:26px!important;padding:20px 10px!important}
 .pcplay i{position:absolute;right:-4px;top:-6px;background:#fff;color:#d9433b;border:2px solid #d9433b;border-radius:99px;font-style:normal;font-size:13px;min-width:22px;line-height:22px}
@@ -260,6 +277,10 @@ css.textContent=`#pcb{display:grid;grid-template-columns:repeat(8,1fr);width:100
 .pcban .nm{position:absolute;left:46%;bottom:10px;z-index:2;background:rgba(22,22,26,.85);border-radius:10px;padding:4px 14px;text-align:center;font-weight:bold;font-size:17px;line-height:1.15}
 .pcban .nm small{display:block;color:#ffd23f;letter-spacing:2px;font-size:12px}
 .pcban .nm .est{font-size:14px;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 3px #fff}
+.pcban.av{background:linear-gradient(120deg,#eef8ff 0 30%,#9fd4f5 30% 32%,#f0b429 62%,#c0392b)}.pcban.av h3{color:#14497a;width:60%}.pcban .trio{position:absolute;left:0;right:0;bottom:48px;height:110px;display:flex;justify-content:space-around;align-items:flex-end;z-index:1}.pcban .trio img{max-height:110px;max-width:33%;image-rendering:pixelated}.pcban.av .nm{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;bottom:6px}
+.pcbp{max-width:420px;margin:10px auto}.pcbar{height:10px;background:#eadbd8;border-radius:99px;overflow:hidden;margin:6px 0}.pcbar i{display:block;height:100%;background:linear-gradient(90deg,#f0b429,#d94b3d)}
+.pctr{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;scroll-behavior:smooth}.pctr button{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid #d8cbc8;border-radius:12px;background:#fff;color:#1a1a1e;padding:5px 2px;font-size:11px;line-height:1.2}
+.pctr button.rd{border-color:#f0a020;background:#fff4d6;box-shadow:0 0 0 2px rgba(240,160,32,.4)}.pctr button.ok{background:#e3f3e6;border-color:#2e8b57}.pctr button:disabled:not(.rd):not(.ok){opacity:.6}.pctr .r{height:36px;display:flex;align-items:center;justify-content:center;line-height:0}
 .pcban .fr{position:absolute;right:6px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;z-index:2;line-height:0}
 .pchi{display:flex;gap:4px;overflow-x:auto;max-width:444px;margin:4px auto;padding:3px 0;scrollbar-width:none;min-height:32px;align-items:center}.pchi::-webkit-scrollbar{display:none}
 .pchi button{flex:none;display:flex;align-items:center;gap:3px;border:0;border-bottom:3px solid #d94b3d;background:#f1e9e7;color:#1a1a1e;border-radius:8px;padding:2px 7px;font-size:12px;cursor:pointer;line-height:1.2}
@@ -320,9 +341,26 @@ function record(id,res,lvl,len){const p=stats();if(p.done.includes(id))return;p.
  if(N){if(res==='w'&&!p.camp[N.id]){p.camp[N.id]=1;gain=N.coins;if(N.prize){if(p.own[N.prize])gain+=200;else p.own[N.prize]=1}}}
  else if(lvl){if(res==='w'){p['b'+lvl]++;if(p.day!==today()){p.day=today();p.dn=0}if(p.dn<DAYCAP){p.dn++;gain=50}}}
  else{p[res]++;if(len>=4)gain=res==='w'?100:20}
+ bpAdd(N?(res==='w'?(gain?100:30):10):lvl?(res==='w'?{f:30,n:50,d:70}[lvl]||30:len>=4?10:0):len>=4?(res==='w'?100:40):0);
  p.ce+=gain;REW[id]=gain;cn('gam');touch('pokechess')}
 const icon=(s,z)=>ic(SP[s][0],z||1);
 const info=s=>`<b>${SP[s][1]} · ${CLS[SP[s][2]]}</b> <small style="color:${rarCol(s)};font-weight:bold">${rarName(s)}</small> ${stars(s)}<br><small>${SP[s][5]}${SP[s][6]?' Cuesta '+cost(SP[s][6])+'.':''}${E.EVO[s]&&s!=='pawniard'&&SP[s][5].indexOf('Evoluciona')<0?' Evoluciona a '+SP[E.EVO[s]][1]+'.':''}</small>`;
+
+/* ---------- pase de batalla ---------- */
+const BP={id:'bp1',name:'Cielos Legendarios',to:new Date(2027,1,1).getTime(),step:100,cap:500};
+/* [tipo, cantidad o pieza] por nivel: m monedas, p pieza, d dinero */
+const BPR=[['m',40],['d',300],['m',40],['d',300],['m',100],['m',50],['d',500],['m',50],['d',500],['p','aerodactyl'],['m',60],['d',700],['m',60],['d',700],['m',200],['m',80],['d',1000],['m',80],['d',1000],['p','zapdos']];
+const bpOn=()=>Date.now()<BP.to;
+const bpData=()=>{const p=stats();return p.bp&&p.bp.id===BP.id?p.bp:(p.bp={id:BP.id,pts:0,day:'',dp:0})};
+function bpAdd(n){if(!bpOn()||!n)return 0;const b=bpData();if(b.day!==today()){b.day=today();b.dp=0}const k=Math.max(0,Math.min(n,BP.cap-b.dp));b.dp+=k;b.pts+=k;return k}
+const bpKey=i=>BP.id+'_'+i,bpGot=i=>!!(S.claims||{})[bpKey(i)];
+async function bpClaim(i){const[t,v]=BPR[i];if(!bpOn()||bpGot(i)||bpData().pts<(i+1)*BP.step)return;
+ await claimOnce(bpKey(i),()=>{if(bpData().pts<(i+1)*BP.step)return false;const p=stats();if(t==='m')p.ce+=v;else if(t==='d')addEarn(v);else if(p.own[v])p.ce+=200;else p.own[v]=1});
+ if(inView()&&g('pchome'))home()}
+function bpCard(){if(!bpOn())return '';const b=bpData(),lvl=Math.min(BPR.length,Math.floor(b.pts/BP.step)),d=Math.ceil((BP.to-Date.now())/864e5);
+ return `<div class="card pcbp"><b>Pase de batalla · ${BP.name}</b><br><small>Nivel ${lvl} de ${BPR.length} · quedan ${d} días · hoy ${b.day===today()?b.dp:0}/${BP.cap} puntos</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
+ <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" data-bp="${i}" ${rd?'':'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?icon(v,1.1):t==='m'?coin():'₽'}</span><span>${t==='p'?SP[v][1]:t==='m'?v+' monedas':v+'P'}</span><b>${got?'✔':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div>
+ <small>Puntos: en directo 100 (perder 40) · máquina 30 / 50 / 70 · campaña 100 · perder contra la máquina 10. Pieza repetida: 200 monedas.</small></div>`}
 
 /* ---------- inicio y subpestañas ---------- */
 const coin=()=>`<img class="pccoin" alt="monedas" src="${ITM}amulet-coin.png" onerror="this.onerror=null;this.src='${ITM}relic-gold.png'">`;
@@ -334,7 +372,9 @@ const pending=()=>Object.values(LIVE).filter(x=>x&&x.st!=='end'&&(x.w===me()||x.
 function menu(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;if(TAB===0)shop();else if(TAB===2)gacha();else home();if(S.player&&!READY&&!ERR)connect()}
 function home(){const k=myLineup().k[0],n=pending();
  g('gg').innerHTML=`<div id="pchome">${tabs()}${money()}<div class="pchero" role="img" aria-label="Tu rey: ${SP[k][1]}">${icon(k,6)}</div>
- <div class="pchm"><button class="b pcplay" id="pcjug">Jugar${n?`<i>${n}</i>`:''}</button><button class="b" id="pcq">Equipo</button></div>${xmasOn()?`<div class="pcrow"><button class="b red" id="pcxgo">🎄 Pack de Navidad</button></div>`:''}</div>`;
+ <div class="pchm"><button class="b pcplay" id="pcjug">Jugar${n?`<i>${n}</i>`:''}</button><button class="b" id="pcq">Equipo</button></div>${xmasOn()?`<div class="pcrow"><button class="b red" id="pcxgo">🎄 Pack de Navidad</button></div>`:''}${bpCard()}</div>`;
+ g('gg').querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>bpClaim(+b.dataset.bp));
+ {const t=g('gg').querySelector('.pctr'),r=t&&(t.querySelector('.rd')||t.querySelector('button:not(.ok)'));if(r)t.scrollLeft=r.offsetLeft-t.offsetLeft-4}
  g('pcjug').onclick=modes;if(g('pcxgo'))g('pcxgo').onclick=()=>tab(0);g('pcq').onclick=()=>{SLOT=null;team()}}
 function modes(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;const p=stats(),box=g('gg');
  const resume=G&&!E.replay(G.moves,G.lw,G.lb,G.eb).over,left=DAYCAP-(p.day===today()?p.dn:0);
@@ -375,7 +415,9 @@ const pool=r=>Object.keys(SP).filter(s=>SP[s][3]===r);
    Las piezas que se añadan en el futuro no entran solas en un banner ya publicado. */
 const BANNERS=[{id:'mewtwo',name:'Mewtwo<br>Contraataca',feat:'mewtwo',art:'gengar mimikyu gyarados'.split(' '),
  1:'magikarp caterpie diglett wooper rattata joltik mismagius scizor steelix arcanine dragapult aegislash mimikyu'.split(' '),
- 2:'ralts gengar machamp gyarados zoroark gardevoir dragonite fluttermane blissey ditto'.split(' '),3:['salazzle'],4:['mewtwo']}];
+ 2:'ralts gengar machamp gyarados zoroark gardevoir dragonite fluttermane blissey ditto'.split(' '),3:['salazzle'],4:['mewtwo']},
+ {id:'aves',name:'Cielos<br>Legendarios',perm:1,feats:['articuno','zapdos','moltres'],
+ 1:['pidgey','farfetchd','dodrio'],2:['aerodactyl','skarmory','staraptor'],3:['honchkrow'],4:['articuno','zapdos','moltres']}];
 const any=l=>l[Math.random()*l.length|0];
 function roll(bn){const x=Math.random();if(x<.72)return any(bn[1]);if(x<.97)return any(bn[2]);if(x<.99)return any(bn[3]);return any(bn[4])}
 function pull(i,times){const p=stats(),cost=PRICE*times;if(coins()<cost)return;p.cs+=cost;LAST_PULL=[];
@@ -388,9 +430,12 @@ function gacha(){if(!inView())return;const L=LAST_PULL;
  let res='';
  if(L&&L.length===1){const{s,dup}=L[0];res=`<div class="pcfo" style="border-color:${rarCol(s)}"><div class="pcic" style="height:56px">${icon(s,1.6)}</div>${info(s)}<br><b>${dup?'Repetida: +'+DUP+' '+coin():'¡Nueva!'}</b></div>`}
  else if(L){const nw=L.filter(r=>!r.dup).length;res=`<div class="card"><b>Resultado</b><div class="pcgr10">${L.map(({s,dup})=>`<div class="pctl" style="border-color:${rarCol(s)};border-width:3px"><span class="pcic">${icon(s)}</span>${SP[s][1]}<span class="pcst5">${stars(s)}</span><b style="color:${dup?'#888':'#1b8a3a'}">${dup?'+'+DUP:'Nueva'}</b></div>`).join('')}</div><small>${nw} nueva${nw===1?'':'s'} · ${(L.length-nw)*DUP} ${coin()} devueltas</small></div>`}
- g('gg').innerHTML=`${tabs()}${money()}${BANNERS.map((bn,i)=>{const all=bn[1].concat(bn[2],bn[3],bn[4]);return `<div class="pcban"><h3>${bn.name}</h3><span class="tg">★ Banner de evento</span><img class="mw" alt="${SP[bn.feat][1]}" src="${PA}versions/generation-v/black-white/animated/${SP[bn.feat][0]}.gif" onerror="this.onerror=null;this.src='${PA}${SP[bn.feat][0]}.png'"><div class="nm">${SP[bn.feat][1]}<small>${stars(bn.feat)}</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>
+ const gif=id=>`src="${PA}versions/generation-v/black-white/animated/${SP[id][0]}.gif" onerror="this.onerror=null;this.src='${PA}${SP[id][0]}.png'"`;
+ const art=bn=>bn.perm?`<div class="pcban av"><h3>${bn.name}</h3><span class="tg">★ Banner permanente</span><div class="trio">${bn.feats.map(f=>`<img alt="${SP[f][1]}" ${gif(f)}>`).join('')}</div><div class="nm">${bn.feats.map(f=>SP[f][1]).join(' · ')}<small>${stars(bn.feats[0])}</small></div></div>`
+  :`<div class="pcban"><h3>${bn.name}</h3><span class="tg">★ Banner de evento</span><img class="mw" alt="${SP[bn.feat][1]}" ${gif(bn.feat)}><div class="nm">${SP[bn.feat][1]}<small>${stars(bn.feat)}</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>`;
+ g('gg').innerHTML=`${tabs()}${money()}${BANNERS.map((bn,i)=>{const all=bn[1].concat(bn[2],bn[3],bn[4]);return `${art(bn)}
  <div class="pcrow"><button class="b" data-p1="${i}" ${coins()<PRICE?'disabled style="opacity:.5"':''}>Tirar ×1 · ${PRICE} ${coin()}</button><button class="b" data-p10="${i}" ${coins()<PRICE*10?'disabled style="opacity:.5"':''}>Tirar ×10 · ${PRICE*10} ${coin()}</button></div>
- <div style="text-align:center"><small>Rara 72 % · Épica 25 % · Mítica 2 % · Legendaria 1 % (${SP[bn.feat][1]}).<br>La tirada ×10 asegura al menos una Épica o mejor.<br>Repetida: +${DUP} ${coin()} · Tienes ${all.filter(has).length} de ${all.length}.</small></div>`}).join('')}<div id="pcres10">${res}</div>`;
+ <div style="text-align:center"><small>Rara 72 % · Épica 25 % · Mítica 2 % · Legendaria 1 % (${bn.perm?'Articuno, Zapdos o Moltres':SP[bn.feat][1]}).<br>La tirada ×10 asegura al menos una Épica o mejor.<br>Repetida: +${DUP} ${coin()} · Tienes ${all.filter(has).length} de ${all.length}.</small></div>`}).join('')}<div id="pcres10">${res}</div>`;
  g('gg').querySelectorAll('[data-p1]').forEach(b=>b.onclick=()=>pull(+b.dataset.p1,1));
  g('gg').querySelectorAll('[data-p10]').forEach(b=>b.onclick=()=>pull(+b.dataset.p10,10));
  if(res)g('pcres10').scrollIntoView({block:'nearest'})}

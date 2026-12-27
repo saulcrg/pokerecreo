@@ -158,7 +158,9 @@ html[data-cat=pok]{--h1:#e85468;--h2:#c2273f}html[data-cat=ave]{--h1:#ff8a4c;--h
 .hda .avp{border-width:1px;border-radius:6px}.hda img{max-width:28px;max-height:28px}
 .hdm{background:#ffd7d0;color:#b3262c;border-radius:99px;padding:1px 10px;font-size:14px;white-space:nowrap}
 .hdg{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.93);color:#b3262c;font-size:18px;line-height:1;box-shadow:0 2px 3px rgba(0,0,0,.2);flex:none;padding:0}
-.hdg.on{background:#4a1414;color:#fff}
+.hdg.on{background:#4a1414;color:#fff}.hdw{position:relative;flex:none;display:flex}
+#syd{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;padding:0;border-radius:50%;border:2px solid #b3262c;background:#fff;font-size:11px;line-height:16px;font-weight:bold;box-shadow:0 1px 2px rgba(0,0,0,.3)}#syd::after{content:'';position:absolute;inset:-7px}
+.hdn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.hdn b{font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdl .hdn .chap{font-size:10px;line-height:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hds{display:flex;justify-content:space-around;max-width:600px;margin:auto;padding:0 4px}
 .hds button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:rgba(255,255,255,.78);font-size:14px;padding:9px 2px 7px;cursor:pointer;white-space:nowrap}
 .hds button.on{color:#fff;border-color:#fff}
@@ -216,7 +218,7 @@ input,select,textarea{border:0;border-radius:12px;background:#f6ebe8;color:#3a1a
 .lgt{display:flex;margin-bottom:8px}.lgt button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:9px 2px;font-size:15px;color:#7d5a58;cursor:pointer}.lgt button.on{color:var(--h2);border-color:var(--h2)}
 .lgr{min-width:0;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border-radius:30px;padding:8px 14px 8px 8px;margin:7px 0;box-shadow:0 2px 0 rgba(120,30,30,.12);cursor:pointer}
 .lgr.off{opacity:.6;cursor:default}
-.lgi{flex:none;width:44px;height:44px;border-radius:12px;background:#e6dcda;display:flex;align-items:center;justify-content:center}.lgi .ii{margin:0;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.lgi{flex:none;width:44px;height:44px;border-radius:50%;background:#e6dcda;display:flex;align-items:center;justify-content:center}.lgi .ii{margin:0;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
 .lgx{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.25}.lgx small{opacity:.75}
 .lgs{font-size:12px;color:#a06a67;text-align:center;flex:none;width:68px;line-height:1.15}
 .bgt{overflow-x:auto;scrollbar-width:none}.bgt::-webkit-scrollbar{display:none}.bgt button{white-space:nowrap;padding:9px 6px;font-size:14px;flex:1 0 auto}.lgq{flex:none;color:var(--h2)}.lgr .b{flex:none}
@@ -311,7 +313,7 @@ const TN={rec:'Recreo',amg:'Amigos',ent:'Entrenador',log:'Logros',caj:'Cajas',eq
 const catOf=t=>{if(t=='ent')return 'rin';const c=CATS.find(x=>x[3].includes(t));return c?c[0]:''};
 function hmny(){const m=document.querySelector('.hdm');if(m)m.textContent=dinero()+'P'}
 function hdr(t){const k=catOf(t),c=CATS.find(x=>x[0]==k);if(k&&t!='ent')LAST[k]=t;document.documentElement.dataset.cat=k||'dm';
- $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><b>${esc(S.player||'Entrenador')}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span>${S.player&&gp()?'<button class="hdg" id="syd" onclick="syncTap()" style="margin-right:6px;font-weight:bold"></button>':''}<button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button></div>`+
+ $('#nav').innerHTML=`<div class="hdp"><span class="hdl" onclick="go('ent')"><span class="hda">${avBox(sty().av,.75)||tic('entrenador')}</span><span class="hdn"><b>${esc(S.player||'Entrenador')}${S.player&&window.TRN?` <small class="tlv">Nv. ${TRN.my()}</small>`:''}</b>${S.ttl&&S.ach&&S.ach[S.ttl]?chap(S.ttl):''}</span>${S.player?`<span class="hdm" onclick="event.stopPropagation();BT=4;go('bol')">${dinero()}P</span>`:''}</span><span class="hdw"><button class="hdg ${t=='dm'?'on':''}" onclick="go('dm')" title="DM" aria-label="DM">⚙</button>${S.player&&gp()?'<button id="syd" onclick="syncTap()"></button>':''}</span></div>`+
   `<div class="hds">${c?c[3].map(x=>`<button class="${x==t?'on':''}" onclick="go('${x}')">${TN[x]}</button>`).join(''):'<button class="on">Panel del DM</button>'}</div>`;
 syncDot();
  $('#bn').innerHTML=CATS.map(c=>`<button class="${c[0]==k?'on':''}" onclick="go(LAST['${c[0]}'])"><span class="ib">${tic(TI[c[2]])}</span><span>${c[1]}</span></button>`).join('');ntDots()}
@@ -425,7 +427,10 @@ const ENC=[
  {id:'leviatan',n:'Encargo en Ciudad Leviatán',pk:696,st:2,bg:1,pr:[['superpocion',50],['hiperpocion',20],['superball',20]]},
  {id:'gran_pez',n:'Encargo en Playa Gran Pez',pk:129,st:2,bg:8,pr:[['aguafresca',50],['zumobayas',20],['superball',20]]},
  {id:'laqua',n:'Encargo Legendario en Laqua',pk:1024,st:6,bg:7,g:['teraorbe'],pr:[['masterball',10],['ultraball',20],['revivirmax',20],['tera_stellar',10],
-  ['pk',5,{i:906,l:4,k:'Sprigatito de Liko'}],['pk',5,{i:909,l:4,k:'Fuecoco de Rod'}],['pk',5,{i:912,l:4,k:'Quaxly de Doti'}],['pk',5,{i:25,l:10,k:'Capi'}],['tera?',19.5],['pk',.5,{i:1024,l:20,k:'Pagogo',s:1}]]}];
+  ['pk',5,{i:906,l:4,k:'Sprigatito de Liko'}],['pk',5,{i:909,l:4,k:'Fuecoco de Rod'}],['pk',5,{i:912,l:4,k:'Quaxly de Doti'}],['pk',5,{i:25,l:10,k:'Capi'}],['tera?',19.5],['pk',.5,{i:1024,l:20,k:'Pagogo',s:1}]]},
+ {id:'ciclope',n:'Encargo en Villa Cíclope',pk:831,st:3,bg:4,pr:[['raizenergia',50],['setagrande',25],['setapequena',25]]},
+ {id:'ninfa',n:'Encargo en Bosque Ninfa',pk:743,st:4,bg:3,pr:[['superrepelente',25],['miel',25],['polvoplata',10],['semilla',10],['ultraball',30]]},
+ {id:'arbol',n:'Encargo en la base de El Corazón de Árbol',pk:169,st:5,bg:2,pr:[['ultraball',50],['vidasfera',10],['cintoexperto',10],['cintaeleccion',5],['gafaseleccion',5],['raizenergia',20]]}];
 const ECOL=['#2f9e44','#8cb82e','#d6b315','#e8861a','#d6402a','#8f1020'];
 /* la categoría 6 se pinta como 5 estrellas rojas */
 const eStars=n=>`<span class="est" style="color:${n>5?'#d01818':'#e0a800'}">${'★'.repeat(Math.min(5,n))}<span style="color:#bbb">${'☆'.repeat(Math.max(0,5-n))}</span></span>`;
@@ -455,15 +460,16 @@ const ACH=[['enc1','Primer encargo','Completa un encargo.','escape-rope',()=>(S.
 
 const TCLS={normal:['Joven','Normal'],fire:['Pirómano','Fuego'],water:['Nadador','Agua'],grass:['Jardinero','Planta'],electric:['Ingeniero','Eléctrico'],ice:['Esquiador','Hielo'],fighting:['Karateka','Lucha'],poison:['Ninja','Veneno'],ground:['Excavador','Tierra'],flying:['Cuidapájaros','Volador'],psychic:['Psíquico','Psíquico'],bug:['Cazabichos','Bicho'],rock:['Montañero','Roca'],ghost:['Médium','Fantasma'],dragon:['Domadragones','Dragón'],dark:['Matón','Siniestro'],steel:['Obrero','Acero'],fairy:['Encantador','Hada']};
 const nTipo=t=>(S.roster||[]).filter(p=>{const x=typeOf(p);return x&&x.includes(t)}).length;
-Object.keys(TCLS).forEach(t=>{ACH.push(['cls_'+t,TCLS[t][0],'Ten 6 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>nTipo(t)>=6]);ACH.push(['led_'+t,'Líder de tipo '+TCLS[t][1],'Consigue las 8 medallas y ten 6 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>mcount()>=8&&nTipo(t)>=6]);});
+Object.keys(TCLS).forEach(t=>{ACH.push(['cls_'+t,TCLS[t][0],'Ten 6 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>nTipo(t)>=6]);ACH.push(['led_'+t,'Líder de tipo '+TCLS[t][1],'Consigue las 8 medallas y ten 6 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>mcount()>=8&&nTipo(t)>=6]);ACH.push(['am_'+t,'Alto Mando de tipo '+TCLS[t][1],'Consigue las 8 medallas y ten 10 Pokémon de tipo '+TCLS[t][1]+'.','ty:'+t,()=>mcount()>=8&&nTipo(t)>=10]);});
+ACH.push(['champ','Campeón','Vence los 8 gimnasios, a los 4 miembros del Alto Mando y al Campeón.','big-nugget',()=>champOk()]);
 function achCheck(){try{S.ach=S.ach||{};let n=0;ACH.forEach(([id,nm_,d,ic_,f])=>{if(!S.ach[id]&&f()){S.ach[id]=Date.now();(S.nt=S.nt||[]).push({a:1,x:nm_});n++}});return n}catch(e){return 0}}
 let ACHO=false;
 function achSet(id){if(!(S.ach||{})[id])return;S.ttl=S.ttl==id?'':id;touch('titulo');(cur=='log'?logr:ent)()}
 const achName_0=0;
 const achName=id=>{const a=ACH.find(x=>x[0]==id);return a?a[1]:''};
 const ACHPAL=['#e0a030','#4a8fd9','#4caf6a','#d9534f','#9b59b6','#e67e22','#2aa6a0'];
-function achCol(id){const m=/^(cls|led)_(\w+)/.exec(id);if(m&&TYC[m[2]])return TYC[m[2]][0];let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ACHPAL[h%ACHPAL.length]}
-const chap=id=>id&&achName(id)?`<span class="chap ${/^led_/.test(id)?'led':''}" style="background:${achCol(id)}">${esc(achName(id))}</span>`:'';
+function achCol(id){const m=/^(cls|led|am)_(\w+)/.exec(id);if(m&&TYC[m[2]])return TYC[m[2]][0];let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ACHPAL[h%ACHPAL.length]}
+const chap=id=>id&&achName(id)?`<span class="chap ${/^(led_|am_|champ)/.test(id)?'led':''}" style="background:${achCol(id)}">${esc(achName(id))}</span>`:'';
 const przOf=()=>(S.prz||[]).filter(x=>!S.roster.some(r=>r.u==x.id));
 async function egStart(id){if(gp()){try{await pullP()}catch(e){}}if(S.job)return eg();const E=ENC.find(x=>x.id==id);if(!E)return;
  const u=[...ESEL].filter(x=>S.roster.some(r=>r.u==x)).slice(0,5);if(!u.length)return;
@@ -801,15 +807,15 @@ function dioInit(){
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
 let LGT=0;
-const LGC=id=>/^(enc|fail|leg|orb|gam|vf|med|rich)/.test(id)?0:/^(aff|ros|pz|cls_|led_)/.test(id)?1:2;
+const LGC=id=>/^(enc|fail|leg|orb|gam|vf|med|rich)/.test(id)?0:/^(aff|ros|pz|cls_|led_|am_)/.test(id)?1:2;
 function logSet(t){LGT=t;logr()}
 function logr(){const L=ACH.filter(a=>LGC(a[0])==LGT),n=ACH.filter(a=>(S.ach||{})[a[0]]).length;
  $('#v').innerHTML=`<div class="lgh"><b>Logros</b> <small>${n}/${ACH.length}</small></div><div class="lgt">${['Aventura','Pokémon','Otros'].map((x,i)=>`<button class="${i==LGT?'on':''}" onclick="logSet(${i})">${x}</button>`).join('')}</div>`+
  L.map(a=>{const on=(S.ach||{})[a[0]],tt=S.ttl==a[0];return `<div class="lgr ${on?'':'off'}" ${on?`onclick="achSet('${a[0]}')"`:''}><span class="lgi" style="${on?'background:'+achCol(a[0]):''}">${itIcon_(a[3])}</span><span class="lgx"><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span>${on?`<span class="lgs">${tt?'Título ✓':'Usar como título'}</span>`:'<span class="lgs">Bloqueado</span>'}</div>`}).join('')}
 function ent(){
  if(achCheck())touch();const li=!!(S.cred&&S.player);
- $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
- <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div></div>`+(li?`<div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
+ $('#v').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px">${avBox(sty().av,2)}<div><b>Mi entrenador:</b> ${S.player||'(sin entrar)'}${S.player&&window.TRN?` <small class="tlv">Nv. ${TRN.my()}</small>`:''}<br><small>${S.roster.length} Pokémon</small><br><small id="ps">${gp()?'':'Tu progreso se guarda solo en este dispositivo.'}</small></div></div>
+ <div class="card"><b>Medallas</b> <small>${mcount()}/8</small><div class="mds">${MEDN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(1<<i)?'on':''}" title="${n}"></span>`).join('')}</div><b>Alto Mando</b> <small>${amcount()}/4</small><div class="mds">${AMN.map((n,i)=>`<span class="mdl ${(+S.md||0)&(256<<i)?'on':''}" title="${n}"></span>`).join('')}</div><b>Campeón</b> <small>${(+S.md||0)&4096?'vencido':'pendiente'}</small></div>`+(li?`<div class="card"><b>Sesión</b><br><small>Has entrado como ${esc(S.player)}. Tus Pokémon y tu progreso se guardan en la nube y volverán al entrar de nuevo con tu código.</small><br><button class="b red" onclick="logout()">Cerrar sesión</button></div>`:`
  <div class="card"><b>Entrar con código</b><br><small>Tu DM te da un nombre y un código. Tus Pokémon se actualizan solos cada vez que abres la web.</small><input id="ln" placeholder="Nombre" value="${esc(S.cred?S.cred.n:'')}"><input id="lc" placeholder="Código secreto" autocapitalize="characters"><button class="b" id="lgb">Entrar</button><div id="lm"></div></div>`);
  bkp()
 }
@@ -829,9 +835,12 @@ function dm(){
  capD();let nc=0;pls().forEach(n=>{if(!D.codes[n]&&!(D.old&&D.old[n])){D.codes[n]=newCode();nc++}});nc?sv():wr('p5dm',D);
  $('#v').innerHTML=`<div class="card"><b>Nuevo jugador</b><input id="pn" placeholder="Nombre del jugador"><button class="b" id="pa">Crear</button></div>
  ${mzHtml()}
- ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span id="dav_${i}" style="display:inline-flex">${DE[n]&&DE[n].av!=null?avBox(DE[n].av,1):''}</span><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b></button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
+ ${pls().map((n,i)=>{const op=!!OPEN[n];return `<div class="card"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span id="dav_${i}" style="display:inline-flex">${DE[n]&&DE[n].av!=null?avBox(DE[n].av,1):''}</span><button class="t sel ${op?'on':''}" onclick="dtg(${i})" aria-expanded="${op}"><b>${esc(n)}</b>${window.TRN?` <small>Nv. ${TRN.dmLv(n)}</small>`:''}</button><small>${D.players[n].length} Pokémon · <span id="mh_${i}">${tot(n)}</span>P</small><button class="b red" onclick="dpl(${i})">Borrar</button></div>
  ${op?`<button class="b" onclick="dren(${i})">Cambiar nombre</button> <small>Código secreto: ${D.codes[n]?`<b>${esc(D.codes[n])}</b>`:`<b>(el de siempre, conservado)</b> <button class="b" onclick="dnc(${i})">Generar código nuevo</button>`}</small><br>
  <div>Medallas: ${MEDN.map((nm_,b)=>`<button class="mdl dmb ${(D.medals&&D.medals[n]||0)&(1<<b)?'on':''}" title="${nm_}" onclick="dmd(${i},${b})" aria-label="${nm_}"></button>`).join('')}</div>
+ <div>Alto Mando: ${AMN.map((nm_,b)=>`<button class="mdl dmb ${(D.medals&&D.medals[n]||0)&(256<<b)?'on':''}" title="${nm_}" onclick="dmd(${i},${b+8})" aria-label="${nm_}"></button>`).join('')}</div>
+ <div>Campeón: <button class="mdl dmb ${(D.medals&&D.medals[n]||0)&4096?'on':''}" title="Campeón" onclick="dmd(${i},12)" aria-label="Campeón"></button></div>
+ ${window.TRN?TRN.tlHtml(i,n):''}
  <div><label><input type="checkbox" ${D.npc&&D.npc[n]?'checked':''} onchange="dnp(${i})"> Es un NPC</label> <small>(acepta amistades solo, manda bayas cada día y un regalo a la semana)</small></div>
  ${D.npc&&D.npc[n]?`<div>Regalos del NPC: ${((D.npg&&D.npg[n])||[]).map((k,j)=>`<button class="b" onclick="dnr(${i},${j})" title="Quitar">${esc(itName(k))} ✕</button>`).join(' ')||'<small>(ninguno todavía)</small>'}<br><select id="ni_${i}">${[...SHOP,...SHOPX,...PRI].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select> <button class="b" onclick="dna(${i})">Añadir a su lista</button></div>`:''}
  <div id="dus_${i}">${dusHtml(i)}</div>
@@ -866,8 +875,8 @@ async function unseal(n,c,blob){const [a,b]=blob.split('.'),key=await crypto.sub
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Ub(a)},key,Ub(b))))}
 async function buildJ(){const d=rd('p5gd',null),j=[];
  for(const n of pls()){const cd=D.codes[n],old=D.old&&D.old[n];
-  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};if(old.d)e.d=old.d;j.push(e);continue}
-  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};
+  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,tl:(D.tl&&D.tl[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};if(old.d)e.d=old.d;j.push(e);continue}
+  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,tl:(D.tl&&D.tl[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};
   if(d&&d.t&&d.o&&d.r)e.d=await seal(n,cd,{t:d.t,o:d.o,r:d.r});j.push(e)}
  return j}
 async function sync(){
@@ -876,7 +885,7 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos. Si tu DM te cambió el nombre, escribe el nuevo.');return false}
-  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;S.mis={ms:Array.isArray(o.ms)?o.ms:[],d:(o.msd&&o.msd[j.p])||{}};msNotify();window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.tl=+j.tl||0;if(window.TRN)S.lvs=Object.fromEntries(o.j.map(x=>[slugOf(x.p),+x.tl||TRN.auto(x.r||[])]));S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;S.mis={ms:Array.isArray(o.ms)?o.ms:[],d:(o.msd&&o.msd[j.p])||{}};msNotify();window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
@@ -1068,7 +1077,7 @@ const readP=async r=>{const f=await r.json();return {sha:f.sha,o:JSON.parse(deco
 // el progreso y los estilos llevan cada uno su fecha: gana el más reciente
 function pcMerge(a,b){if(!a)return b||null;if(!b)return a;const r={done:[...new Set([...(a.done||[]),...(b.done||[])])].slice(-60),own:Object.assign({},a.own,b.own),camp:Object.assign({},a.camp,b.camp)};['w','l','d','bf','bn','bd','ce','cs','xmas'].forEach(k=>r[k]=Math.max(+a[k]||0,+b[k]||0));const d=(a.day||'')>(b.day||'')?a:b;if(d.day){r.day=d.day;r.dn=a.day===b.day?Math.max(+a.dn||0,+b.dn||0):+d.dn||0}const u=(+a.lts||0)>(+b.lts||0)?a:b;if(u.lu){r.lu=u.lu;r.lts=u.lts}return r}
 /* Fusión dato por dato: se compara lo de este dispositivo y lo de la nube con lo último que ambos compartían (S._base) */
-const BF=['st','b','pets','petT','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq','mvs'];
+const BF=['st','b','pets','petT','hi','hq','hm','vl','gr','uses','ttl','ach','prz','pzg','coins','items','won','job','team','hold','bw','dq','mvs','tr'];
 const bPick=o=>{const r={};BF.concat(['pc','soc']).forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return JSON.parse(JSON.stringify(r))};
 const canon=v=>Array.isArray(v)?'['+v.map(canon)+']':v&&typeof v=='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>k+':'+canon(v[k]))+'}':JSON.stringify(v===undefined?null:v);
 const eqv=(a,b)=>canon(a)===canon(b);
@@ -1102,8 +1111,11 @@ function merge(o){let ch=false;
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
  if(S._pend&&(o.wids||[]).includes(S._pend.wid)){S._base=S._pend.o;S._pend=null}
  if(S._base&&S.ts){if(merge3(S._base,o))ch=true}
- else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.petT=o.petT||0;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.mvs=o.mvs||{};S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
+ else if((o.ts||0)>(S.ts||0)){S.st=o.st||{};S.b=o.b||{s:0,m:0,l:0};S.pets=o.pets==null?5:o.pets;S.petT=o.petT||0;S.hi=o.hi||0;S.hq=o.hq||0;S.hm=o.hm||0;S.vl=o.vl||1;S.gr=o.gr||[];S.uses=o.uses||[];S.ttl=o.ttl||S.ttl||'';S.ach=Object.assign({},o.ach||{},S.ach||{});{const c=Object.assign({},o.cnt||{});Object.keys(S.cnt||{}).forEach(k=>c[k]=Math.max(c[k]||0,S.cnt[k]));S.cnt=c}S.prz=o.prz||[];S.pzg=[...new Set([...(o.pzg||[]),...(S.pzg||[])])];S.coins=o.coins||0;S.items=o.items||{};S.won=o.won||{};S.job=o.job||null;S.team=o.team||[];S.hold=o.hold||{};S.mvs=o.mvs||{};S.tr=o.tr||S.tr;S.bw=bwMerge(o.bw,S.bw);S.dq=dqMerge(o.dq,S.dq);S.ts=o.ts;ch=true}
+ {const A=S.soc||{},Z=o.soc||{},uni=(x,y,key)=>{const m=new Map();[...(x||[]),...(y||[])].forEach(v=>m.set(key(v),v));return [...m.values()]};
+ const gv=uni(A.gv,Z.gv,g=>g.id).filter(g=>Date.now()-g.t<30*864e5),got=uni(A.got,Z.got,i=>i);
  if(o.soc&&(o.sct||0)>(S.sct||0)){S.soc=o.soc;S.sct=o.sct;if(S.rb){ovFix();ch=true}}
+ if(S.soc){S.soc.gv=gv;S.soc.got=got}}
  if(o.est&&(o.et||0)>(S.et||0)){S.est=o.est;S.et=o.et;applyStyle();if(cur=='est')est();if(cur=='ent')ent()}
 
  S._base=bPick(o);applyAff(window.JR);wr('p5d',S);return ch}
@@ -1124,7 +1136,7 @@ async function putP(c,u,sha,msg){const body=pBody(),sent=bPick(JSON.parse(decode
  const p=await fetch(u,{method:'PUT',headers:ghH(c),body:JSON.stringify({message:msg,content:body,sha}),keepalive:body.length<60000});
  if(p.ok){S._base=sent;S._pend=null;if(S.ts===ts)S._dirty=0;wr('p5d',S)}
  return p}
-function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,petT:S.petT||0,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,mvs:S.mvs||{},claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
+function pBody(){S._wid=Math.random().toString(36).slice(2,10);S._wids=(S._wids||[]).concat(S._wid).slice(-20);return b64(JSON.stringify({tipo:'progreso',wids:S._wids,ts:S.ts||0,st:S.st,b:S.b,pets:S.pets,petT:S.petT||0,hi:S.hi,hq:S.hq,hm:S.hm||0,vl:S.vl||1,gr:S.gr||[],uses:S.uses||[],ach:S.ach||{},cnt:S.cnt||{},ttl:S.ttl||'',prz:S.prz||[],pzg:S.pzg||[],earn:S.earn||0,led:S.led||{},coins:S.coins||0,items:S.items||{},won:S.won||{},job:S.job||null,team:S.team||[],hold:S.hold||{},bw:S.bw||null,dq:S.dq||null,mvs:S.mvs,tr:S.tr||{},claims:S.claims||{},xm:S.xm||null,pc:S.pc||null,est:S.est,et:S.et||0,soc:S.soc||null,sct:S.sct||0}));}
 /* reclama un premio una sola vez por entrenador: la nube decide (la escritura con 'sha' es atómica) */
 function claimOnce(key,fn){if(CLB)return Promise.resolve(false);CLB=true;return serial(()=>claimRun(key,fn))}
 async function claimRun(key,fn){
@@ -1165,7 +1177,7 @@ function bkp(){
  const lgb=$('#lgb');if(lgb)lgb.onclick=async()=>{const n=$('#ln').value.trim(),c=$('#lc').value.trim();if(!n||!c){$('#lm').textContent='Escribe nombre y código.';return}
   const old=S.cred;S.cred={n,c};$('#lm').textContent='Entrando…';
   const was=slug();
-  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.mvs={};S.bw=null;S.dq=null;S.xm=null;S.claims={};PULLED=false;S._base=null;S._pend=null;S._wids=[];S._dirty=0;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
+  if(await sync()){if(was&&was!==slug()){S.led={};S.earn=0;S.coins=0;S.items={};S.b={s:0,m:0,l:0};S.st={};S.won={};S.job=null;S.team=[];S.hold={};S.mvs={};S.tr=null;S.bw=null;S.dq=null;S.xm=null;S.claims={};PULLED=false;S._base=null;S._pend=null;S._wids=[];S._dirty=0;S.pc=null;S.jn=0;S.rqn=[];S.inc=0;S.nt=[];try{localStorage.removeItem('p5pc')}catch(e){};S.msn=[];S.hi=0;S.hq=0;S.hm=0;S.vl=1;S.gr=[];S.uses=[];S.ach={};S.cnt={};S.ttl='';S.prz=[];S.pzg=[];S.md=0;S.pets=5;S.ts=0;S.et=0;S.sct=0;delete S.soc;S.roster=ovR();delete S.est;wr('p5est',null);wr('p5d',S)}
    try{await pullP()}catch(e){pst('⚠ '+e.message)}applyStyle();ent()}else S.cred=old};
 }
 function dbkp(){
@@ -1188,7 +1200,7 @@ async function dmEarn(n,force){const c=gd();if(!c.t||!c.o||!c.r)return null;cons
  try{const r=await fetch(ghU(c,'progreso/'+slugOf(n)+'.json')+'?t='+Date.now(),{headers:ghH(c),cache:'no-store'});
   if(r.status==404){DE[n]={e:0,t:Date.now(),nf:1};return 0}
   if(!r.ok)throw new Error('GitHub '+r.status);
-  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[],av:(x.o.est&&x.o.est.av!=null)?x.o.est.av:-1,st:x.o.st||{},prz:x.o.prz||[],uses:x.o.uses||[]};return e}catch(e){return null}}
+  const x=await readP(r),e=earnOf(x.o,epOf(n));DE[n]={e,t:Date.now(),ts:x.o.ts||0,tx:(x.o.soc&&x.o.soc.tx)||[],av:(x.o.est&&x.o.est.av!=null)?x.o.est.av:-1,st:x.o.st||{},prz:x.o.prz||[],uses:x.o.uses||[],tr:x.o.tr||null,team:x.o.team||[]};return e}catch(e){return null}}
 const ek=n=>DE[n]?DE[n].e:0;const epOf=n=>(D.ep&&+D.ep[n])||0;
 const tot=n=>Math.min(MAXM,Math.max(0,mon(n)+ek(n)));
 function dmShow(i){const n=pls()[i];if(!n)return;const h=g('mh_'+i),t=g('mt_'+i),m=g('mn_'+i);
@@ -1240,8 +1252,8 @@ async function dmRebuild(){if(pls().length&&!confirm('Ya hay entrenadores en est
  try{const o=await getJ();if(!o||!Array.isArray(o.j)||!o.j.length){setDs('⚠ jugadores.json no tiene entrenadores.');return}
   const nd={players:{},codes:{},money:{},ep:{},old:{},ts:Date.now()};
   o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d};if(x.md){nd.medals=nd.medals||{};nd.medals[x.p]=x.md}if(x.g&&x.g.length){nd.gifts=nd.gifts||{};nd.gifts[x.p]=x.g}if(x.np){nd.npc=nd.npc||{};nd.npc[x.p]=1;nd.npg=nd.npg||{};nd.npg[x.p]=x.ng||[]}});
-  nd.ms=Array.isArray(o.ms)?o.ms:[];nd.msd=o.msd||{};dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.msd)delete D.msd[n];if(D.npg)delete D.npg[n];sv();dm()}
+  o.j.forEach(x=>{if(x.tl){nd.tl=nd.tl||{};nd.tl[x.p]=x.tl}});nd.parties=D.parties||[];nd.txp=D.txp;if(!nd.txp)delete nd.txp;nd.ms=Array.isArray(o.ms)?o.ms:[];nd.msd=o.msd||{};dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.msd)delete D.msd[n];if(D.npg)delete D.npg[n];if(D.tl)delete D.tl[n];if(D.txp)delete D.txp[n];(D.parties||[]).forEach(p=>p.m=p.m.filter(x=>x!==n));sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]{1,3}\d?)?$/);
@@ -1312,7 +1324,7 @@ const SHOP=[['pokeball','Poké Ball',200,'poke-ball',0,0],['superball','Super Ba
  ['antidoto','Antídoto',200,'antidote',0,1],['antiparalizador','Antiparalizador',200,'paralyze-heal',0,1],['despertar','Despertar',200,'awakening',0,1],['antiquemar','Antiquemar',200,'burn-heal',0,1],['antihielo','Antihielo',200,'ice-heal',0,1],['curatotal','Cura total',400,'full-heal',6,1],
  ['repelente','Repelente',400,'repel',3,2],['superrepelente','Superrepelente',700,'super-repel',5,2],['repelentemax','Repelente máximo',900,'max-repel',7,2],['pokemuneco','Poké muñeco',300,'poke-doll',2,2],['revivir','Revivir',2000,'revive',0,2]];
 const COOKI=[['lava_cookie','Galleta Lava',0,'lava-cookie',0,0],['old_gateau','Barquillo añejo',0,'old-gateau',0,0],['sweet_heart','Corazón dulce',0,'sweet-heart',0,0],['love_sweet','Caramelo de cariño',0,'love-sweet',0,0],['banquete','Gran banquete',0,'big-malasada',0,0],['rage_candy','Barrita de rabia',0,'rage-candy-bar',0,0],['helado','Helado de bayas',0,'casteliacone',0,0]];
-const SHOPX=[['honorball','Honor Ball',0,'premier-ball',0,0],...COOKI,['mumu','Leche Mu-Mu',0,'moomoo-milk',0,0],['aguafresca','Agua fresca',0,'fresh-water',0,0],['zumobayas','Zumo de bayas',0,'berry-juice',0,0],['masterball','Master Ball',0,'master-ball',0,0],['revivirmax','Revivir máximo',0,'max-revive',0,0],['teraorbe','Orbe Teracristal',0,'tera-orb',0,0],['tera_stellar','Teralito Estelar',0,'stellar-tera-shard',0,0],['tera_normal','Teralito Normal',0,'normal-tera-shard',0,0],['tera_fire','Teralito Fuego',0,'fire-tera-shard',0,0],['tera_water','Teralito Agua',0,'water-tera-shard',0,0],['tera_grass','Teralito Planta',0,'grass-tera-shard',0,0],['tera_electric','Teralito Eléctrico',0,'electric-tera-shard',0,0],['tera_ice','Teralito Hielo',0,'ice-tera-shard',0,0],['tera_fighting','Teralito Lucha',0,'fighting-tera-shard',0,0],['tera_poison','Teralito Veneno',0,'poison-tera-shard',0,0],['tera_ground','Teralito Tierra',0,'ground-tera-shard',0,0],['tera_flying','Teralito Volador',0,'flying-tera-shard',0,0],['tera_psychic','Teralito Psíquico',0,'psychic-tera-shard',0,0],['tera_bug','Teralito Bicho',0,'bug-tera-shard',0,0],['tera_rock','Teralito Roca',0,'rock-tera-shard',0,0],['tera_ghost','Teralito Fantasma',0,'ghost-tera-shard',0,0],['tera_dragon','Teralito Dragón',0,'dragon-tera-shard',0,0],['tera_dark','Teralito Siniestro',0,'dark-tera-shard',0,0],['tera_steel','Teralito Acero',0,'steel-tera-shard',0,0],['tera_fairy','Teralito Hada',0,'fairy-tera-shard',0,0]];
+const SHOPX=[['honorball','Honor Ball',0,'premier-ball',0,0],['raizenergia','Raíz energía',0,'energy-root',0,0],['setagrande','Seta grande',0,'big-mushroom',0,0],['setapequena','Seta pequeña',0,'tiny-mushroom',0,0],['miel','Miel',0,'honey',0,0],['polvoplata','Polvo plata',0,'silver-powder',0,0],['vidasfera','Vidasfera',0,'life-orb',0,0],['cintoexperto','Cinturón experto',0,'expert-belt',0,0],['cintaeleccion','Cinta elección',0,'choice-band',0,0],['gafaseleccion','Gafas elección',0,'choice-specs',0,0],...COOKI,['mumu','Leche Mu-Mu',0,'moomoo-milk',0,0],['aguafresca','Agua fresca',0,'fresh-water',0,0],['zumobayas','Zumo de bayas',0,'berry-juice',0,0],['masterball','Master Ball',0,'master-ball',0,0],['revivirmax','Revivir máximo',0,'max-revive',0,0],['teraorbe','Orbe Teracristal',0,'tera-orb',0,0],['tera_stellar','Teralito Estelar',0,'stellar-tera-shard',0,0],['tera_normal','Teralito Normal',0,'normal-tera-shard',0,0],['tera_fire','Teralito Fuego',0,'fire-tera-shard',0,0],['tera_water','Teralito Agua',0,'water-tera-shard',0,0],['tera_grass','Teralito Planta',0,'grass-tera-shard',0,0],['tera_electric','Teralito Eléctrico',0,'electric-tera-shard',0,0],['tera_ice','Teralito Hielo',0,'ice-tera-shard',0,0],['tera_fighting','Teralito Lucha',0,'fighting-tera-shard',0,0],['tera_poison','Teralito Veneno',0,'poison-tera-shard',0,0],['tera_ground','Teralito Tierra',0,'ground-tera-shard',0,0],['tera_flying','Teralito Volador',0,'flying-tera-shard',0,0],['tera_psychic','Teralito Psíquico',0,'psychic-tera-shard',0,0],['tera_bug','Teralito Bicho',0,'bug-tera-shard',0,0],['tera_rock','Teralito Roca',0,'rock-tera-shard',0,0],['tera_ghost','Teralito Fantasma',0,'ghost-tera-shard',0,0],['tera_dragon','Teralito Dragón',0,'dragon-tera-shard',0,0],['tera_dark','Teralito Siniestro',0,'dark-tera-shard',0,0],['tera_steel','Teralito Acero',0,'steel-tera-shard',0,0],['tera_fairy','Teralito Hada',0,'fairy-tera-shard',0,0]];
 const UNI=['teraorbe','masterball']; // solo se tiene uno (el orbe además solo se consigue una vez)
 const ITD={zumobayas:'Restaura vigor (lo aplica el DM).',lava_cookie:'Cura un estado alterado de un Pokémon (lo aplica el DM).',old_gateau:'Cura todos los estados alterados de un Pokémon (lo aplica el DM).',sweet_heart:'Da +10 de afecto a un Pokémon al usarlo.',love_sweet:'Da +30 de afecto a un Pokémon al usarlo.',banquete:'Da +100 de afecto a un Pokémon al usarlo.',rage_candy:'Ventaja en una tirada de la próxima sesión (lo aplica el DM).',helado:'Recupera todos los PG de un Pokémon (lo aplica el DM).'};
 const AFFI={sweet_heart:10,love_sweet:30,banquete:100};
@@ -1322,7 +1334,11 @@ const itName=id=>id.startsWith('pk')?'Vale: '+NAMES[+id.slice(2)-1]:(itRec(id)[1
 const ITL={tera_stellar:'images/objetos/tera_stellar.png'}; // imágenes propias (si la API no las tiene)
 const itIcon=(id,z=1)=>id.startsWith('pk')?ic(+id.slice(2),z):ITL[id]?`<img class="ii" alt="" src="${ITL[id]}" onerror="this.onerror=function(){this.style.visibility='hidden'};this.src='${ITM}${itRec(id)[3]}.png'">`:`<img class="ii" alt="" src="${ITM}${itRec(id)[3]}.png" onerror="itf(this)">`;
 const MEDN=['Medalla 1','Medalla 2','Medalla 3','Medalla 4','Medalla 5','Medalla 6','Medalla 7','Medalla 8'];
-const mcount=()=>{let m=+S.md||0,n=0;while(m){n+=m&1;m>>=1}return n};
+/* S.md: bits 0-7 medallas, 8-11 Alto Mando, 12 Campeón */
+const AMN=['Alto Mando 1','Alto Mando 2','Alto Mando 3','Alto Mando 4'];
+const amcount=()=>AMN.filter((_,i)=>(+S.md||0)&(256<<i)).length;
+const champOk=()=>((+S.md||0)&8191)==8191;
+const mcount=()=>{let m=(+S.md||0)&255,n=0;while(m){n+=m&1;m>>=1}return n};
 const SHCAT=['Poké Balls','Medicinas','Otros objetos'];let SHQ=1,SHM='';
 function tieT(i){TT=i;tie()}
 function tie(){const mc=mcount(),din=dinero();
@@ -1507,6 +1523,7 @@ async function dren(i){const old=pls()[i];if(!old)return;
  dmBak();
  Object.keys(D).forEach(k=>{const v=D[k];if(v&&typeof v=='object'&&!Array.isArray(v)&&Object.prototype.hasOwnProperty.call(v,old)){const o={};for(const x in v)o[x===old?nn:x]=v[x];D[k]=o}});
  (D.ms||[]).forEach(m=>{if(m.to)m.to=m.to.map(x=>x===old?nn:x)});
+ (D.parties||[]).forEach(p=>p.m=p.m.map(x=>x===old?nn:x));
  delete DE[old];if(OPEN[old]){OPEN[nn]=OPEN[old];delete OPEN[old];wr('p5open',OPEN)}
  sv();dm();setDs('✔ '+old+' ahora es «'+nn+'». Debe entrar con el nombre nuevo y su mismo código.'+(warn?' ('+warn+' archivo(s) de amigos no se pudieron actualizar; vuelve a intentarlo o revisa la conexión.)':''))}
 function giftApply(g){if(!(S.ts>0||!gp()))return;if(gp()&&!PULLED)return;/* primero la nube, luego los regalos */S.gr=S.gr||[];g=g||[];let ch=false;const m=[];
@@ -1707,7 +1724,11 @@ let PL=null;
 async function plist(){if(PL&&Date.now()-PL.t<60000)return PL.l;const o=await getJ();if(!o||!Array.isArray(o.j))throw new Error('lista de entrenadores no disponible');PL={t:Date.now(),l:o.j.map(x=>x.p)};return PL.l}
 const scOf=o=>(o&&o.soc)||{};
 const hasMe=l=>{const me=slugOf(S.player);return (l||[]).some(x=>slugOf(typeof x=='string'?x:x.n)==me)};
-const bres=()=>{const s=so();if(s.bn&&Date.now()-s.bt>=864e5){s.bn=0;s.bt=0}};
+// límites diarios por amigo: se calculan a partir de los envíos guardados en la nube (s.gv)
+const sentDay=(k,ber)=>so().gv.filter(g=>slugOf(g.to)==k&&new Date(g.t).toLocaleDateString('sv')==dayK()&&['s','m','l'].includes(g.k)==ber).reduce((a,g)=>a+(ber?+g.q||1:1),0);
+let SNDB=false;
+/* antes de enviar se baja la copia de la nube, para que otro dispositivo no pueda repetir el envío */
+async function sSend(fn){if(SNDB)return;SNDB=true;try{const c=gp();if(c&&c.t&&c.o&&c.r&&slug()){smsg('Comprobando…');try{await serial(pullP)}catch(e){smsg('Sin conexión: para enviar hay que estar conectado.');return}}if(fn()){sTouch();socUI();if(c&&c.t)pushNow()}else socUI()}finally{SNDB=false}}
 function pEnt(t){const q=scOf((SD[slugOf(t.w)]||{}).o),me=slugOf(S.player);return (q.tx||[]).find(x=>x.id==t.id&&slugOf(x.w)==me)}
 async function socSync(full,fresh){
  const c=gp();if(!S.cred||!S.player||!c||!c.t||!c.o||!c.r||SCH)return false;SCH=1;
@@ -1774,16 +1795,16 @@ function sDel(k){const s=so(),n=s.fr.find(f=>slugOf(f)==k);if(!n||!confirm('¿El
 let ADD=false;
 function cOpen(k,m){CT=CT.k==k&&CT.m==m?{k,m:''}:{k,m};socUI()}
 function cTog(k){CT=CT.k==k?{}:{k,m:''};socUI()}
-function sBer(b,k){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;bres();
- if(s.bn>=5){smsg('Hoy ya has enviado tus 5 bayas.');return}
+function sBer(b,k){sSend(()=>{const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;
+ if(sentDay(k,true)>=5){smsg('Hoy ya has enviado 5 bayas a '+f+'.');return}
  if(!(S.b&&S.b[b]>0)){smsg('No te quedan bayas de ese tamaño.');return}
- S.b[b]--;cn('ber');if(!s.bn)s.bt=Date.now();s.bn++;s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
- SMSG='Has enviado 1 baya '+BER.find(x=>x[0]==b)[2]+' a '+f+'.';sTouch();socUI()}
-function sGift(k,id){const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;
- if(s.gd==dayK()){smsg('Hoy ya has enviado tu regalo.');return}
+ S.b[b]--;cn('ber');s.gv.push({id:rnd(),to:f,k:b,q:1,t:Date.now()});
+ SMSG='Has enviado 1 baya '+BER.find(x=>x[0]==b)[2]+' a '+f+'.';return true})}
+function sGift(k,id){sSend(()=>{const s=so(),f=s.fr.find(x=>slugOf(x)==k);if(!f)return;
+ if(sentDay(k,false)>=1){smsg('Hoy ya le has enviado un regalo a '+f+'.');return}
  if(!(S.items&&S.items[id]>0)||id.startsWith('pk')){smsg('No te quedan de ese objeto.');return}
- S.items[id]--;cn('gft');if(!S.items[id])delete S.items[id];s.gd=dayK();s.gv.push({id:rnd(),to:f,k:id,q:1,t:Date.now()});CT={};
- SMSG='Has regalado 1 × '+itName(id)+' a '+f+'.';sTouch();socUI()}
+ S.items[id]--;cn('gft');if(!S.items[id])delete S.items[id];s.gv.push({id:rnd(),to:f,k:id,q:1,t:Date.now()});CT={};
+ SMSG='Has regalado 1 × '+itName(id)+' a '+f+'.';return true})}
 const tBusy=u=>so().tx.some(t=>!t.done&&!t.x&&t.m&&t.m.u==u);
 const tOpts=()=>S.roster.filter(p=>!away(p.u)&&!tBusy(p.u));
 const cp=o=>JSON.parse(JSON.stringify(o));
@@ -1802,12 +1823,12 @@ async function socRef(){smsg('Actualizando…');await socSync(true);if(cur=='ent
 const mRow=m=>`${ic(pi(m),1)} ${esc(m.k||nm(m))} <small>Nv. ${lv(m)}</small>${gi(m)}`;
 function socUI(){const el=g('soc');if(!el)return;
  if(!gp()||!gp().t){el.innerHTML='<div class="card"><b>Contactos</b><br><small>Los contactos necesitan la conexión a la nube, que se activa al entrar con el código de tu DM.</small></div>';return}
- bres();const s=so(),me=slugOf(S.player),keep=g('sn_in')?g('sn_in').value:'';
+ const s=so(),me=slugOf(S.player),keep=g('sn_in')?g('sn_in').value:'';
  const av=k=>{const o=(SD[k]||{}).o,a=o&&o.est?o.est.av:null;return avBox(a,1)||'<span style="display:inline-block;width:40px;height:40px"></span>'};
  const nmOf=k=>(SD[k]||{}).n||k;
  const inc=incKeys();S.inc=inc.length;ntDots();
  const ttl=k=>{const o=(SD[k]||{}).o;return o&&o.ttl?chap(o.ttl):''};
- const row=(k,btn)=>`<div class="frr"><div class="frh">${av(k)}<span class="frn"><b>${esc(nmOf(k))}</b>${ttl(k)}</span>${btn}</div></div>`;
+ const row=(k,btn)=>`<div class="frr"><div class="frh">${av(k)}<span class="frn"><b>${esc(nmOf(k))}${window.TRN?TRN.tag(k):''}</b>${ttl(k)}</span>${btn}</div></div>`;
  let h=`<div class="amh"><button class="b amb" onclick="ADD=!ADD;socUI()">Añadir amigos</button><button class="b amr" onclick="socRef()" aria-label="Actualizar">↻</button></div>`+(ADD?`<div class="card"><div style="display:flex;gap:6px;align-items:center"><input id="sn_in" placeholder="Nombre de usuario" autocapitalize="off" value="${esc(keep)}" onkeydown="if(event.key=='Enter')sAdd()"><button class="b" style="white-space:nowrap" onclick="sAdd()">Añadir</button></div></div>`:'')+`<small id="sm" class="amm">${esc(SMSG)}</small>`;
  if(inc.length)h+=`<div class="amt">Peticiones recibidas</div>`+inc.map(k=>row(k,`<button class="b" onclick="sAcc('${k}')">Aceptar</button><button class="b red" onclick="sRej('${k}')">Rechazar</button>`)).join('');
  if(s.rq.length)h+=`<div class="amt">Peticiones enviadas</div>`+s.rq.map(r=>row(slugOf(r.n),`<small>pendiente</small><button class="b" onclick="sCan('${slugOf(r.n)}')">Cancelar</button>`)).join('');
@@ -1816,14 +1837,14 @@ function socUI(){const el=g('soc');if(!el)return;
  s.fr.forEach(f=>{const k=slugOf(f),np=npcOf(k),op=CT.k==k;
   let bd='';
   if(op){bd=`<div class="frbt"><button class="b" onclick="cOpen('${k}','b')">Bayas</button><button class="b" onclick="cOpen('${k}','g')">Regalo</button>${np?'':`<button class="b" onclick="cOpen('${k}','t')">Intercambio</button>`}<button class="b red" onclick="sDel('${k}')" aria-label="Eliminar amigo">Eliminar</button></div>`;
-  if(CT.k==k&&CT.m=='b'){const left=864e5-(Date.now()-s.bt),lt=s.bn?` Se reinicia en ${Math.floor(Math.ceil(left/6e4)/60)} h ${Math.ceil(left/6e4)%60} min.`:'';
-   bd+=`<div class="frp"><small>Enviadas hoy: ${s.bn}/5.${lt} Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${s.bn>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
-  if(CT.k==k&&CT.m=='g'){const its=Object.keys(S.items||{}).filter(i=>S.items[i]>0&&!i.startsWith('pk')),dn=s.gd==dayK();
-   bd+=`<div class="frp"><small>${dn?'Hoy ya has enviado tu regalo (uno al día).':'Puedes enviar 1 regalo al día. Elige un objeto de tu bolsa:'}</small><br>${its.length?its.map(i=>`<button class="b" ${dn?'style="opacity:.5"':''} onclick="sGift('${k}','${i}')">${itIcon(i)} ${esc(itName(i))} ×${S.items[i]}</button>`).join(''):'<small>No tienes objetos para regalar.</small>'}</div>`}
+  if(CT.k==k&&CT.m=='b'){const n=sentDay(k,true);
+   bd+=`<div class="frp"><small>Enviadas hoy a ${esc(nmOf(k))}: ${n}/5. Elige una baya de tu bolsa:</small><br>${BER.map(b=>`<button class="b" ${n>=5||!(S.b&&S.b[b[0]]>0)?'style="opacity:.5"':''} onclick="sBer('${b[0]}','${k}')">${bi(b)} ×${(S.b&&S.b[b[0]])||0}</button>`).join('')}</div>`}
+  if(CT.k==k&&CT.m=='g'){const its=Object.keys(S.items||{}).filter(i=>S.items[i]>0&&!i.startsWith('pk')),dn=sentDay(k,false)>=1;
+   bd+=`<div class="frp"><small>${dn?'Hoy ya le has enviado su regalo (uno al día a cada amigo).':'Puedes enviar 1 regalo al día a cada amigo. Elige un objeto de tu bolsa:'}</small><br>${its.length?its.map(i=>`<button class="b" ${dn?'style="opacity:.5"':''} onclick="sGift('${k}','${i}')">${itIcon(i)} ${esc(itName(i))} ×${S.items[i]}</button>`).join(''):'<small>No tienes objetos para regalar.</small>'}</div>`}
   if(CT.k==k&&CT.m=='t'){const busy=s.tx.some(t=>slugOf(t.w)==k&&!t.done&&!t.x),o=tOpts();
    bd+=`<div class="frp">`+(busy?'<small>Ya tienes un intercambio en curso con este amigo.</small>':o.length?`<small>Elige el Pokémon que ofreces:</small><div style="max-height:220px;overflow:auto">${o.map(p=>`<div class="bg"><span class="bn">${mRow(p)}</span><button class="b" onclick="tNew('${k}','${p.u}')">Ofrecer</button></div>`).join('')}</div>`:'<small>No tienes Pokémon disponibles para intercambiar.</small>')+`</div>`}
   }
-  h+=`<div class="frr ${op?'op':''}"><div class="frh" onclick="cTog('${k}')">${av(k)}<span class="frn"><b>${esc(nmOf(k))}</b>${ttl(k)}</span>${np?'<small>NPC</small>':''}<span class="frc">${op?'▴':'▾'}</span></div>${op?`<div class="frb">${bd}</div>`:''}</div>`});
+  h+=`<div class="frr ${op?'op':''}"><div class="frh" onclick="cTog('${k}')">${av(k)}<span class="frn"><b>${esc(nmOf(k))}${window.TRN?TRN.tag(k):''}</b>${ttl(k)}</span>${np?'<small>NPC</small>':''}<span class="frc">${op?'▴':'▾'}</span></div>${op?`<div class="frb">${bd}</div>`:''}</div>`});
  
  // intercambios
  const items=[];
@@ -1855,5 +1876,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script><script src="datos.js?v=8"></script>
+</script><script src="datos.js?v=9"></script><script src="entrenador.js?v=1"></script>
 </body></html>

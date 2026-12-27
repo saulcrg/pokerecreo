@@ -189,7 +189,7 @@ function fkInit(){if(P5E.fk)return;P5E.fk=1;const n=t=>t.toLowerCase().normalize
 const slugOfK=k=>FK[k]?'f-'+k:(PKD.s[k]||{}).d;
 const dnd5=k=>{if(!window.P5E)return null;fkInit();return P5E.s[slugOfK(k)]};
 function dndLearn(d,L){const o=[];Object.entries(d.mv).forEach(([q,a])=>{if(q=='start')o.push(...a);else if(q.startsWith('level')&&+q.slice(5)<=L)o.push(...a)});return [...new Set(o)].filter(m=>P5E.m[m])}
-function dndCard(m){const M=P5E.m[m];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary><span class="ty" style="background:${TCO[M[1]]||'#888'};padding:2px 8px;font-size:11px">${TES[M[1]]||M[1]}</span> ${esc(M[0])} <small>PP ${M[4]}</small></summary><small>${esc((M[2]||[]).join?(M[2]||[]).map(a=>AT[a]||a).join('/'):M[2])} · ${esc(M[3]||'')} · ${esc(M[5]||'')}<br>${esc(M[6])}</small></details>`}
+function dndCard(m,p,d,st){const M=P5E.m[m],T=window.TRN&&p&&st;return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary><span class="ty" style="background:${TCO[M[1]]||'#888'};padding:2px 8px;font-size:11px">${TES[M[1]]||M[1]}</span> ${esc(M[0])} <small>PP ${M[4]}</small>${T?TRN.brief(m,p,d,st):''}</summary><small>${esc((M[2]||[]).join?(M[2]||[]).map(a=>AT[a]||a).join('/'):M[2])} · ${esc(M[3]||'')} · ${esc(M[5]||'')}<br>${esc(M[6])}</small>${T?TRN.detail(m,p,d,st):''}</details>`}
 const ASIL=[4,8,12,16,20],mod=n=>Math.floor((n-10)/2),AK=Object.keys(AT);
 const xd=p=>(p.x&&p.x.d)||{};
 /* lo que ha anotado el jugador (S.mvs[u]); el DM lo lee de su progreso */
@@ -228,14 +228,15 @@ function dnd(p,k,f){
  const L=lv(p),st=dstats(p,d),known=dndKnown(d,f),feats=Object.values(st.D5.as||{}).map(a=>a.f).filter(Boolean),
   abn=dabs(p,d,f).map(id=>{const a=P5E.a[id]||[id,''],h=(d.ab.find(x=>x[0]==id)||[])[1];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary>${esc(a[0])}${h?' <small>(oculta)</small>':''}</summary><small>${esc(a[1])}</small></details>`}).join('');
  const todo=st.pend.length||st.asi.length||st.ep,panel=levelPanel(p,d,st);
+ st.tk=(FK[k]&&FK[k].t)||((PKD.s[k]||{}).t)||[];st.dmi=V&&V.di!=null?V.di:null;
  return `${todo&&V.di==null?panel:''}<div class="card"><div class="six" style="grid-template-columns:repeat(4,1fr)"><div>CA<b>${d.ac}</b></div><div>PG máx.<b>${st.hp}</b></div><div>Dado golpe<b>${d.hd}</b></div><div>Compet.<b>+${st.prof}</b></div></div>
  ${st.pend.length?`<p><small>⚠ Faltan ${st.pend.length} tirada(s) de vida.</small></p>`:''}
- <p><small>SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
+ <p><small>${window.TRN?'XP '+Math.max(p.xp||0,TRN.XPT[L-1])+(L<20?' / '+TRN.XPT[L]:'')+' · ':''}SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
  <div class="six">${st.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${mod(n)>=0?'+':''}${mod(n)}</small></div>`).join('')}</div>
  <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
  ${FK[k]?`<p><small>Vulnerable: ${d.vul}<br>Resiste: ${d.res}${d.inm?'<br>Inmune: '+d.inm:''}${d.se?'<br>Sentidos: '+d.se:''}</small></p>`:''}
  <p><b>Habilidad</b></p>${abn}
- <p><b>Movimientos</b></p>${known.map(dndCard).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}${regMark()}</div>${todo&&V.di==null?'':panel}`}
+ <p><b>Movimientos</b></p>${known.map(m=>dndCard(m,p,d,st)).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}${regMark()}</div>${todo&&V.di==null?'':panel}`}
 /* marca de región, al pie de la ficha */
 const regMark=()=>`<div style="text-align:center;margin-top:12px"><span style="display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 14px;line-height:0"><img src="${REGION}" alt="Marca de región" title="Marca de región" width="24" height="23" style="background:none"></span></div>`;
 /* ---- cambiar movimientos ---- */
@@ -405,5 +406,5 @@ async function chk(force){
 async function visit(i){await open(S.roster,i,S.player);await mode(1)}
 function later(){OFF=SIG;const e=g('pkn');if(e)e.style.display='none'}
 setInterval(()=>{if(!document.hidden)chk()},2500);
-window.PKF={hidden,hidSet,retro,retroOk,retroUndo,retroInfo,retroApply,pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
+window.PKF={dnd5,hidden,hidSet,retro,retroOk,retroUndo,retroInfo,retroApply,pending,visit,later,chk,open,close,mode,edit,step,save,reset,roll,asi,evoPts,undoLv,evolve,prep,moves,saveMoves,dstats,dabs,export:exp,pk9,sheet,statsOf,movesOf,why,key,load,FK};
 })();
