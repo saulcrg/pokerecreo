@@ -237,7 +237,7 @@ function dnd(p,k,f){
  <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
  ${FK[k]?`<p><small>Vulnerable: ${d.vul}<br>Resiste: ${d.res}${d.inm?'<br>Inmune: '+d.inm:''}${d.se?'<br>Sentidos: '+d.se:''}</small></p>`:''}
  <p><b>Habilidad</b></p>${abn}
- <p><b>Movimientos</b></p>${known.map(m=>dndCard(m,p,d,st)).join('')||'<small>Sin movimientos.</small>'}<br>${movBtn}${regMark()}</div>${todo&&V.di==null?'':panel}`}
+ <p><b>Movimientos</b></p>${known.map(m=>dndCard(m,p,d,st)).join('')||'<small>Sin movimientos.</small>'}${known.length<4?`<p><small>Huecos libres: ${4-known.length}. Elige más en «Cambiar movimientos».</small></p>`:''}<br>${movBtn}${regMark()}</div>${todo&&V.di==null?'':panel}`}
 /* marca de región, al pie de la ficha */
 const regMark=()=>`<div style="text-align:center;margin-top:12px"><span style="display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 14px;line-height:0"><img src="${REGION}" alt="Marca de región" title="Marca de región" width="24" height="23" style="background:none"></span></div>`;
 /* ---- cambiar movimientos ---- */
@@ -358,17 +358,20 @@ function moves(on){const open_=()=>{V.mc=!!on;draw();g('pkf').scrollTop=0};open_
 function saveMoves(){const p=live(),k=key(p),m=V.mode?'dm':'mv';
  const list=[...new Set([0,1,2,3].map(i=>g('m_'+i).value).filter(Boolean).map(v=>m=='mv'&&!FK[k]?+v:v))];
  if(!list.length)return;
+ if(list.length<4&&!confirm('Solo vas a guardar '+list.length+' movimiento(s) distintos de 4. ¿Guardar así?'))return;
  if(V.di!=null){p.x=p.x||{};p.x[m]=list;p.x['t'+m]=Date.now();sv()}
  else{S.mvs=S.mvs||{};S.mvs[p.u]={...(S.mvs[p.u]||{}),[m]:list,['t'+m]:Date.now()};touch()}
  V.mc=false;draw()}
 
+/* si una ficha falla, se ve el motivo y se puede seguir pasando de Pokémon */
+function seguro(fn){try{return fn()}catch(e){console.error(e);return `<div class="card"><b>No se ha podido mostrar esta ficha</b><br><small>Haz captura de esto y mándasela al DM: ${esc(String(e&&e.message||e))}</small></div>`}}
 function draw(){
  if(!V)return;const e=ui(),p=V.list[V.i];if(!p)return close();
  const k=key(p),f=sheet(p,V.owner,V.di!=null?((V.peer||{})[p.u]||null):undefined),S=spOf(k),c=TCO[S.t[0]],c2=TCO[S.t[1]||S.t[0]],top=e.scrollTop;
  e.innerHTML=`<div class="w"><div class="hd" style="background:linear-gradient(160deg,${c},${c2})"><div class="r"><button class="b" onclick="PKF.close()">✕</button><b>${esc(p.k||nm(p))}</b><span>Nv. ${V.mode?lv(p):f.lv}</span><span class="tag">ES</span><span style="font-size:22px">${f.sh?'★':'☆'}</span></div><div class="art">${art(p,k,f.sh)}</div></div>
  <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div></div>
  ${V.edit?editor(p,k,f):V.mc?movePanel(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
- ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${V.mode?dnd(p,k,f):videojuego(p,k,f)}`}
+ ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${seguro(()=>V.mode?dnd(p,k,f):videojuego(p,k,f))}`}
  </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶</button></div>`;
  e.scrollTop=top}
 /* el DM ve los movimientos que haya cambiado el jugador */
