@@ -59,6 +59,14 @@ const tag=k=>{const l=(S.lvs||{})[k];return l?` <small class="tlv">Nv. ${l}</sma
 
 /* ---------- ficha ---------- */
 const tr=()=>S.tr&&S.tr.b?S.tr:null;
+/* dotes de 5e (2024) que dan +1: [nombre, en inglés, características posibles] */
+const FEATS=[['Actor','Actor','H'],['Atleta','Athlete','SD'],['Embestidor','Charger','SD'],['Chef','Chef','CW'],['Experto en ballestas','Crossbow Expert','D'],['Triturador','Crusher','SC'],['Duelista defensivo','Defensive Duelist','D'],['Combate con dos armas','Dual Wielder','SD'],['Duradero','Durable','C'],['Adepto elemental','Elemental Adept','IWH'],['Tocado por las hadas','Fey Touched','IWH'],['Apresador','Grappler','SD'],['Maestro en armas pesadas','Great Weapon Master','S'],['Armadura pesada','Heavily Armored','CS'],['Maestro en armadura pesada','Heavy Armor Master','CS'],['Líder inspirador','Inspiring Leader','WH'],['Mente aguda','Keen Mind','I'],['Armadura ligera','Lightly Armored','SD'],['Matamagos','Mage Slayer','SD'],['Armas marciales','Martial Weapon Training','SD'],['Maestro en armadura media','Medium Armor Master','SD'],['Armadura media','Moderately Armored','SD'],['Combatiente montado','Mounted Combatant','SDW'],['Observador','Observant','IW'],['Perforador','Piercer','SD'],['Envenenador','Poisoner','DI'],['Maestro en armas de asta','Polearm Master','DS'],['Resiliente','Resilient','SDCIWH'],['Lanzador ritual','Ritual Caster','IWH'],['Centinela','Sentinel','SD'],['Tocado por las sombras','Shadow Touched','IWH'],['Tirador certero','Sharpshooter','D'],['Maestro de escudos','Shield Master','S'],['Experto en habilidades','Skill Expert','SDCIWH'],['Acechador','Skulker','D'],['Rebanador','Slasher','SD'],['Veloz','Speedy','DC'],['Francotirador de conjuros','Spell Sniper','IWH'],['Telequinético','Telekinetic','IWH'],['Telepático','Telepathic','IWH'],['Lanzador de guerra','War Caster','IWH'],['Maestro de armas','Weapon Master','SD']],FAB={S:'str',D:'dex',C:'con',I:'int',W:'wis',H:'cha'};
+const norm=x=>String(x||'').normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+const findF=n=>{const k=norm(n),r=FEATS.find(f=>norm(f[0])==k||norm(f[1])==k);return r?{es:r[0],st:[...r[2]].map(c=>FAB[c])}:null};
+const featStat=(n,x)=>{const F=findF(n);if(!F)return AB.includes(x)?x:'';return F.st.includes(x)?x:F.st.length==1?F.st[0]:''};
+const short=a=>ABN[AB.indexOf(a)].slice(0,3);
+const featOpts=()=>FEATS.map(f=>[f[0],f[0]+' ('+f[1]+') · +1 '+(f[2].length==6?'a elegir':[...f[2]].map(c=>short(FAB[c])).join('/'))]).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+const abOpts=l=>(l||AB).map(a=>[a,ABN[AB.indexOf(a)]]);
 function sheet(t,L){
  const ok=orOf(t),O=OR[ok],pk=L>=2?pathOf(t):'',P=PATHS[pk],og=t.og||{},ab=(t.b||[10,10,10,10,10,10]).map(Number),sk={},pend=[],add=(i,n)=>{ab[i]=Math.min(20,ab[i]+n)};
  const give=(k,up)=>{sk[k]=sk[k]&&up?2:Math.max(sk[k]||0,1)};
@@ -74,9 +82,12 @@ function sheet(t,L){
  if(pk=='hob'){const h=(t.hsk||[]).filter(Boolean);h.forEach(k=>give(k));if(h.length<2)pend.push(['hsk'])}
  if(pk=='nur')give('med');if(pk=='ran'){give('nat');give('sup')}if(pk=='col')sk.ani=2;
  if(L>=13)sk.ani=2;
- [4,8,12,16].filter(l=>l<=L).forEach(l=>{const a=(t.asi||{})[l];if(!a){pend.push(['asi',l]);return}if(a.a)a.a.forEach(k=>add(AB.indexOf(k),1))});
+ const rsv=[];
+ [4,8,12,16].filter(l=>l<=L).forEach(l=>{const a=(t.asi||{})[l];if(!a){pend.push(['asi',l]);return}if(a.a){a.a.forEach(k=>add(AB.indexOf(k),1));return}
+  const F=findF(a.f),k=featStat(a.f,a.s);if(k){add(AB.indexOf(k),1);if(F&&F.es=='Resiliente')rsv.push(k)}else if(F)pend.push(['fab',l])});
+ if(L>=19&&t.boon){const i=AB.indexOf(t.boonS);if(i<0)pend.push(['bab']);else ab[i]=Math.min(30,ab[i]+1)}
  if(L>=19&&!t.boon)pend.push(['boon']);if(L>=10&&!t.sv2)pend.push(['sv2']);
- const sv=['cha'];if(t.sv2)sv.push(t.sv2);if(ok=='sin'&&!sv.includes('con'))sv.push('con');
+ const sv=['cha'];if(t.sv2)sv.push(t.sv2);if(ok=='sin'&&!sv.includes('con'))sv.push('con');rsv.forEach(k=>{if(!sv.includes(k))sv.push(k)});
  let hp=6+md(ab[2]);for(let l=2;l<=L;l++){const r=(t.hp||{})[l];if(r)hp+=Math.max(1,r+md(ab[2]));else pend.push(['hp',l])}
  const feats=[];if(O)O.f.forEach(f=>feats.push([1,f[0],ok=='hoe'&&ENVS[og.env]?ENVS[og.env][0]+': '+ENVS[og.env][1]:f[1],O.n]));
  for(let l=1;l<=L;l++){(CLASSF[l]||[]).forEach(n=>feats.push([l,n,'','Clase']));if(P&&P.f[l])feats.push([l,P.f[l][0],P.f[l][1],'Senda'])}
@@ -115,9 +126,11 @@ function pendHtml(c){if(!c.pend.length)return '';const t=S.tr,[k,l]=c.pend[0];le
  if(k=='hp')h=`<p>Vida del nivel ${l}: tira 1d6 o toma 4 (+ mod. Constitución).</p><button class="b" onclick="TRN.hp(${l},0)">🎲 Tirar d6</button><button class="b" onclick="TRN.hp(${l},4)">Tomar 4</button>${c.pend.filter(x=>x[0]=='hp').length>1?'<br><button class="b" onclick="TRN.hpAll(0)">🎲 Tirar todos</button><button class="b" onclick="TRN.hpAll(4)">4 en todos</button>':''}`;
  if(k=='sp')h=`<p>${l=='h'?'Especialización extra (distinta)':'Especialización del nivel '+l}</p>${sel('tr_p',spOpts().filter(o=>l!='h'||!Object.values(t.sp||{}).includes(o[0])),'','Elige')}<button class="b" onclick="TRN.sp('${l}')">Guardar</button>`;
  if(k=='hsk'){const o=SKS.filter(s=>!c.sk[s[0]]||(t.hsk||[]).includes(s[0])).map(s=>[s[0],s[1]]);h=`<p>Dos competencias nuevas</p>${sel('tr_h0',o,(t.hsk||[])[0],'Habilidad 1')}${sel('tr_h1',o,(t.hsk||[])[1],'Habilidad 2')}<button class="b" onclick="TRN.hsk()">Guardar</button>`}
- if(k=='asi'){const o=AB.map((a,i)=>[a,ABN[i]+' ('+c.ab[i]+')']);h=`<p>Mejora de nivel ${l}: dos puntos (tope 20) o una dote.</p>${sel('tr_a0',o,'','Punto 1')}${sel('tr_a1',o,'','Punto 2')}<input id="tr_ft" placeholder="…o nombre de la dote" maxlength="40"><button class="b" onclick="TRN.asi(${l})">Aplicar</button>`}
+ if(k=='asi'){const o=AB.map((a,i)=>[a,ABN[i]+' ('+c.ab[i]+')']);h=`<p>Mejora de nivel ${l}: dos puntos (tope 20) o una dote.</p>${sel('tr_a0',o,'','Punto 1')}${sel('tr_a1',o,'','Punto 2')}${sel('tr_fl',featOpts(),'','…o una dote de 5e')}<input id="tr_ft" placeholder="…u otra dote (escríbela)" maxlength="40">${sel('tr_fs',abOpts(),'','+1 a… (si la dote lo da)')}<button class="b" onclick="TRN.asi(${l})">Aplicar</button>`}
+ if(k=='fab'){const f=t.asi[l].f;h=`<p>${esc(f)}: ¿a qué característica da el +1?</p>${sel('tr_p',abOpts(findF(f).st),'','Elige')}<button class="b" onclick="TRN.fab(${l})">Guardar</button>`}
+ if(k=='bab')h=`<p>${esc(t.boon)}: ¿a qué característica da el +1? (tope 30)</p>${sel('tr_p',abOpts(),'','Elige')}<button class="b" onclick="TRN.bab()">Guardar</button>`;
  if(k=='sv2')h=`<p>Determinación: elige otra salvación.</p>${sel('tr_p',AB.slice(0,5).map((a,i)=>[a,ABN[i]]),'','Elige')}<button class="b" onclick="TRN.sv2()">Guardar</button>`;
- if(k=='boon')h=`<p>Don épico (nivel 19)</p><input id="tr_ft" placeholder="Nombre de la dote" maxlength="40"><button class="b" onclick="TRN.boon()">Guardar</button>`;
+ if(k=='boon')h=`<p>Don épico (nivel 19)</p><input id="tr_ft" placeholder="Nombre de la dote" maxlength="40">${sel('tr_fs',abOpts(),'','+1 a…')}<button class="b" onclick="TRN.boon()">Guardar</button>`;
  return `<div class="card"><b>Subida de nivel</b> <small>(${c.pend.length} pendiente${c.pend.length>1?'s':''})</small>${h}</div>`}
 function html(){
  if(ED||!tr())return ED?formHtml():`<div class="card"><b>Ficha de entrenador</b><br><small>Todavía no tienes ficha. Se rellena sola con lo que te da tu clase, senda y especialización.</small><br><button class="b" onclick="TRN.edit()">Crear ficha</button></div>`;
@@ -132,7 +145,7 @@ function html(){
  <b>Habilidades</b> <small>● competencia · ◉ pericia</small><div class="tsk">${SKS.map(s=>`<div>${dot(c.sk[s[0]])}<span>${s[1]}</span><b>${sg(c.skv(s[0]))}</b></div>`).join('')}</div></div>
  <div class="card"><b>Pokémon</b><div class="tsix" style="grid-template-columns:repeat(2,1fr)">${box('Huecos',c.slots)}${box('SR máximo',c.msr)}</div>
  ${res.map(([n,m])=>`<div class="bg"><span class="bn">${n}<br><small>${m-(use[n]||0)} de ${m} disponibles</small></span><button class="b" onclick="TRN.use('${n.replace(/'/g,'')}',${m})">Usar</button></div>`).join('')}${res.length?'<button class="b" onclick="TRN.rest()">Descanso largo</button>':''}</div>
- <div class="card"><b>Rasgos y atributos</b>${c.feats.map(f=>`<div class="tft"><small>Nv. ${f[0]} · ${f[3]}</small> <b>${f[1]}</b>${f[2]?`<br><small>${f[2]}</small>`:''}</div>`).join('')}${[4,8,12,16].map(l=>(t.asi||{})[l]&&t.asi[l].f?`<div class="tft"><small>Dote</small> <b>${esc(t.asi[l].f)}</b></div>`:'').join('')}${(t.og||{}).feat&&orOf(t)=='kan'?`<div class="tft"><small>Dote de origen</small> <b>${esc(t.og.feat)}</b></div>`:''}${t.boon?`<div class="tft"><small>Don épico</small> <b>${esc(t.boon)}</b></div>`:''}</div>
+ <div class="card"><b>Rasgos y atributos</b>${c.feats.map(f=>`<div class="tft"><small>Nv. ${f[0]} · ${f[3]}</small> <b>${f[1]}</b>${f[2]?`<br><small>${f[2]}</small>`:''}</div>`).join('')}${[4,8,12,16].map(l=>(t.asi||{})[l]&&t.asi[l].f?`<div class="tft"><small>Dote</small> <b>${esc(t.asi[l].f)}</b>${featStat(t.asi[l].f,t.asi[l].s)?` <small>+1 ${short(featStat(t.asi[l].f,t.asi[l].s))}</small>`:''}</div>`:'').join('')}${(t.og||{}).feat&&orOf(t)=='kan'?`<div class="tft"><small>Dote de origen</small> <b>${esc(t.og.feat)}</b></div>`:''}${t.boon?`<div class="tft"><small>Don épico</small> <b>${esc(t.boon)}</b>${t.boonS?` <small>+1 ${short(t.boonS)}</small>`:''}</div>`:''}</div>
  <div class="card"><b>Competencias e idiomas</b><p><small>Armas y armaduras: ninguna<br>Herramientas: Poké Balls<br>Idiomas: Común${O?', '+O.lg:''}</small></p>
  <b>Equipo y notas</b><textarea id="tr_eq" rows="5" style="width:100%" onchange="TRN.eq(this.value)">${esc(t.eq!=null?t.eq:'5 Poké Balls, 1 Poción, Licencia de entrenador, Pokédex')}</textarea>
  <button class="b" onclick="TRN.edit()">Editar ficha</button></div>`}
@@ -147,9 +160,12 @@ function og(k){const v=i=>g(i)?g(i).value:'';
  else if(k=='osk'){const a=[v('tr_h0'),v('tr_h1')];if(a[0]&&a[1]&&a[0]!=a[1])set(t=>(t.og=t.og||{}).sk=a)}}
 const sp=l=>{const v=g('tr_p').value;if(v)set(t=>{(t.sp=t.sp||{})[l]=v})};
 const hsk=()=>{const a=g('tr_h0').value,b=g('tr_h1').value;if(a&&b&&a!=b)set(t=>t.hsk=[a,b])};
-const asi=l=>{const f=g('tr_ft').value.trim(),a=g('tr_a0').value,b=g('tr_a1').value;if(!f&&!(a&&b))return;const c=sheet(S.tr,my());
- if(!f&&[a,b].some(k=>c.ab[AB.indexOf(k)]+(a==b?2:1)>20))return alert('El tope es 20.');set(t=>{(t.asi=t.asi||{})[l]=f?{f}:{a:[a,b]}})};
-const sv2=()=>{const v=g('tr_p').value;if(v)set(t=>t.sv2=v)},boon=()=>{const v=g('tr_ft').value.trim();if(v)set(t=>t.boon=v)};
+const asi=l=>{const f=g('tr_fl').value||g('tr_ft').value.trim(),a=g('tr_a0').value,b=g('tr_a1').value;if(f&&(a||b))return alert('Elige los dos puntos o la dote, no ambos.');if(!f&&!(a&&b))return;const c=sheet(S.tr,my());
+ if(!f){if([a,b].some(k=>c.ab[AB.indexOf(k)]+(a==b?2:1)>20))return alert('El tope es 20.');return set(t=>{(t.asi=t.asi||{})[l]={a:[a,b]}})}
+ const F=findF(f),x=g('tr_fs').value,k=featStat(f,x);if(F&&!k)return alert(F.es+': elige el +1 entre '+F.st.map(q=>ABN[AB.indexOf(q)]).join(', ')+'.');
+ if(k&&c.ab[AB.indexOf(k)]>=20)return alert('El tope es 20.');set(t=>{(t.asi=t.asi||{})[l]=k?{f,s:k}:{f}})};
+const fab=l=>{const v=g('tr_p').value;if(v)set(t=>t.asi[l].s=v)},bab=()=>{const v=g('tr_p').value;if(v)set(t=>t.boonS=v)};
+const sv2=()=>{const v=g('tr_p').value;if(v)set(t=>t.sv2=v)},boon=()=>{const v=g('tr_ft').value.trim(),x=g('tr_fs').value;if(v)set(t=>{t.boon=v;if(x)t.boonS=x;else delete t.boonS})};
 const dmg=d=>set(t=>{const m=sheet(t,my()).hp;t.cur=Math.max(0,Math.min(m,(t.cur==null?m:t.cur)+d))});
 const use=(n,m)=>set(t=>{t.use=t.use||{};t.use[n]=Math.min(m,(t.use[n]||0)+1)}),rest=()=>set(t=>{t.use={};delete t.cur});
 const eq=v=>{S.tr={...S.tr,eq:v};touch()};
@@ -215,10 +231,46 @@ function setDex(i,v){const n=pls()[i];D.dex=D.dex||{};D.dex[n]=Math.max(0,Math.f
 function setMode(v){D.lvm=v;sv();dm()}
 function hito(id){const py=pById(id),m=py.m.filter(n=>D.players[n]);if(!m.length||!confirm('¿Subir 1 nivel de entrenador a todos los de «'+py.name+'»?'))return;
  D.tl=D.tl||{};m.forEach(n=>D.tl[n]=Math.min(20,dmLv(n)+1));PMSG=m.map(n=>esc(n)+': entrenador Nv. '+D.tl[n]).join('<br>');sv();dm()}
+/* ---------- el DM corrige fichas: viaja en jugadores.json (te) y el jugador la aplica una vez ---------- */
+const DMF=['or','path','og','b','sk','sp','hsk','asi','sv2','boon','boonS'];
+let DMED=null,DMW=null;
+const dmBase=n=>{const t=DE[n]&&DE[n].tr,o=(D.tre||{})[n];if(!t||!t.b)return null;return o&&o.ts>(t.dts||0)?{...t,...o.f}:t};
+const clone=x=>JSON.parse(JSON.stringify(x));
+function applyDm(te){const t=S.tr;if(!te||!te.f||!t||!t.b||!(te.ts>(t.dts||0)))return;const c=clone(t);DMF.forEach(k=>{if(te.f[k]===undefined)delete c[k];else c[k]=te.f[k]});c.dts=te.ts;S.tr=c;touch()}
+function dmEdit(i){const n=pls()[i];if(DMED===n){DMED=DMW=null}else{const b=dmBase(n);if(!b)return alert('Aún no hay ficha de '+n+' en la nube. Que abra la web con su nombre y la guarde.');DMED=n;DMW=clone(b);if(!DMW.or&&orOf(DMW))DMW.or=orOf(DMW)}dm()}
+function dmSet(k,v,l,j){const w=DMW;if(!w)return;
+ if(k=='or'){if(v!=w.or){w.or=v;w.og={};if(w.path=='par')w.path=''}}
+ else if(k=='path'){if(v!=w.path){w.path=v;delete w.hsk}}
+ else if(k=='b')w.b[l]=Math.max(1,Math.min(20,+v||10));
+ else if(k=='sk'){w.sk=w.sk||[];w.sk[l]=v}
+ else if(k=='sp'){w.sp=w.sp||{};if(v)w.sp[l]=v;else delete w.sp[l]}
+ else if(k=='boonS'){if(v)w.boonS=v;else delete w.boonS}
+ else if(k=='boon'){if(v.trim())w.boon=v.trim();else delete w.boon}
+ else{w.asi=w.asi||{};const x=w.asi[l]||{};
+  if(k=='feat'){const f=v.trim(),q=featStat(f,x.s);if(f)w.asi[l]=q?{f,s:q}:{f};else delete w.asi[l]}
+  else if(k=='fs'){if(x.f){if(v)x.s=v;else delete x.s;w.asi[l]=x}}
+  else if(k=='pt'){const a=x.a?x.a.slice():['',''];a[j]=v;if(a[0]||a[1])w.asi[l]={a};else delete w.asi[l]}
+  else delete w.asi[l]}
+ dm()}
+function dmSave(){const w=DMW,n=DMED;if(!w)return;
+ for(const l in w.asi||{}){const x=w.asi[l];if(x.a&&!(x.a[0]&&x.a[1]))return alert('Nivel '+l+': elige los dos puntos o déjalo vacío.')}
+ const f={};DMF.forEach(k=>{if(w[k]!==undefined)f[k]=w[k]});(D.tre=D.tre||{})[n]={ts:Date.now(),f};DMED=DMW=null;sv();dm();alert('Ficha de '+n+' guardada. Le llegará cuando abra o recargue la web (espera a que se publique).')}
+function dmForm(i,n){const w=DMW,L=dmLv(n),c=sheet(w,L),on=(k,x)=>`onchange="TRN.dmSet('${k}',this.value${x||''})"`;
+ const s=(opts,v,ph,h)=>`<select ${h}><option value="">${ph}</option>${opts.map(o=>`<option value="${o[0]}" ${o[0]==v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+ const abo=AB.map((a,k)=>[a,ABN[k]]),sko=SKS.map(x=>[x[0],x[1]]);
+ return `<div class="tft" style="margin-top:8px"><b>Ficha de ${esc(n)}</b> <small>(Nv. ${L})</small>
+ <p><small>Origen</small><br>${s(orOpts(),w.or,'Sin origen (se lo pide)',on('or'))}</p>
+ ${L>=2?`<p><small>Senda</small><br>${s(pathOpts(),w.path,'Sin senda (se la pide)',on('path'))}</p>`:''}
+ <p><small>Características base (sin bonificadores) → total</small><br>${AB.map((a,k)=>`<label style="display:inline-block;margin:2px 6px 2px 0"><small>${ABN[k].slice(0,3)}</small> <input type="number" min="1" max="20" style="width:64px" value="${+w.b[k]||10}" ${on('b',','+k)}> <small>→ ${c.ab[k]}</small></label>`).join('')}</p>
+ <p><small>Habilidades de clase</small><br>${[0,1].map(k=>s(sko,(w.sk||[])[k],'Habilidad '+(k+1),on('sk',','+k))).join(' ')}</p>
+ ${[1,7,18].filter(l=>l<=L).map(l=>`<p><small>Especialización nv. ${l}</small><br>${s(spOpts(),(w.sp||{})[l],'Vacía (se la pide)',on('sp',','+l))}</p>`).join('')}
+ ${[4,8,12,16].filter(l=>l<=L).map(l=>{const x=(w.asi||{})[l]||{};return `<p><small>Mejora nv. ${l}: dos puntos o una dote</small><br>${[0,1].map(j=>s(abo,(x.a||[])[j],'Punto '+(j+1),on('pt',','+l+','+j))).join(' ')}<br>${s(featOpts(),findF(x.f)?findF(x.f).es:'','…o una dote de 5e',on('feat',','+l))}<br><input maxlength="40" placeholder="…u otra dote" value="${esc(x.f||'')}" ${on('feat',','+l)}> ${x.f?s(abOpts(findF(x.f)&&findF(x.f).st),featStat(x.f,x.s),'+1 a…',on('fs',','+l)):''} <button class="b" onclick="TRN.dmSet('clr','',${l})">Vaciar</button></p>`}).join('')}
+ ${L>=19?`<p><small>Don épico</small><br><input maxlength="40" value="${esc(w.boon||'')}" ${on('boon')}> ${s(abOpts(),w.boonS,'+1 a…',on('boonS'))}</p>`:''}
+ <small>Lo que dejes vacío se le vuelve a pedir al jugador. Sus PG, usos y equipo no cambian.</small><br><button class="b" onclick="TRN.dmSave()">Guardar ficha</button> <button class="b red" onclick="TRN.dmEdit(${i})">Cancelar</button></div>`}
 const tlHtml=(i,n)=>{const m=mode(),opts=Array.from({length:20},(_,k)=>k+1),cur=dmLv(n);
  const ctl=m=='dex'?`Entradas en la Pokédex: <input type="number" min="0" style="width:80px" value="${+((D.dex||{})[n])||0}" onchange="TRN.setDex(${i},this.value)"> → Nv. ${cur}`
   :`Nivel de entrenador: <select onchange="TRN.setTl(${i},this.value)">${m=='pk'?`<option value="">Automático (${auto(D.players[n])})</option>`:''}${opts.map(k=>`<option value="${k}" ${m=='pk'?(D.tl&&D.tl[n]==k?'selected':''):cur==k?'selected':''}>${k}</option>`).join('')}</select>`;
- return `<div>${ctl}${DE[n]&&DE[n].tr?` <small>${[OR[orOf(DE[n].tr)],PATHS[DE[n].tr.path]].filter(Boolean).map(x=>x.n).join(' · ')}</small>`:''}${D.txp&&D.txp[n]?` <small>· ${D.txp[n]} XP recibida</small>`:''}</div>`};
+ return `<div>${ctl}${DE[n]&&DE[n].tr?` <small>${[OR[orOf(DE[n].tr)],PATHS[DE[n].tr.path]].filter(Boolean).map(x=>x.n).join(' · ')}</small>`:''}${D.txp&&D.txp[n]?` <small>· ${D.txp[n]} XP recibida</small>`:''} <button class="b" onclick="TRN.dmEdit(${i})">${DMED===n?'Cerrar editor':'Editar ficha'}</button>${DMED===n&&DMW?dmForm(i,n):''}</div>`};
 
 /* ---------- enganches ---------- */
 const st=document.createElement('style');st.textContent=`.tlv{opacity:.75;font-weight:400}.tdot{width:10px;height:10px;border-radius:50%;border:1.5px solid #b3262c;flex:none}.tdot.on{background:#b3262c}.tdot.ex{background:#b3262c;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #b3262c}
@@ -229,5 +281,5 @@ const ent0=ent;ent=function(){ent0();const c=$('#v').firstElementChild;if(c)c.in
 const dm0=dm;dm=function(){dm0();if(!window.dmOk)return;
  const bar=`<div style="display:flex;gap:6px;margin-bottom:8px"><button class="t sel ${DMT=='pl'?'on':''}" onclick="TRN.tab('pl')">Jugadores</button><button class="t sel ${DMT=='py'?'on':''}" onclick="TRN.tab('py')">Parties y XP</button></div>`;
  if(DMT=='py')$('#v').innerHTML=bar+partyHtml();else $('#v').insertAdjacentHTML('afterbegin',bar)};
-return {XPT,auto,my,dmLv,tag,sheet,html,edit,cancel,ok,og,hpAll,hp,sp,hsk,asi,sv2,boon,dmg,use,rest,eq,brief,detail,roll,tab,pNew,pDel,pAdd,pRem,chk,calc,give,setTl,setDex,setMode,hito,tlHtml}
+return {XPT,auto,my,dmLv,tag,sheet,html,edit,cancel,ok,og,hpAll,hp,sp,hsk,asi,sv2,boon,dmg,use,rest,eq,brief,detail,roll,tab,pNew,pDel,pAdd,pRem,chk,calc,give,setTl,setDex,setMode,hito,tlHtml,applyDm,dmEdit,dmSet,dmSave,fab,bab}
 })();

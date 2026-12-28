@@ -878,8 +878,8 @@ async function unseal(n,c,blob){const [a,b]=blob.split('.'),key=await crypto.sub
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Ub(a)},key,Ub(b))))}
 async function buildJ(){const d=rd('p5gd',null),j=[];
  for(const n of pls()){const cd=D.codes[n],old=D.old&&D.old[n];
-  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,tl:window.TRN?TRN.dmLv(n):(D.tl&&D.tl[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};if(old.d)e.d=old.d;j.push(e);continue}
-  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,tl:window.TRN?TRN.dmLv(n):(D.tl&&D.tl[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};
+  if(!cd&&old){const e={p:n,k:old.k,r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,tl:window.TRN?TRN.dmLv(n):(D.tl&&D.tl[n])||0,te:(D.tre&&D.tre[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};if(old.d)e.d=old.d;j.push(e);continue}
+  const e={p:n,k:await hk2(n,cd),r:D.players[n],m:mon(n),e:epOf(n),md:(D.medals&&D.medals[n])||0,tl:window.TRN?TRN.dmLv(n):(D.tl&&D.tl[n])||0,te:(D.tre&&D.tre[n])||0,g:(D.gifts&&D.gifts[n])||[],np:(D.npc&&D.npc[n])?1:0,ng:(D.npg&&D.npg[n])||[]};
   if(d&&d.t&&d.o&&d.r)e.d=await seal(n,cd,{t:d.t,o:d.o,r:d.r});j.push(e)}
  return j}
 async function sync(){
@@ -888,7 +888,7 @@ async function sync(){
   const o=await getJ();if(o.tipo!=='jugadores'||!Array.isArray(o.j))throw new Error('archivo no válido');
   const k=await hk(c.n,c.c),k2=await hk2(c.n,c.c),j=o.j.find(x=>x.k===k2||x.k===k);
   if(!j){say('Nombre o código incorrectos. Si tu DM te cambió el nombre, escribe el nuevo.');return false}
-  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.tl=+j.tl||1;if(window.TRN)S.lvs=Object.fromEntries(o.j.map(x=>[slugOf(x.p),+x.tl||1]));S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;S.mis={ms:Array.isArray(o.ms)?o.ms:[],d:(o.msd&&o.msd[j.p])||{}};msNotify();window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
+  S.player=j.p;S.rb=j.r;S.roster=ovR();S.mdm=j.m==null?3000:j.m;S.ep=+j.e||0;S.earn=earnOf(S,S.ep);S.md=+j.md||0;S.tl=+j.tl||1;if(window.TRN)TRN.applyDm(j.te);if(window.TRN)S.lvs=Object.fromEntries(o.j.map(x=>[slugOf(x.p),+x.tl||1]));S.npc=o.j.filter(x=>x.np&&x.p!==j.p).map(x=>({n:x.p,g:(x.ng||[]).slice(0,40)}));window.jt=o.t;S.mis={ms:Array.isArray(o.ms)?o.ms:[],d:(o.msd&&o.msd[j.p])||{}};msNotify();window.JG=j.g||[];window.JR=j.r||[];S.st=S.st||{};applyAff(window.JR);S.prz=(S.prz||[]).filter(x=>!window.JR.some(r=>r.u==x.id));giftApply(window.JG);if(!S.roster.some(x=>x.u==S.buddy))S.buddy=null;wr('p5d',S);
   if(j.d){try{wr('p5gp',await unseal(c.n,c.c,j.d))}catch(e){}}
   return true
  }catch(e){say('No se pudo conectar: '+e.message);return false}}
@@ -1189,7 +1189,7 @@ function dbkp(){
  else if(!window.dmBooting){window.dmBooting=1;dmBoot().catch(()=>{}).finally(()=>{dmReady=true;window.dmBooting=0;if(dmDirty){dmDirty=false;sv()}dmRefresh()})}
  $('#dbr').onclick=()=>{const L=rd('p5dbak',[]);if(!L.length){setDs('No hay copias anteriores en este dispositivo.');return}const b=L[0];if(!confirm('¿Recuperar la copia de este dispositivo guardada el '+new Date(b.t).toLocaleString('es-ES')+'? Sustituye a los datos actuales.'))return;try{D=JSON.parse(b.D);D.codes=D.codes||{};D.money=D.money||{};sv();dm();setDs('Copia recuperada y publicada.')}catch(e){setDs('⚠ No se pudo recuperar la copia.')}};
  $('#dld').onclick=async()=>{try{if(await dmPull(true)){if(cur=='dm')dm();setDs('☁ Datos cargados de la nube.')}else setDs('Todavía no hay copia en la nube (dm.json) en '+gd().o+'/'+gd().r+'. Prueba «Reconstruir desde jugadores.json».')}catch(e){setDs('⚠ '+(/operation|decrypt/i.test(e.message)?'no se pudieron descifrar los datos de la nube (¿se guardaron con otra contraseña?)':e.message))}};
- setSt(window.gst||'');
+ setSt(typeof window.gst=='string'?window.gst:'');
  const tkSave=()=>{const f=(a,b,c)=>({t:$(a)?$(a).value.trim():'',o:$(b)?$(b).value.trim():'',r:$(c)?$(c).value.trim():''});wr('p5gh',f('#gt','#go_','#gr_'));wr('p5gd',f('#dt','#dto','#dtr'))};
  ['gt','go_','gr_','dt','dto','dtr'].forEach(id=>{const e=$('#'+id);if(e)e.oninput=tkSave});
  $('#gsv').onclick=async()=>{tkSave();const ok=gh()&&gh().t===$('#gt').value.trim();if(!ok&&$('#gt').value.trim()){setSt('⚠ Este navegador no deja guardar datos (modo privado, bloqueo de cookies o de datos del sitio). El token no se puede guardar aquí.');return}setSt('Guardado.');cfgDM()};
@@ -1255,8 +1255,8 @@ async function dmRebuild(){if(pls().length&&!confirm('Ya hay entrenadores en est
  try{const o=await getJ();if(!o||!Array.isArray(o.j)||!o.j.length){setDs('⚠ jugadores.json no tiene entrenadores.');return}
   const nd={players:{},codes:{},money:{},ep:{},old:{},ts:Date.now()};
   o.j.forEach(x=>{nd.players[x.p]=x.r||[];nd.money[x.p]=x.m==null?3000:x.m;if(x.e)nd.ep[x.p]=x.e;nd.old[x.p]={k:x.k,d:x.d};if(x.md){nd.medals=nd.medals||{};nd.medals[x.p]=x.md}if(x.g&&x.g.length){nd.gifts=nd.gifts||{};nd.gifts[x.p]=x.g}if(x.np){nd.npc=nd.npc||{};nd.npc[x.p]=1;nd.npg=nd.npg||{};nd.npg[x.p]=x.ng||[]}});
-  o.j.forEach(x=>{if(x.tl){nd.tl=nd.tl||{};nd.tl[x.p]=x.tl}});nd.parties=D.parties||[];if(D.lvm)nd.lvm=D.lvm;if(D.dex)nd.dex=D.dex;nd.txp=D.txp;if(!nd.txp)delete nd.txp;nd.ms=Array.isArray(o.ms)?o.ms:[];nd.msd=o.msd||{};dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
-function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.msd)delete D.msd[n];if(D.npg)delete D.npg[n];if(D.tl)delete D.tl[n];if(D.dex)delete D.dex[n];if(D.txp)delete D.txp[n];(D.parties||[]).forEach(p=>p.m=p.m.filter(x=>x!==n));sv();dm()}
+  o.j.forEach(x=>{if(x.tl){nd.tl=nd.tl||{};nd.tl[x.p]=x.tl}});nd.parties=D.parties||[];if(D.lvm)nd.lvm=D.lvm;if(D.dex)nd.dex=D.dex;if(D.tre)nd.tre=D.tre;nd.txp=D.txp;if(!nd.txp)delete nd.txp;nd.ms=Array.isArray(o.ms)?o.ms:[];nd.msd=o.msd||{};dmBak();D=nd;sv();dm();setDs('Reconstruido desde jugadores.json: '+o.j.length+' entrenadores. Los códigos de siempre siguen funcionando.')}catch(e){setDs('⚠ '+e.message)}}
+function dpl(i){const n=pls()[i];if(!confirm('¿Seguro que quieres borrar a '+n+' y todos sus Pokémon?'))return;delete D.codes[n];delete D.money[n];if(D.ep)delete D.ep[n];if(D.old)delete D.old[n];delete D.players[n];if(D.medals)delete D.medals[n];if(D.gifts)delete D.gifts[n];if(D.npc)delete D.npc[n];if(D.pgot)delete D.pgot[n];if(D.usv)delete D.usv[n];if(D.msd)delete D.msd[n];if(D.npg)delete D.npg[n];if(D.tl)delete D.tl[n];if(D.dex)delete D.dex[n];if(D.txp)delete D.txp[n];if(D.tre)delete D.tre[n];(D.parties||[]).forEach(p=>p.m=p.m.filter(x=>x!==n));sv();dm()}
 function drm(i,k){const n=pls()[i];D.players[n].splice(k,1);dbs(n).sel=-1;sv();dm()}
 function dad(i){
  const n=pls()[i],o=g('o_'+i),m=g('a_'+i).value.trim().toLowerCase().replace('#','').match(/^(\d{1,4})([a-z]{1,3}\d?)?$/);
@@ -1879,5 +1879,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script><script src="datos.js?v=9"></script><script src="entrenador.js?v=5"></script>
+</script><script src="datos.js?v=9"></script><script src="entrenador.js?v=7"></script>
 </body></html>
