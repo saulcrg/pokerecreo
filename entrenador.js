@@ -210,11 +210,14 @@ function stats(m,p,d,st){const M=P5E.m[m],x=DX[m],L=lv(p),mods=(Array.isArray(M[
  let atk=0,dm=0,tm=0,stab=types.includes(M[1])?pb:0;
  if(owner&&ol>=2){if(owner.path=='ace'){atk=1;dm=1}if(owner.path=='typ'){const n=types.filter(k=>Object.values(owner.sp||{}).includes(k)).length;if(n){tm=Math.min(2,n);if(types.includes(M[1])||ol>=15)stab=pb+tm;if(ol>=5)atk+=2}}}
  const die=x?x[0][tier(L)]:'',e=EXTRA[m],bonus=!x?0:x[2]?(x[1]?mv:0):e=='L'?L+stab+dm:e=='S'?mv+pb+tm+dm:e?mv+e+stab+dm:(x[1]?mv:0)+stab+dm;
- return {x,die,bonus,atk:mv+pb+atk,dc:8+pb+mv}}
+ /* desglose para que se vea qué suma cada cosa */
+ const uMv=!!x&&(x[2]?!!x[1]:e=='S'||(!e&&!!x[1])||typeof e=='number'),uSt=!x||x[2]?0:e=='S'?pb+tm:stab,parts=[];
+ if(die){if(uMv)parts.push('MOVE '+sg(mv));if(uSt)parts.push('STAB '+sg(uSt));if(e=='L')parts.push('nivel +'+L);if(typeof e=='number')parts.push('movimiento +'+e);if(dm&&!x[2])parts.push('As +'+dm)}
+ return {x,die,bonus,parts:parts.join(' · '),atk:mv+pb+atk,dc:8+pb+mv}}
 function brief(m,p,d,st){const s=stats(m,p,d,st);return s.die?` <small><b>${s.die}${s.bonus?sg(s.bonus):''}</b></small>`:''}
 function detail(m,p,d,st){const s=stats(m,p,d,st),x=s.x,M=P5E.m[m];
  const info=x?(x[3]?`Ataque ${sg(s.atk)}`:x[4]&&x[4].length?`Salvación ${[].concat(x[4]).map(a=>ABN[AB.indexOf(a)]||a).join('/')} CD ${s.dc}`:''):'';
- const dmg=s.die?`${x[2]?'Curación':'Daño'} ${s.die}${s.bonus?sg(s.bonus):''}`:'';
+ const dmg=s.die?`${x[2]?'Curación':'Daño'} <b>${s.die}${s.bonus?sg(s.bonus):''}</b>${s.parts?' ('+s.parts+')':''}`:'';
  return info||dmg?`<div class="troll"><small>${[info,dmg].filter(Boolean).join(' · ')}</small><button class="b" onclick="TRN.roll('${m}',this,${s.atk},${x[3]?1:0},'${s.die}',${s.bonus})">🎲 Tirar</button><div></div></div>`:''}
 function roll(m,btn,atk,isAtk,die,bonus){const r=n=>1+Math.floor(Math.random()*n),o=[];
  let crit=false;if(isAtk){const d=r(20);crit=d==20;o.push(`Ataque: ${d}${sg(atk)} = <b>${d+atk}</b>${d==20?' ¡crítico!':d==1?' (pifia)':''}`)}
