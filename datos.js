@@ -205,6 +205,7 @@ function dabs(p,d,f){const x=p.x||{},ids=d.ab.map(a=>a[0]),set=(x.dab||[]).filte
 /* estadísticas actuales según las reglas de subida de nivel de poke5e */
 function dstats(p,d,own){const D5=effD(p,own===undefined?ownOf(p):own),old=!!(D5.orig&&D5.orig.retro),/* ya evolucionado: ficha actual, sin puntos de evolución; solo las mejoras de niveles anteriores */o=old?d:D5.orig||d,L=lv(p),ml=o.ml||1,aml=D5.orig&&(old?D5.orig.ml:D5.orig.aml)||ml,die=+String(d.hd).replace(/\D/g,'')||6;
  const at=o.at.map((n,i)=>{let v=n;Object.values(D5.as||{}).forEach(a=>v+=(a.a||[])[i]||0);return v+((D5.ev||[])[i]||0)+((D5.ad||[])[i]||0)});
+ if(window.TRN){const t=TRN.tmIdx(V&&V.di!=null?pls()[V.di]:null);if(t>=0)at[t]++}
  const con=at[2],base=mod(o.con!=null?o.con:o.at[2]),rolls=[],pend=[];
  for(let l=ml+1;l<=L;l++){const r=(D5.rl||{})[l];if(r)rolls.push(r);else pend.push(l)}
  const hp=o.hp+rolls.reduce((a,r)=>a+Math.max(1,r+mod(con)),0)+(mod(con)-base)*ml+(old?0:D5.eh||0)+(D5.hpa||0);
