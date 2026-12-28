@@ -222,11 +222,14 @@ function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
  return `<div class="card"><b>Subida de nivel</b>${h||(isDM?'<p><small>No hay nada pendiente. Sube el nivel con «⬆ Nv»; el jugador recibirá el aviso cuando publiques.</small></p>':'')}
  <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}${isDM&&D5.orig&&D5.orig.retro?'<button class="b" onclick="PKF.retroUndo()">Se capturó ya evolucionado</button>':''}</div>`}
 const movBtn='<button class="b" onclick="PKF.moves(1)">🔁 Cambiar movimientos</button>';
-const dndKnown=(d,f)=>(f.dm||d.mv.start||[]).filter(m=>P5E.m[m]).slice(0,4);
+/* sin elección guardada: los iniciales y, si quedan huecos, los últimos aprendidos por nivel */
+const dndKnown=(d,f,p)=>{if(f.dm)return f.dm.filter(m=>P5E.m[m]).slice(0,4);
+ const k=[...new Set((d.mv.start||[]).filter(m=>P5E.m[m]))].slice(0,4),L=p?lv(p):1;
+ Object.keys(d.mv).filter(q=>q.startsWith('level')&&+q.slice(5)<=L).sort((a,b)=>+b.slice(5)-+a.slice(5)).forEach(q=>d.mv[q].forEach(m=>{if(k.length<4&&P5E.m[m]&&!k.includes(m))k.push(m)}));return k};
 const keptProf=(p,d,q)=>[...new Set([...(xd(p).orig&&!xd(p).orig.retro?chain(slugOfK(key(p))).flatMap(n=>(P5E.s[n]||{})[q]||[]):[]),...d[q]])];
 function dnd(p,k,f){
  const d=dnd5(k);if(!d)return '<div class="card">poke5e no tiene datos de esta forma.</div>';
- const L=lv(p),st=dstats(p,d),known=dndKnown(d,f),feats=Object.values(st.D5.as||{}).map(a=>a.f).filter(Boolean),
+ const L=lv(p),st=dstats(p,d),known=dndKnown(d,f,p),feats=Object.values(st.D5.as||{}).map(a=>a.f).filter(Boolean),
   abn=dabs(p,d,f).map(id=>{const a=P5E.a[id]||[id,''],h=(d.ab.find(x=>x[0]==id)||[])[1];return `<details class="mv" style="display:block;border-radius:14px;padding:6px 10px"><summary>${esc(a[0])}${h?' <small>(oculta)</small>':''}</summary><small>${esc(a[1])}</small></details>`}).join('');
  const todo=st.pend.length||st.asi.length||st.ep,panel=levelPanel(p,d,st);
  st.tk=(FK[k]&&FK[k].t)||((PKD.s[k]||{}).t)||[];st.dmi=V&&V.di!=null?V.di:null;
@@ -234,7 +237,7 @@ function dnd(p,k,f){
  ${st.pend.length?`<p><small>⚠ Faltan ${st.pend.length} tirada(s) de vida.</small></p>`:''}
  <p><small>${window.TRN?'XP '+Math.max(p.xp||0,TRN.XPT[L-1])+(L<20?' / '+TRN.XPT[L]:'')+' · ':''}SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
  <div class="six">${st.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${mod(n)>=0?'+':''}${mod(n)}</small></div>`).join('')}</div>
- <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
+ <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${window.TRN&&TRN.pkNotes?TRN.pkNotes(st.tk,V&&V.di!=null?V.di:null):''}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
  ${FK[k]?`<p><small>Vulnerable: ${d.vul}<br>Resiste: ${d.res}${d.inm?'<br>Inmune: '+d.inm:''}${d.se?'<br>Sentidos: '+d.se:''}</small></p>`:''}
  <p><b>Habilidad</b></p>${abn}
  <p><b>Movimientos</b></p>${known.map(m=>dndCard(m,p,d,st)).join('')||'<small>Sin movimientos.</small>'}${known.length<4?`<p><small>Huecos libres: ${4-known.length}. Elige más en «Cambiar movimientos».</small></p>`:''}<br>${movBtn}${regMark()}</div>${todo&&V.di==null?'':panel}`}
@@ -242,7 +245,7 @@ function dnd(p,k,f){
 const regMark=()=>`<div style="text-align:center;margin-top:12px"><span style="display:inline-block;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 14px;line-height:0"><img src="${REGION}" alt="Marca de región" title="Marca de región" width="24" height="23" style="background:none"></span></div>`;
 /* ---- cambiar movimientos ---- */
 function movePanel(p,k,f){const dmView=V.di!=null;let list,cur;
- if(V.mode){const d=dnd5(k);if(!d)return '';cur=dndKnown(d,f);
+ if(V.mode){const d=dnd5(k);if(!d)return '';cur=dndKnown(d,f,p);
   const ids=dmView?Object.values(d.mv).flat():dndLearn(d,lv(p));
   list=[...new Set([...cur,...ids])].filter(m=>P5E.m[m]).map(m=>[m,P5E.m[m][0]])}
  else{cur=movesOf(k,f);
@@ -348,7 +351,7 @@ function evolve(p,num,form){
  const f=sheet(p,'',null),x=p.x=p.x||{},D5=x.d=x.d||{},had=dabs(p,d,f);
  if(!D5.orig||D5.orig.retro){const aml=D5.orig&&D5.orig.ml;if(aml){delete D5.ev;D5.ep=D5.n=D5.eh=0;D5.evs=Date.now()}D5.orig={hp:d.hp,con:d.at[2],ml:d.ml,at:d.at.slice(),...(aml?{aml}:{})}}
  D5.ep=(D5.ep||0)+pts;D5.n=(D5.n||0)+1;D5.eh=(D5.eh||0)+2*lv(p);
- if(!x.dm){x.dm=dndKnown(d,f);x.tdm=x.tdm||0}
+ if(!x.dm){x.dm=dndKnown(d,f,p);x.tdm=x.tdm||0}
  /* la habilidad que pierde se cambia por una de la forma evolucionada */
  const nids=nd.ab.map(a=>a[0]),out=[];
  had.forEach(id=>{if(nids.includes(id))return out.push(id);const hid=(d.ab.find(a=>a[0]==id)||[])[1],l=nd.ab.filter(a=>!!a[1]==!!hid);if(l.length)out.push(l[(f.slot-1)%l.length][0])});
