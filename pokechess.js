@@ -241,7 +241,7 @@ function think(list,level,lw,lb,o,cb){
  catch(e){setTimeout(()=>cb(E.best(list,level,lw,lb,o)),50)}}
 
 /* ---------- aspecto ---------- */
-const GLY={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},CLS={p:'Peón',n:'Caballo',b:'Alfil',r:'Torre',q:'Reina',k:'Rey'};
+const GLY={p:'P',n:'C',b:'A',r:'T',q:'D',k:'R'},CLS={p:'Peón',n:'Caballo',b:'Alfil',r:'Torre',q:'Reina',k:'Rey'};
 const RAR=['Inicial','Rara','Épica','Mítica','Legendaria'],RCOL=['#6e6e6e','#2f6fd0','#8e44ad','#c08a00','#d01818'];
 const rarName=s=>SP[s][3]<0?'Evolución':RAR[SP[s][3]],rarCol=s=>RCOL[Math.max(0,SP[s][3])];
 /* estrellas como las de los encargos */
@@ -361,7 +361,7 @@ async function bpClaim(i){const[t,v]=BPR[i];if(!bpOn()||bpGot(i)||bpData().pts<(
  if(inView()&&g('pchome'))home()}
 function bpCard(){if(!bpOn())return '';const b=bpData(),lvl=Math.min(BPR.length,Math.floor(b.pts/BP.step)),d=Math.ceil((BP.to-Date.now())/864e5);
  return `<div class="card pcbp"><b>Pase · ${BP.name}</b><br><small>Nv. ${lvl}/${BPR.length} · ${d} días · hoy ${b.day===today()?b.dp:0}/${BP.cap} pts</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
- <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" data-bp="${i}" ${rd?'':'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?icon(v,1.1):coin()}</span><span>${t==='p'?SP[v][1]:v+' monedas'}</span><b>${got?'✔':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div></div>`}
+ <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" data-bp="${i}" ${rd?'':'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?icon(v,1.1):coin()}</span><span>${t==='p'?SP[v][1]:v+' monedas'}</span><b>${got?'✓':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div></div>`}
 
 /* ---------- inicio y subpestañas ---------- */
 const coin=()=>`<img class="pccoin" alt="monedas" src="${ITM}amulet-coin.png" onerror="this.onerror=null;this.src='${ITM}relic-gold.png'">`;
@@ -373,7 +373,7 @@ const pending=()=>Object.values(LIVE).filter(x=>x&&x.st!=='end'&&(x.w===me()||x.
 function menu(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;if(TAB===0)shop();else if(TAB===2)gacha();else home();if(S.player&&!READY&&!ERR)connect()}
 function home(){const k=myLineup().k[0],n=pending();
  g('gg').innerHTML=`<div id="pchome">${tabs()}${money()}<div class="pchero" role="img" aria-label="Tu rey: ${SP[k][1]}">${icon(k,6)}</div>
- <div class="pchm"><button class="b pcplay" id="pcjug">Jugar${n?`<i>${n}</i>`:''}</button><button class="b" id="pcq">Equipo</button></div>${xmasOn()?`<div class="pcrow"><button class="b red" id="pcxgo">🎄 Pack de Navidad</button></div>`:''}${bpCard()}</div>`;
+ <div class="pchm"><button class="b pcplay" id="pcjug">Jugar${n?`<i>${n}</i>`:''}</button><button class="b" id="pcq">Equipo</button></div>${xmasOn()?`<div class="pcrow"><button class="b red" id="pcxgo"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png"> Pack de Navidad</button></div>`:''}${bpCard()}</div>`;
  g('gg').querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>bpClaim(+b.dataset.bp));
  {const t=g('gg').querySelector('.pctr'),r=t&&(t.querySelector('.rd')||t.querySelector('button:not(.ok)'));if(r)t.scrollLeft=r.offsetLeft-t.offsetLeft-4}
  g('pcjug').onclick=modes;if(g('pcxgo'))g('pcxgo').onclick=()=>tab(0);g('pcq').onclick=()=>{SLOT=null;team()}}
@@ -395,7 +395,7 @@ const XFROM=new Date(2026,11,25).getTime(),XTO=new Date(2027,0,1).getTime(),XPRI
 const xmasOn=()=>{const n=Date.now();return n>=XFROM&&n<XTO&&!stats().xmas&&!(S.claims||{}).xmas};
 const xmasDays=()=>Math.ceil((XTO-Date.now())/864e5);
 function xmasCard(din){if(!xmasOn())return '';const d=xmasDays();
- return `<div class="card pcxm"><h3>🎄 Pack de Navidad</h3><div class="sp">${icon('regice',3.4)}</div><b>Regice, rey legendario</b> ${stars('regice')}<br><small>${SP.regice[5]} Cuesta ${cost(SP.regice[6])}.</small><div style="margin:4px 0;font-weight:bold">+ ${XCOINS} ${coin()}</div><div class="pcrow"><button class="b" id="pcxmas" ${din<XPRICE?'disabled style="opacity:.5"':''}>Comprar por ${XPRICE}P</button></div><small>Uno por jugador · ${d>1?'quedan '+d+' días':'último día'}</small></div>`}
+ return `<div class="card pcxm"><h3><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png"> Pack de Navidad</h3><div class="sp">${icon('regice',3.4)}</div><b>Regice, rey legendario</b> ${stars('regice')}<br><small>${SP.regice[5]} Cuesta ${cost(SP.regice[6])}.</small><div style="margin:4px 0;font-weight:bold">+ ${XCOINS} ${coin()}</div><div class="pcrow"><button class="b" id="pcxmas" ${din<XPRICE?'disabled style="opacity:.5"':''}>Comprar por ${XPRICE}P</button></div><small>Uno por jugador · ${d>1?'quedan '+d+' días':'último día'}</small></div>`}
 async function buyXmas(){if(!xmasOn()||dinero()<XPRICE||!confirm('¿Comprar el Pack de Navidad por '+XPRICE+'P?'))return;
  if(await claimOnce('xmas',()=>{if(!xmasOn()||dinero()<XPRICE)return false;addEarn(-XPRICE);const p=stats();p.xmas=1;p.ce+=XCOINS;p.own.regice=1}))SHOPM='¡Regice se une a tu equipo! +'+XCOINS+' monedas.';
  if(inView()&&g('pcxmas'))shop()}
@@ -482,7 +482,7 @@ function campMap(focus){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;
  box.innerHTML=`<div id="pccamp"><div class="pcrow" style="justify-content:space-between;align-items:center"><button class="b" id="pcm">Volver</button>${money()}</div>
  <div class="pcchap"><b>Capítulo 1</b> · La senda del aprendiz<small>${done} de ${CAMP.length} superados</small></div>
  <div class="pcmap" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/></svg>
- ${CAMP.map((n,i)=>{const d=beaten(n.id),o=open_(i);return `<button class="pcnd ${n.boss?'boss':''} ${d?'done':o?'next':'lock'}" data-n="${i}" style="left:${pos[i][0]}%;top:${pos[i][1]}px" aria-label="${n.t} ${n.n}${d?', superado':o?'':', bloqueado'}"><span class="o">${face(n,n.boss?86:66)}${d?'<i class="ok">✔</i>':o?'<i class="new">¡Nuevo!</i>':'<i class="lk">🔒</i>'}</span><span class="nm"><b>${i+1}</b> ${o?n.n:'???'}</span>${eStars(n.st)}</button>`}).join('')}
+ ${CAMP.map((n,i)=>{const d=beaten(n.id),o=open_(i);return `<button class="pcnd ${n.boss?'boss':''} ${d?'done':o?'next':'lock'}" data-n="${i}" style="left:${pos[i][0]}%;top:${pos[i][1]}px" aria-label="${n.t} ${n.n}${d?', superado':o?'':', bloqueado'}"><span class="o">${face(n,n.boss?86:66)}${d?'<i class="ok">✓</i>':o?'<i class="new">¡Nuevo!</i>':'<i class="lk"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/card-key.png"></i>'}</span><span class="nm"><b>${i+1}</b> ${o?n.n:'???'}</span>${eStars(n.st)}</button>`}).join('')}
  </div></div><div id="pcov"></div>`;
  g('pcm').onclick=modes;
  box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>sheet(+b.dataset.n));
@@ -564,7 +564,7 @@ function board(){if(!inView())return;const c=ctx();if(!c)return menu();
  const lastm=at?H.log[at-1]:null,last=lastm?lastm.mvs.flatMap(p=>[p[0],p[p.length-1]]).concat(lastm.fx):[];
  let h='';for(let i=0;i<64;i++){const sq=c.flip?63-i:i,p=shown[sq],mine=p&&(c.side===0?p.c>0:p.c===c.side),t=p&&SP[p.s][2];
   const cl=['pcq',((sq%8)+(sq>>3))%2?'dk':'',last.includes(sq)?'lm':'',SEL===sq||PICK.includes(sq)&&ABIL!==null?'sel':'',ck===sq?'ck':'',marks[sq]||''].join(' ');
-  h+=`<button class="${cl}" data-sq="${sq}" aria-label="${p?CLS[t]+' '+SP[p.s][1]:'casilla'}">${p?`<span class="pd ${mine?'':'op'}"></span><span class="pi ${mine?'':'op'}">${icon(p.s,z)}</span><em>${GLY[t]}</em>${p.f?'<u>🧊</u>':V.frz===sq?'<u>❄️</u>':V.prt===sq?'<u>🛡️</u>':''}`:''}</button>`}
+  h+=`<button class="${cl}" data-sq="${sq}" aria-label="${p?CLS[t]+' '+SP[p.s][1]:'casilla'}">${p?`<span class="pd ${mine?'':'op'}"></span><span class="pi ${mine?'':'op'}">${icon(p.s,z)}</span><em>${GLY[t]}</em>${p.f?'<u><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png"></u>':V.frz===sq?'<u><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png"></u>':V.prt===sq?'<u><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/rocky-helmet.png"></u>':''}`:''}</button>`}
  const myC=c.side||1,names=c.side===0?{1:'Rojo','-1':'Azul'}:{[c.side]:'Tú',[-c.side]:c.rival};
  let msg;
  if(x&&x.st==='inv')msg='Esperando a que '+esc(c.rival)+' acepte…';
@@ -578,13 +578,13 @@ function board(){if(!inView())return;const c=ctx();if(!c)return menu();
  const N=!x&&G.camp?node(G.camp):null,say=!N?'':over?(over.win>0?N.say[2]:over.win<0?N.say[1]:''):total<5?N.say[0]:'';
  g('gg').innerHTML=`<div class="card">${N?`<div class="pcwho">${face(N,48)}<span><small>${N.t}</small> <b>${N.n}</b></span>${say?`<span class="pcsay">${say}</span>`:''}</div>`:`<b>${c.rival?'Contra '+esc(c.rival):'Dos jugadores'}</b>`}<div id="pcst">${msg}</div><div class="pchi" id="pchi">${hi||'<small style="margin:auto">Aquí aparecerán las jugadas</small>'}</div>${energyRow(V,-myC,names[-myC])}<div class="pcwr"><div class="pcrk">${[0,1,2,3,4,5,6,7].map(i=>`<span>${c.flip?i+1:8-i}</span>`).join('')}</div><div id="pcb">${h}</div><div class="pcfl">${[0,1,2,3,4,5,6,7].map(i=>`<span>${'abcdefgh'[c.flip?7-i:i]}</span>`).join('')}</div></div>${energyRow(V,myC,names[myC])}
  <div class="pcinf" id="pcinf"></div>
- ${view?`<div class="pcrow"><button class="b" id="pcpr" ${at<1?'disabled':''}>◀</button><button class="b" id="pcnx">▶</button><button class="b" id="pcnow">Volver a la partida</button></div>`:!over&&!(x&&x.st==='inv')?`<div class="pcrow">${ABIL!==null?'<button class="b red" id="pcab">Cancelar habilidad</button>':`${turnMine&&acts.includes('T:'+SEL)?'<button class="b" id="pcth">🔥 Descongelar (gasta turno)</button>':''}<button class="b" id="pcab" ${can?'':'disabled style="opacity:.45"'}>${K[5].split(':')[0]} (${cost(K[6])})</button>`}</div>`:''}
+ ${view?`<div class="pcrow"><button class="b" id="pcpr" ${at<1?'disabled':''}>◀︎</button><button class="b" id="pcnx">▶︎</button><button class="b" id="pcnow">Volver a la partida</button></div>`:!over&&!(x&&x.st==='inv')?`<div class="pcrow">${ABIL!==null?'<button class="b red" id="pcab">Cancelar habilidad</button>':`${turnMine&&acts.includes('T:'+SEL)?'<button class="b" id="pcth"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/charcoal.png"> Descongelar (gasta turno)</button>':''}<button class="b" id="pcab" ${can?'':'disabled style="opacity:.45"'}>${K[5].split(':')[0]} (${cost(K[6])})</button>`}</div>`:''}
  <div class="pcrow">${N&&over?`${over.win<=0?'<button class="b" id="pcre">Reintentar</button>':''}`:''}<button class="b" id="pcm">${N?'Volver al mapa':'Menú PokeChess'}</button>${!over&&c.side!==0&&!(x&&x.st==='inv')?'<button class="b red" id="pcx">Rendirse</button>':''}${x&&x.st==='inv'?'<button class="b red" id="pcx">Cancelar reto</button>':''}${!x&&!N&&!over&&!view&&c.moves.length?'<button class="b" id="pcu">Deshacer</button>':''}</div></div>`;
  const hb=g('pchi'),on=hb.querySelector('.on');if(on)hb.scrollLeft=Math.max(0,on.offsetLeft-hb.offsetLeft-hb.clientWidth+on.offsetWidth+4);
  /* la ficha se explica debajo del tablero, sin taparlo */
  const tip=sq=>{const e=g('pcinf'),p=sq==null?null:shown[sq];if(!p){e.innerHTML='<span>Toca una pieza para ver qué hace.'+(V.sh[1]||V.sh[-1]?'<br>Escudo activo: el rey y sus vecinas están protegidos.':'')+'</span>';return}
   let extra='';if(p.s==='zoroark')extra=p.z?' Ahora se mueve como '+SP[p.z][1]+'.':' Aún no ha capturado nada.';if(p.s==='salazzle')extra=' Este turno: '+(V.n[p.c]%2?'alfil':'torre')+'.';
-  if(V.frz===sq)extra+=' ❄️ No puede moverse este turno.';if(p.f)extra+=' 🧊 Congelada: hay que gastar un turno en descongelarla.';if(V.prt===sq)extra+=' 🛡️ No se puede capturar este turno.';
+  if(V.frz===sq)extra+=' <img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png"> No puede moverse este turno.';if(p.f)extra+=' <img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png"> Congelada: hay que gastar un turno en descongelarla.';if(V.prt===sq)extra+=' <img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/rocky-helmet.png"> No se puede capturar este turno.';
   e.innerHTML=`<span><b>${SP[p.s][1]} · ${CLS[SP[p.s][2]]}</b><br>${SP[p.s][5]}${SP[p.s][6]?' Cuesta '+cost(SP[p.s][6])+'.':''}${extra}</span>`};
  tip(INFO);
  g('pcb').onpointerover=ev=>{if(ev.pointerType!=='mouse')return;const q=ev.target.closest('.pcq');if(q&&shown[+q.dataset.sq])tip(+q.dataset.sq)};
@@ -650,7 +650,7 @@ function challenge(name){const k=slugOf(name),m=me();if(mine().some(([,x])=>x.st
  FB.set(r,data).then(()=>{LIVE[r.key]=LIVE[r.key]||data;CUR=r.key;board()}).catch(()=>alert('No se pudo enviar el reto.'))}
 function online(){const el=g('pcon');if(!el)return;
  if(!S.player){el.innerHTML='<small>Entra con tu nombre y código para jugar en directo.</small>';return}
- if(ERR){el.innerHTML=`<small>⚠ ${ERR}</small><div class="pcrow"><button class="b" id="pcrt">Reintentar</button></div>`;g('pcrt').onclick=()=>{ERR='';el.innerHTML='<small>Conectando…</small>';if(FB)location.reload();else connect()};return}
+ if(ERR){el.innerHTML=`<small>Aviso: ${ERR}</small><div class="pcrow"><button class="b" id="pcrt">Reintentar</button></div>`;g('pcrt').onclick=()=>{ERR='';el.innerHTML='<small>Conectando…</small>';if(FB)location.reload();else connect()};return}
  if(!READY){connect();return}
  const m=me(),list=mine().sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)),fr=(so().fr||[]).filter(f=>!npcOf(slugOf(f)));
  let h=list.map(([id,x])=>{const rv=esc(x.w===m?x.bn:x.wn),side=x.w===m?1:-1;

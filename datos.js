@@ -153,7 +153,7 @@ function videojuego(p,k,f){const S=spOf(k),st=statsOf(k,f),ab=abil(k,f),id=Strin
  <p><small>IVs</small></p><div class="six">${f.iv.map((n,i)=>`<div>${SN[i]}<b>${n}</b></div>`).join('')}</div>
  <p><small>EVs</small></p><div class="six">${f.ev.map((n,i)=>`<div>${SN[i]}<b>${n}</b></div>`).join('')}</div>
  ${FK[k]&&S.sig?'<p><b>Movimientos característicos</b></p>'+S.sig.map(s=>mvRow({n:s[0],t:s[1],s:s[2]})+`<small>${esc(s[3])}</small>`).join(''):''}
- <hr>${w?`<small>No se puede exportar. ${w}</small>`:`<button class="b" onclick="PKF.export()">⬇ Exportar .pk9</button><br><small>Para Escarlata/Púrpura. Hace falta PKHeX y una consola modificada; editar partidas puede acabar en baneo online y HOME puede rechazarlo.</small>`}${regMark()}</div>`}
+ <hr>${w?`<small>No se puede exportar. ${w}</small>`:`<button class="b" onclick="PKF.export()"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/data-card-01.png"> Exportar .pk9</button><br><small>Para Escarlata/Púrpura. Hace falta PKHeX y una consola modificada; editar partidas puede acabar en baneo online y HOME puede rechazarlo.</small>`}${regMark()}</div>`}
 
 const SKN={acrobatics:'Acrobacias','animal-handling':'Trato con animales',arcana:'Arcanos',athletics:'Atletismo',deception:'Engaño',history:'Historia',insight:'Perspicacia',intimidation:'Intimidación',investigation:'Investigación',medicine:'Medicina',nature:'Naturaleza',perception:'Percepción',performance:'Interpretación',persuasion:'Persuasión',religion:'Religión','sleight-of-hand':'Juego de manos',stealth:'Sigilo',survival:'Supervivencia'};
 const AT={str:'FUE',dex:'DES',con:'CON',int:'INT',wis:'SAB',cha:'CAR'},SPD={walking:'a pie',flying:'volando',swimming:'nadando',climbing:'trepando',burrowing:'excavando',hover:'flotando',hovering:'flotando'};
@@ -215,13 +215,13 @@ const sixIn=(id,v=[0,0,0,0,0,0])=>`<div class="six">${Object.values(AT).map((n,i
 const sixOut=id=>[0,1,2,3,4,5].map(i=>Math.round(+g(id+i).value||0));
 function levelPanel(p,d,st){const D5=st.D5,isDM=V.di!=null;let h='';
  if(st.ep)h+=`<p><b>Evolución:</b> ${st.ep} puntos por repartir (máx. 4 por característica, tope 20).</p>${sixIn('l_ev')}<button class="b" onclick="PKF.evoPts()">Repartir</button>`;
- if(st.pend.length)h+=`<p><b>Vida pendiente:</b> ${st.pend.length} nivel(es) sin tirar (d${st.die}).</p><button class="b" onclick="PKF.roll(0)">🎲 Tirar nivel ${st.pend[0]}</button>${st.pend.length>1?'<button class="b" onclick="PKF.roll(1)">Tirar todos</button>':''}${isDM?`<div class="row"><input id="l_hp" type="number" min="1" max="${st.die}" placeholder="O pon el resultado" style="width:60%"><button class="b" onclick="PKF.roll(2)">Anotar</button></div>`:''}`;
+ if(st.pend.length)h+=`<p><b>Vida pendiente:</b> ${st.pend.length} nivel(es) sin tirar (d${st.die}).</p><button class="b" onclick="PKF.roll(0)"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/coin-case.png"> Tirar nivel ${st.pend[0]}</button>${st.pend.length>1?'<button class="b" onclick="PKF.roll(1)">Tirar todos</button>':''}${isDM?`<div class="row"><input id="l_hp" type="number" min="1" max="${st.die}" placeholder="O pon el resultado" style="width:60%"><button class="b" onclick="PKF.roll(2)">Anotar</button></div>`:''}`;
  if(st.asi.length){const l=st.asi[0];h+=`<p><b>Mejora de nivel ${l}:</b> ${st.pts} puntos (tope ${l==20?((d.sr||0)>=15?30:22):20}).</p>${sixIn('l_as')}<input id="l_ft" placeholder="Dote (opcional, gasta 2 puntos)" maxlength="40"><button class="b" onclick="PKF.asi(${l})">Aplicar mejora</button>`}
  const hist=[...Object.entries(D5.rl||{}).map(([l,r])=>`Nv. ${l}: vida ${r}`),...Object.entries(D5.as||{}).map(([l,a])=>`Mejora ${l}: ${a.a.map((n,i)=>n?'+'+n+' '+Object.values(AT)[i]:'').filter(Boolean).join(', ')}${a.f?' · dote '+esc(a.f):''}`)];
  if(!h&&!isDM&&!hist.length)return '';
- return `<div class="card"><b>Subida de nivel</b>${h||(isDM?'<p><small>No hay nada pendiente. Sube el nivel con «⬆ Nv»; el jugador recibirá el aviso cuando publiques.</small></p>':'')}
+ return `<div class="card"><b>Subida de nivel</b>${h||(isDM?'<p><small>No hay nada pendiente. Sube el nivel con «Nv +»; el jugador recibirá el aviso cuando publiques.</small></p>':'')}
  <p id="l_msg" style="color:#c33"></p>${hist.length?`<details><summary>Historial</summary><small>${hist.join('<br>')}</small></details>`:''}${isDM&&hist.length?'<button class="b red" onclick="PKF.undoLv()">Borrar progreso de nivel</button>':''}${isDM&&D5.orig&&D5.orig.retro?'<button class="b" onclick="PKF.retroUndo()">Se capturó ya evolucionado</button>':''}</div>`}
-const movBtn='<button class="b" onclick="PKF.moves(1)">🔁 Cambiar movimientos</button>';
+const movBtn='<button class="b" onclick="PKF.moves(1)"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/up-grade.png"> Cambiar movimientos</button>';
 /* sin elección guardada: los iniciales y, si quedan huecos, los últimos aprendidos por nivel */
 const dndKnown=(d,f,p)=>{if(f.dm)return f.dm.filter(m=>P5E.m[m]).slice(0,4);
  const k=[...new Set((d.mv.start||[]).filter(m=>P5E.m[m]))].slice(0,4),L=p?lv(p):1;
@@ -234,7 +234,7 @@ function dnd(p,k,f){
  const todo=st.pend.length||st.asi.length||st.ep,panel=levelPanel(p,d,st);
  st.tk=(FK[k]&&FK[k].t)||((PKD.s[k]||{}).t)||[];st.dmi=V&&V.di!=null?V.di:null;
  return `${todo&&V.di==null?panel:''}<div class="card"><div class="six" style="grid-template-columns:repeat(4,1fr)"><div>CA<b>${d.ac}</b></div><div>PG máx.<b>${st.hp}</b></div><div>Dado golpe<b>${d.hd}</b></div><div>Compet.<b>+${st.prof}</b></div></div>
- ${st.pend.length?`<p><small>⚠ Faltan ${st.pend.length} tirada(s) de vida.</small></p>`:''}
+ ${st.pend.length?`<p><small>Aviso: faltan ${st.pend.length} tirada(s) de vida.</small></p>`:''}
  <p><small>${window.TRN?'XP '+Math.max(p.xp||0,TRN.XPT[L-1])+(L<20?' / '+TRN.XPT[L]:'')+' · ':''}SR ${d.sr} · ${d.sp.map(s=>s[1]+' pies '+(SPD[s[0]]||s[0])).join(', ')}</small></p>
  <div class="six">${st.at.map((n,i)=>`<div>${Object.values(AT)[i]}<b>${n}</b><small>${mod(n)>=0?'+':''}${mod(n)}</small></div>`).join('')}</div>
  <p><small>Salvaciones:</small> ${keptProf(p,d,'sv').map(a=>AT[a]||a).join(', ')||'—'}<br><small>Habilidades de 5e:</small> ${keptProf(p,d,'sk').map(a=>SKN[a]||a).join(', ')||'—'}${window.TRN&&TRN.pkNotes?TRN.pkNotes(st.tk,V&&V.di!=null?V.di:null):''}${feats.length?'<br><small>Dotes:</small> '+feats.map(esc).join(', '):''}</p>
@@ -336,7 +336,7 @@ async function hidden(){const e=ui();V=null;document.body.style.overflow='hidden
 function hidDraw(){const e=ui(),top=e.scrollTop;HD=[];let h='';
  pls().forEach(n=>{let rows='';D.players[n].forEach(p=>{const i=hidInfo(p);if(!i)return;const j=HD.push({n,u:p.u})-1,
   names=[i.dh.length?'DND: '+i.dh.map(id=>(P5E.a[id]||[id])[0]).join(', '):'',i.vh?'Juego: '+i.vh:''].filter(Boolean).join(' · ');
-  rows+=`<div class="row" style="border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}${i.has?' · ✨ la tiene':''}<br>${esc(names)}</small></span><button class="b${i.has?' red':''}" onclick="PKF.hidSet(${j})">${i.has?'Quitar':'Dar'}</button></div>`});
+  rows+=`<div class="row" style="border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1"><b>${esc(p.k||nm(p))}</b> <small>Nv. ${lv(p)}${i.has?' · <img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/star-piece.png"> la tiene':''}<br>${esc(names)}</small></span><button class="b${i.has?' red':''}" onclick="PKF.hidSet(${j})">${i.has?'Quitar':'Dar'}</button></div>`});
   if(rows)h+=`<p><b>${esc(n)}</b></p>${rows}`});
  e.innerHTML=`<div class="w"><div class="card"><b>Habilidad oculta</b><p><small>Al terminar, publica para que les llegue a los jugadores.</small></p>${h||'<p>Ningún Pokémon de los entrenadores tiene habilidad oculta.</p>'}<button class="b" onclick="PKF.close()">Cerrar</button></div></div>`;e.scrollTop=top}
 function hidSet(j){const t=HD[j],p=(D.players[t.n]||[]).find(q=>q.u==t.u);if(!p)return;const i=hidInfo(p),had=i.d?dabs(p,i.d,sheet(p,'',null)):[],x=p.x=p.x||{};
@@ -374,8 +374,8 @@ function draw(){
  e.innerHTML=`<div class="w"><div class="hd" style="background:linear-gradient(160deg,${c},${c2})"><div class="r"><button class="b" onclick="PKF.close()">✕</button><b>${esc(p.k||nm(p))}</b><span>Nv. ${V.mode?lv(p):f.lv}</span><span class="tag">ES</span><span style="font-size:22px">${f.sh?'★':'☆'}</span></div><div class="art">${art(p,k,f.sh)}</div></div>
  <div class="card"><div class="row"><span>N.º ${String(p.i).padStart(4,'0')} · ${esc(nm(p))} ${gi(p)}</span><span>${S.t.map(tb).join('')}</span></div></div>
  ${V.edit?editor(p,k,f):V.mc?movePanel(p,k,f):`<div class="lgt" id="pkm"><button class="${V.mode?'':'on'}" onclick="PKF.mode(0)">Videojuego</button><button class="${V.mode?'on':''}" onclick="PKF.mode(1)">DND</button></div>
- ${V.di!=null?'<button class="b" onclick="PKF.edit(1)">✏ Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${seguro(()=>V.mode?dnd(p,k,f):videojuego(p,k,f))}`}
- </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶</button></div>`;
+ ${V.di!=null?'<button class="b" onclick="PKF.edit(1)"><img class="ie" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/letter.png"> Editar ficha</button><small> Publica después para que lo reciba el jugador.</small>':''}${seguro(()=>V.mode?dnd(p,k,f):videojuego(p,k,f))}`}
+ </div><div class="nav"><button class="b" ${V.i?'':'disabled'} onclick="PKF.step(-1)">◀︎ Anterior</button><button class="b" onclick="PKF.close()">Cerrar</button><button class="b" ${V.i<V.list.length-1?'':'disabled'} onclick="PKF.step(1)">Siguiente ▶︎</button></div>`;
  e.scrollTop=top}
 /* el DM ve los movimientos que haya cambiado el jugador */
 async function peerMoves(owner){try{const c=rd('p5gd',null)||gp();if(!c||!c.t)return;
