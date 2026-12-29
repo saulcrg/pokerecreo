@@ -421,8 +421,8 @@ const BANNERS=[{id:'mewtwo',name:'Mewtwo<br>Contraataca',feat:'mewtwo',art:'geng
  1:['pidgey','farfetchd','dodrio'],2:['aerodactyl','skarmory','staraptor'],3:['honchkrow'],4:['articuno','zapdos','moltres']}];
 const any=l=>l[Math.random()*l.length|0];
 /* el ave grande del banner permanente cambia cada pocos segundos */
-let BIRD=0;
-setInterval(()=>{const b=document.querySelector('.pcban.av');if(!b||document.hidden)return;const bn=BANNERS.find(x=>x.perm),id=bn.feats[++BIRD%3],im=b.querySelector('.mw');
+let BIRD=0,PLIST=null;
+setInterval(()=>{const b=document.querySelector('.pcban.av:not(.pxperm)');if(!b||document.hidden)return;const bn=BANNERS.find(x=>x.perm),id=bn.feats[++BIRD%3],im=b.querySelector('.mw');
  im.style.opacity=0;setTimeout(()=>{im.onerror=()=>{im.onerror=null;im.src=PA+SP[id][0]+'.png'};im.src=PA+'versions/generation-v/black-white/animated/'+SP[id][0]+'.gif';im.alt=SP[id][1];b.querySelector('.nm span').textContent=SP[id][1];im.style.opacity=1},260)},3500);
 function roll(bn){const x=Math.random();if(x<.72)return any(bn[1]);if(x<.97)return any(bn[2]);if(x<.99)return any(bn[3]);return any(bn[4])}
 function pull(i,times){const p=stats(),cost=PRICE*times;if(coins()<cost)return;p.cs+=cost;LAST_PULL=[];
@@ -431,6 +431,7 @@ function pull(i,times){const p=stats(),cost=PRICE*times;if(coins()<cost)return;p
  if(times===10&&got.every(s=>SP[s][3]<2))got[Math.random()*10|0]=any(BANNERS[i][2]);
  for(const s of got){const dup=!!p.own[s];if(dup)p.ce+=DUP;else p.own[s]=1;LAST_PULL.push({s,dup})}
  touch('pokechess');gacha()}
+const prizes=bn=>`<div class="card">${[4,3,2,1].map(n=>bn[n].map(s=>`<div class="lgr" style="cursor:default"><span class="lgi">${icon(s)}</span><span class="lgx"><b style="color:${rarCol(s)}">${SP[s][1]}</b><small>${stars(s)} ${CLS[SP[s][2]]}${has(s)?' · ✓ Tuya':''}<br>${SP[s][5]}</small></span><b>${String(Math.round([0,72,25,2,1][n]/bn[n].length*100)/100).replace('.',',')} %</b></div>`).join('')).join('')}</div>`;
 function gacha(){if(!inView())return;const L=LAST_PULL;
  let res='';
  if(L&&L.length===1){const{s,dup}=L[0];res=`<div class="pcfo" style="border-color:${rarCol(s)}"><div class="pcic" style="height:56px">${icon(s,1.6)}</div>${info(s)}<br><b>${dup?'Repetida: +'+DUP+' '+coin():'¡Nueva!'}</b></div>`}
@@ -440,9 +441,10 @@ function gacha(){if(!inView())return;const L=LAST_PULL;
   :`<div class="pcban"><h3>${bn.name}</h3><span class="tg">★ Banner de evento</span><img class="mw" alt="${SP[bn.feat][1]}" ${gif(bn.feat)}><div class="nm">${SP[bn.feat][1]}<small>${stars(bn.feat)}</small></div><div class="fr">${bn.art.map(s=>icon(s,1.3)).join('')}</div></div>`;
  g('gg').innerHTML=`${tabs()}${money()}${BANNERS.map((bn,i)=>{const all=bn[1].concat(bn[2],bn[3],bn[4]);return `${art(bn)}
  <div class="pcrow"><button class="b" data-p1="${i}" ${coins()<PRICE?'disabled style="opacity:.5"':''}>Tirar ×1 · ${PRICE} ${coin()}</button><button class="b" data-p10="${i}" ${coins()<PRICE*10?'disabled style="opacity:.5"':''}>Tirar ×10 · ${PRICE*10} ${coin()}</button></div>
- <div style="text-align:center"><small>Rara 72 % · Épica 25 % · Mítica 2 % · Legendaria 1 % (${bn.perm?'Articuno, Zapdos o Moltres':SP[bn.feat][1]}).<br>La tirada ×10 asegura al menos una Épica o mejor.<br>Repetida: +${DUP} ${coin()} · Tienes ${all.filter(has).length} de ${all.length}.</small></div>`}).join('')}<div id="pcres10">${res}</div>`;
+ <div style="text-align:center"><small>Rara 72 % · Épica 25 % · Mítica 2 % · Legendaria 1 % (${bn.perm?'Articuno, Zapdos o Moltres':SP[bn.feat][1]}).<br>La tirada ×10 asegura al menos una Épica o mejor.<br>Repetida: +${DUP} ${coin()} · Tienes ${all.filter(has).length} de ${all.length}.</small></div><div class="pcrow"><button class="b" data-pl="${i}">Premios ${PLIST===i?'▴':'▾'}</button></div>${PLIST===i?prizes(bn):''}`}).join('')}<div id="pcres10">${res}</div>`;
  g('gg').querySelectorAll('[data-p1]').forEach(b=>b.onclick=()=>pull(+b.dataset.p1,1));
  g('gg').querySelectorAll('[data-p10]').forEach(b=>b.onclick=()=>pull(+b.dataset.p10,10));
+ g('gg').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pl;PLIST=PLIST===i?null:i;LAST_PULL=null;gacha()});
  if(res)g('pcres10').scrollIntoView({block:'nearest'})}
 function collection(){if(!inView())return;const ids=Object.keys(SP).filter(s=>SP[s][3]>=0);
  g('gg').innerHTML=`<div class="card"><b>Colección</b><br><small>Toca una ficha para ver qué hace.</small><div id="pcfo">${FOCUS?`<div class="pcfo" style="border-color:${rarCol(FOCUS)}">${info(FOCUS)}${has(FOCUS)?'':'<br><small>Aún no la tienes.</small>'}</div>`:''}</div>
