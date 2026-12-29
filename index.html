@@ -1121,7 +1121,7 @@ function merge3(B,o){const mine=(S.ts||0)>=(o.ts||0);let ch=false;
  return ch}
 function merge(o){let ch=false;
  if(o.pc){const l=S.pc,b=S._base&&S._base.pc;S.pc=pcMerge(o.pc,S.pc);
-  if(l&&b){const cs=(+l.cs||0)+(+o.pc.cs||0)-(+b.cs||0);if(cs>S.pc.cs)S.pc.cs=cs}}/* gastos hechos en dos dispositivos: se suman */S.xm=xmMerge(o.xm,S.xm);S.claims=Object.assign({},o.claims||{},S.claims||{});
+  if(l&&b){const sum=(T,L,R,B,k)=>{const x=+L[k]||0,y=+R[k]||0;if(x!==y){const v=x+y-(+B[k]||0);if(v>(T[k]||0))T[k]=v}};sum(S.pc,l,o.pc,b,'cs');sum(S.pc,l,o.pc,b,'ce');if(l.ex&&o.pc.ex){sum(S.pc.ex,l.ex,o.pc.ex,b.ex||{},'fe');sum(S.pc.ex,l.ex,o.pc.ex,b.ex||{},'fs')}}}/* monedas y fragmentos ganados o gastados en dos dispositivos: se suman */S.xm=xmMerge(o.xm,S.xm);S.claims=Object.assign({},o.claims||{},S.claims||{});
  {const c=Object.assign({},S.cnt||{});for(const k in o.cnt||{})c[k]=Math.max(c[k]||0,o.cnt[k]);S.cnt=c}
  {const e0=S.earn,ol=o.led||(o.earn?{_:{v:+o.earn,t:1}}:{});S.led=S.led||{};for(const k in ol)if(!S.led[k]||(ol[k].t||0)>(S.led[k].t||0))S.led[k]=ol[k];S.earn=earnOf(S,S.ep);if(S.earn!==e0)ch=true}
  if(S._pend&&(o.wids||[]).includes(S._pend.wid)){S._base=S._pend.o;S._pend=null}
