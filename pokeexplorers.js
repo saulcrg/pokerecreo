@@ -644,9 +644,11 @@ const owners=x=>x.n===2?[x.w,x.b]:[x.w,x.b,x.c||x.w];
 const slots=x=>owners(x).map((k,i)=>jparse(x['t'+i]));
 const full=x=>slots(x).every(m=>m&&H[m.k]);
 const games=()=>Object.entries(net().LIVE||{}).filter(([,x])=>x&&x.g==='ex'&&x.co&&who(x).includes(me()));
+/* sin empezar: invitación, o marcada como empezada sin el Pokémon de alguien (aceptada con una versión antigua) */
+const waitingIn=x=>x.st==='inv'||(x.st==='play'&&!full(x));
 const stateOf=x=>full(x)?coReplay(slots(x),x.z,x.seed|0,mvl(x)):null;
 const joined=(x,k)=>owners(x).every((o,i)=>o!==k||!!x['t'+i]);
-const myTurn=x=>{if(x.st==='inv')return !joined(x,me());if(x.st!=='play')return false;const st=stateOf(x),o=owners(x);return !!st&&!st.over&&ready(st).some(i=>o[i]===me())};
+const myTurn=x=>{if(waitingIn(x))return !joined(x,me());if(x.st!=='play')return false;const st=stateOf(x),o=owners(x);return !!st&&!st.over&&ready(st).some(i=>o[i]===me())};
 const pvPending=()=>games().filter(([,x])=>myTurn(x)).length;
 const zoneOpen=()=>{const e=ex(),n=Z.findIndex((z,i)=>!e.clr[i]);return n<0?Z.length-1:n};
 /* premios: cada jugador cobra los suyos una sola vez */
@@ -658,7 +660,7 @@ function settle(id,x){const p=pc(),e=ex(),key='x'+id;if(p.done.includes(key)||!f
  save()}
 function pvChanged(){if(!me()||!window.PCNet)return;
  for(const[id,x]of games()){
-  if(x.st==='end')settle(id,x);
+  if(x.st==='end'&&full(x))settle(id,x);
   const age=Date.now()-(x.ts||0);if((x.st==='end'&&age>3*864e5)||(x.st!=='end'&&age>2*864e5))net().FB.remove(ref(id)).catch(()=>{})}
  if(!inView()||TAB!==1)return;
  if(VIEW==='pvp'||VIEW==='battle'||VIEW==='home')draw()}
@@ -670,8 +672,8 @@ function lobby(){const n=net(),e=ex();
  if(n.ERR)return h+`<div class="card"><small>Aviso: ${n.ERR}</small></div>`+back();
  if(!n.READY){window.PCNet.connect();return h+'<div class="card"><small>Conectando…</small></div>'+back()}
  const list=games().sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
- if(list.length)h+=`<div class="card"><b>Tus expediciones</b>${list.map(([id,x])=>{const lab=x.st==='inv'?(joined(x,me())?'Esperando compañeros':'Te han invitado'):x.st==='end'?(x.win==='w'?'Completada':'Fallida'):myTurn(x)?'Te toca':'Esperando';
-  return `<div class="pcrow" style="justify-content:space-between;align-items:center"><span><b>${Z[x.z]?Z[x.z].n:''}</b> <small>con ${who(x).filter(k=>k!==me()).map(k=>nameOf(x,k)).join(' y ')} · ${lab}</small></span>${x.st==='inv'&&!joined(x,me())?`<span><button class="b" onclick="PokeExp.accept('${id}')">Unirme</button> <button class="b red" onclick="PokeExp.reject('${id}')">Rechazar</button></span>`:`<button class="b" onclick="PokeExp.openB('${id}')">${x.st==='end'?'Ver':'Abrir'}</button>`}</div>`}).join('')}</div>`;
+ if(list.length)h+=`<div class="card"><b>Tus expediciones</b>${list.map(([id,x])=>{const lab=waitingIn(x)?(joined(x,me())?'Esperando compañeros':'Te han invitado'):x.st==='end'?(x.win==='w'?'Completada':'Fallida'):myTurn(x)?'Te toca':'Esperando';
+  return `<div class="pcrow" style="justify-content:space-between;align-items:center"><span><b>${Z[x.z]?Z[x.z].n:''}</b> <small>con ${who(x).filter(k=>k!==me()).map(k=>nameOf(x,k)).join(' y ')} · ${lab}</small></span>${waitingIn(x)&&!joined(x,me())?`<span><button class="b" onclick="PokeExp.accept('${id}')">Unirme</button> <button class="b red" onclick="PokeExp.reject('${id}')">Rechazar</button></span>`:`<button class="b" onclick="PokeExp.openB('${id}')">${x.st==='end'?'Ver':'Abrir'}</button>`}</div>`}).join('')}</div>`;
  const fr=(so().fr||[]).filter(f=>!npcOf(slugOf(f)));CO_FR=fr;PICKF=PICKF.filter(f=>fr.includes(f)).slice(0,CN-1);
  const top=zoneOpen();if(CZ===null||CZ>top)CZ=top;
  const mine_=e.team.slice(0,CN===3&&PICKF.length<2?2:1),bt=Z[CZ].boss[2],seen=e.seen[Z[CZ].boss[0]];
@@ -688,9 +690,9 @@ function challenge(){const n=net();if(!PICKF.length||!n.FB||!n.READY)return;cons
  const data={g:'ex',co:1,r:2,n:CN,z:CZ,seed:rnd(2147483647),w:me(),wn:S.player,b:slugOf(PICKF[0]),bn:PICKF[0],from:me(),st:'inv',m:'',ts:Date.now(),t0:JSON.stringify(snap(e.team[0]))};
  if(PICKF[1]){data.c=slugOf(PICKF[1]);data.cn=PICKF[1]}if(two)data.t2=JSON.stringify(snap(e.team[1]));
  n.FB.set(r,data).then(()=>{n.LIVE[r.key]=n.LIVE[r.key]||data;PICKF=[];openB(r.key)}).catch(()=>alert('No se pudo enviar la invitación.'))}
-function accept(id){const x=(net().LIVE||{})[id];if(!x||x.st!=='inv'||joined(x,me()))return;
+function accept(id){const x=(net().LIVE||{})[id];if(!x||!waitingIn(x)||joined(x,me()))return;
  const mine_=JSON.stringify(snap(ex().team[0])),slot=owners(x).indexOf(me());
- net().FB.runTransaction(ref(id),y=>{if(!y)return y;if(y.st!=='inv'||y['t'+slot])return;y['t'+slot]=mine_;y.ts=Date.now();if(owners(y).every((o,i)=>y['t'+i]))y.st='play';return y}).then(()=>openB(id)).catch(()=>alert('No se pudo aceptar la invitación.'))}
+ net().FB.runTransaction(ref(id),y=>{if(!y)return y;if(y.st==='end'||y['t'+slot])return;y['t'+slot]=mine_;y.ts=Date.now();y.st=owners(y).every((o,i)=>y['t'+i])?'play':'inv';return y}).then(()=>openB(id)).catch(()=>alert('No se pudo aceptar la invitación.'))}
 const reject=id=>net().FB.remove(ref(id)).then(()=>{delete net().LIVE[id];BID=null;VIEW='pvp';draw()}).catch(()=>alert('No se pudo enviar. Revisa la conexión.'));
 function openB(id){BID=id;SEL=-1;PEND=null;SHOWN={id,n:((net().LIVE[id]||{}).m||'').split(' ').filter(Boolean).length};VIEW='battle';TAB=1;draw()}
 /* huecos que puedo mover ahora: los míos y, si alguien lleva rato sin jugar, los suyos */
@@ -702,11 +704,11 @@ function pvSel(i){SEL=i;PEND=null;draw()}
 function aim(kind){const x=(net().LIVE||{})[BID];if(!x||x.st!=='play')return;const st=stateOf(x);if(!st||!canMove(x,st).includes(SEL))return;PEND=kind;
  if(kind==='s'&&H[st.al[SEL].k][5]==='heal')return move('s',0);
  const foes=up(st.en);if(foes.length===1)return move(kind,foes[0]);draw()}
-function surrender(){const x=(net().LIVE||{})[BID];if(!x)return;if(x.st==='inv'){if(confirm('¿Cancelar la expedición?'))reject(BID);return}
+function surrender(){const x=(net().LIVE||{})[BID];if(!x)return;if(waitingIn(x)){if(confirm('¿Cancelar la expedición?'))reject(BID);return}
  if(x.st==='play'&&confirm('¿Abandonar? Termina la expedición para todo el grupo.'))net().FB.runTransaction(ref(BID),y=>{if(!y)return y;if(y.st!=='play')return;y.st='end';y.win='b';y.why='abandono';y.ts=Date.now();return y}).catch(()=>alert('No se pudo enviar. Revisa la conexión.'))}
 function battle(){const x=(net().LIVE||{})[BID];if(!x||!x.co){VIEW='pvp';return lobby()}
- const Zn=Z[x.z],foot=`<div class="pcrow"><button class="b" onclick="PokeExp.view('pvp')">Volver</button>${x.st!=='end'?`<button class="b red" onclick="PokeExp.surrender()">${x.st==='inv'?'Cancelar':'Abandonar'}</button>`:''}</div>`;
- if(x.st==='inv')return `<div class="card"><b>${Zn.n} · ${x.n} contra ${x.n}</b>${who(x).map(k=>`<div><small>${nameOf(x,k)}: ${joined(x,k)?'preparado':'pendiente'}</small></div>`).join('')}${!joined(x,me())?`<div class="pcrow"><button class="b" onclick="PokeExp.accept('${BID}')">Unirme</button></div>`:''}</div>${foot}`;
+ const Zn=Z[x.z],foot=`<div class="pcrow"><button class="b" onclick="PokeExp.view('pvp')">Volver</button>${x.st!=='end'?`<button class="b red" onclick="PokeExp.surrender()">${waitingIn(x)?'Cancelar':'Abandonar'}</button>`:''}</div>`;
+ if(waitingIn(x))return `<div class="card"><b>${Zn.n} · ${x.n} contra ${x.n}</b>${who(x).map(k=>`<div><small>${nameOf(x,k)}: ${joined(x,k)?'preparado':'pendiente'}</small></div>`).join('')}<small>Si alguien sigue pendiente después de aceptar, que recargue la página y vuelva a unirse.</small>${!joined(x,me())?`<div class="pcrow"><button class="b" onclick="PokeExp.accept('${BID}')">Unirme</button></div>`:''}</div>${foot}`;
  const st=stateOf(x);if(!st)return `<div class="card"><small>No se puede leer esta expedición. Actualiza la página.</small></div>${foot}`;
  const o=owners(x),over=x.st==='end',can=over||st.over?[]:canMove(x,st);
  if(can.length&&!can.includes(SEL)){SEL=can[0];PEND=null}
