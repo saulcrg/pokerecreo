@@ -22,10 +22,11 @@ const H={
  raikou:[243,'Raikou','electric',4,'Trueno','stun'],entei:[244,'Entei','fire',4,'Fuego sagrado','hit'],suicune:[245,'Suicune','water',4,'Manto aurora','heal'],
  mew:[151,'Mew','psychic',4,'Poder oculto','drain'],
  sprigatito:[906,'Sprigatito','grass',1,'Follaje','drain'],fuecoco:[909,'Fuecoco','fire',1,'Ascuas','hit'],quaxly:[912,'Quaxly','water',1,'Hidrochorro','stun'],
+ chienpao:[1002,'Chien-Pao','ice',4,'Calamidad','hit'],
  hatterene:[858,'Hatterene','psychic',2,'Psicocorte','heal'],ceruledge:[937,'Ceruledge','ghost',3,'Espada lamento','drain'],rayquaza:[384,'Rayquaza negro','dragon',4,'Ascenso draco','hit']};
 /* Horizontes: se desbloquean cuando empieza su banner */
 const HZ=new Date(2027,0,28).getTime(),NEWK=['sprigatito','fuecoco','quaxly','hatterene','ceruledge','rayquaza'],SHINY={rayquaza:1};
-const avail=k=>!NEWK.includes(k)||Date.now()>=HZ;
+const avail=k=>k!=='chienpao'&&(!NEWK.includes(k)||Date.now()>=HZ);
 /* habilidad pasiva de cada Pokémon: [nombre, efecto] */
 const PSV={charmander:['Mar llamas','+40 % de daño con menos de un tercio de PS'],squirtle:['Caparazón','Recibe un 15 % menos de daño'],bulbasaur:['Espesura','Se cura un 5 % de PS cada turno'],
  pikachu:['Electricidad estática','Al recibir un golpe puede aturdir al rival (20 %, jefes 10 %)'],geodude:['Robustez','Una vez por expedición aguanta con 1 PS un golpe mortal'],machop:['Agallas','+30 % de daño con menos de la mitad de PS'],
@@ -35,6 +36,7 @@ const PSV={charmander:['Mar llamas','+40 % de daño con menos de un tercio de PS
  greninja:['Mutatipo','Nunca es poco eficaz y hace un 10 % más'],decidueye:['Francotirador','Sus críticos hacen x2,2 en vez de x1,6'],mimikyu:['Disfraz','Anula el primer golpe que recibe en cada combate'],
  raikou:['Presión','El rival le hace un 15 % menos de daño'],entei:['Llama sagrada','Sus ataques queman: el rival pierde un 5 % de PS por turno (jefes 3 %)'],suicune:['Velo aurora','Todo el equipo recibe un 10 % menos de daño'],mew:['Adaptable','Sus ataques muy eficaces hacen x1,9'],
  sprigatito:['Instinto felino','+12 % de golpe crítico'],fuecoco:['Tragón','Al derrotar a un rival recupera un 25 % de PS'],quaxly:['Buen ritmo','+6 % de daño por cada turno del combate (máx. +30 %)'],
+ chienpao:['Espada de la ruina','Sus ataques hacen un 25 % más'],
  hatterene:['Espejo mágico','Ignora la tormenta de arena, el maleficio y el cuerpo llama'],ceruledge:['Filo hambriento','Recupera el 20 % del daño que hace'],rayquaza:['Corriente delta','Nunca recibe ataques muy eficaces y hace un 15 % más']};
 const teamHas=(r,k)=>r.team.some(m=>m.k===k&&hpOf(r,m)>0);
 const hic=(k,z=1,c='',st='')=>SHINY[k]?`<img class="${c}" alt="" src="${PA}shiny/${H[k][0]}.png" style="width:${46*z}px;height:${34*z}px;object-fit:contain;image-rendering:pixelated;${st}">`:ic(H[k][0],z,c,st);
@@ -113,7 +115,9 @@ const tchip=t=>`<span class="pxty" style="background:${TY[t][1]}">${TY[t][0]}</s
 const stars=r=>eStars(r+2);
 const tier=k=>Math.min(MAXT,ex().own[k]||1),lvMul=k=>1+.1*(tier(k)-1);
 const save=()=>{if(S.pc&&S.pc.ex)S.pc.ex.ts=Date.now();touch()};
-function earn(n){const p=pc(),e=ex();if(e.day!==today()){e.day=today();e.dc=0}n=Math.max(0,Math.min(n,DAYCOINS-(e.dc||0)));e.dc=(e.dc||0)+n;p.ce+=n;return n}
+/* pasado el tope diario, lo que sobra se convierte en unos pocos fragmentos */
+let SPARE=0;
+function earn(n,r){const p=pc(),e=ex();if(e.day!==today()){e.day=today();e.dc=0}const k=Math.max(0,Math.min(n,DAYCOINS-(e.dc||0)));e.dc=(e.dc||0)+k;p.ce+=k;SPARE=n>k?addFr(r,Math.min(3,Math.ceil((n-k)/15))):0;return k}
 const leftToday=()=>{const e=ex();return DAYCOINS-(e.day===today()?e.dc||0:0)};
 
 /* ---------- artefactos ---------- */
@@ -132,13 +136,13 @@ const BP={id:'exbp1',name:'Mewtwo Contraataca',to:new Date(2027,1,1).getTime(),s
 const BPR=[['m',40],['m',30],['m',40],['m',30],['a',2],['m',50],['m',50],['m',50],['m',50],['p','mimikyu'],['m',60],['m',70],['m',60],['m',70],['a',3],['m',80],['m',100],['m',80],['m',100],['p','entei']];
 const bpOn=()=>Date.now()<BP.to;
 const bpData=()=>{const e=ex();return e.bp&&e.bp.id===BP.id?e.bp:(e.bp={id:BP.id,pts:0,day:'',dp:0})};
-function bpAdd(n){if(!bpOn())return;const b=bpData();if(b.day!==today()){b.day=today();b.dp=0}const k=Math.max(0,Math.min(n,BP.cap-b.dp));b.dp+=k;b.pts+=k}
+function bpAdd(n){if(!bpOn())return;const b=bpData();if(b.day!==today()){b.day=today();b.dp=0}b.dp+=n;b.pts+=n}
 const bpKey=i=>BP.id+'_'+i,bpGot=i=>!!(S.claims||{})[bpKey(i)];
 async function bpClaim(i){const[t,v]=BPR[i];if(!bpOn()||bpGot(i)||bpData().pts<(i+1)*BP.step)return;
  await claimOnce(bpKey(i),()=>{if(bpData().pts<(i+1)*BP.step)return false;const e=ex();if(t==='m')pc().ce+=v;else if(t==='a')MSG='Has recibido '+giveArt(v)+'.';else if(e.own[v]>=MAXT)pc().ce+=DUP;else e.own[v]=(e.own[v]||0)+1;e.ts=Date.now()});
  draw()}
 function bpCard(){if(!bpOn())return '';const b=bpData(),lvl=Math.min(BPR.length,Math.floor(b.pts/BP.step)),d=Math.ceil((BP.to-Date.now())/864e5);
- return `<div class="card pcbp"><b>Pase · ${BP.name}</b><br><small>Nv. ${lvl}/${BPR.length} · ${d} días · hoy ${b.day===today()?b.dp:0}/${BP.cap} pts</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
+ return `<div class="card pcbp"><b>Pase · ${BP.name}</b><br><small>Nv. ${lvl}/${BPR.length} · ${d} días · ${b.pts} pts</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
  <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" ${rd?`onclick="PokeExp.bp(${i})"`:'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?ic(H[v][0],1.1):t==='a'?it(v>2?'comet-shard':'relic-vase','pxit'):coin()}</span><span>${t==='p'?H[v][1]:t==='a'?'Artefacto '+RAR[v]:v+' monedas'}</span><b>${got?'✓':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div></div>`}
 
 /* ---------- mazmorra ---------- */
@@ -166,7 +170,7 @@ function fight(r,boss){const Zn=Z[r.z],s=boss?Zn.boss:any(Zn.mob),k=mulOf(r),e=e
  r.team.forEach(m=>{m.cd=bo(r,'spd')?0:m.cd});r.log=(boss?'¡Jefe! ':'¡')+s[1]+' salvaje!'}
 function treasure(r,min){const t=giveArt(min);r.loot=(r.loot||[]).concat(t);return 'Tesoro: '+t+'.'}
 function berries(r){r.team.forEach(x=>healM(r,x,.35));return 'Bayas: el equipo recupera un 35 % de PS.'}
-function money(r,a,b){const n=earn(a+rnd(b)*5);r.got+=n;return n?'+'+n+' monedas.':'Ya has llegado al tope de monedas de hoy.'}
+function money(r,a,b){const n=earn(a+rnd(b)*5,r);r.got+=n;return n?'+'+n+' monedas'+(SPARE?' y +'+SPARE+' fragmento'+(SPARE>1?'s':''):'')+'.':'Tope de monedas de hoy: +'+SPARE+' fragmento'+(SPARE>1?'s':'')+'.'}
 function offer(r){r.deal=shuf(Object.keys(DEALS)).slice(0,2)}
 function step(i){const e=ex(),r=e.run;if(!r||r.fight||r.boon||r.deal)return;const m=r.map;
  if(!adj(m.pos).includes(i)||!m.open.includes(i))return;
@@ -229,7 +233,7 @@ function act(kind,to){const e=ex(),r=e.run;if(!r||!r.fight)return;const F=r.figh
   if(pow){const me=m.k,low=hpOf(r,m)/maxHp(r,m);let d=BASE[h[3]][1]*lvMul(m.k)*upBoost(m)*pow*x*(1+.2*bo(r,'atk')+.3*bo(r,'sangre'))*(1+fx(m,'atk')+fx(m,'all')+fx(m,'orb'))*(.9+Math.random()*.2);
    if(x>1)d*=1+fx(m,'super')+.25*bo(r,'supr');
    if(sp){d*=1+.15*bo(r,'spd')+(at==='cd'?.1*e.art[art]:0)+fx(m,'crown')}
-   if(me==='charmander'&&low<.34)d*=1.4;if(me==='machop'&&low<.5)d*=1.3;if(me==='greninja')d*=1.1;if(me==='rayquaza')d*=1.15;
+   if(me==='charmander'&&low<.34)d*=1.4;if(me==='machop'&&low<.5)d*=1.3;if(me==='greninja')d*=1.1;if(me==='rayquaza')d*=1.15;if(me==='chienpao')d*=1.25;
    if(me==='scizor'&&!sp)d*=1.2;if(me==='lucario'){d*=1+.06*F.foc;if(!sp)F.foc=Math.min(5,F.foc+1)}if(me==='quaxly')d*=1+Math.min(.3,.06*F.turn);
    const crit=Math.random()<fx(m,'crit')+.15*bo(r,'crit')+({cubone:.15,absol:.25,sprigatito:.12}[me]||0);if(crit)d*=me==='decidueye'?2.2:1.6;
    const twice=Math.random()<fx(m,'double')+(me==='sneasel'?.2:0);if(twice)d*=2;
@@ -256,7 +260,7 @@ function win(r,log){const e=ex(),F=r.fight,b=F.boss;r.fight=null;r.wins=(r.wins|
  /* el que remata puede haber caído por un efecto */
  if(!hpOf(r,r.team[r.a])){const n=r.team.findIndex(y=>hpOf(r,y));if(n>=0)r.a=n}
  const mult=1+Math.max(0,...r.team.map(m=>fx(m,'coin')))+.5*bo(r,'coin');
- const n=earn(Math.round((b?30:4+rnd(3))*mult));r.got+=n;bpAdd(10);
+ const n=earn(Math.round((b?30:4+rnd(3))*mult),r);r.got+=n;const sp=SPARE;bpAdd(10);
  if(teamHas(r,'roserade'))r.team.forEach(y=>healM(r,y,.1));
  if(r.team[r.a].k==='fuecoco')healM(r,r.team[r.a],.25);
  if(!b)addFr(r,1+(r.inf?r.f>>2:r.z>>2));
@@ -266,7 +270,7 @@ function win(r,log){const e=ex(),F=r.fight,b=F.boss;r.fight=null;r.wins=(r.wins|
   let first=0,ff='';const t=treasure(r,2);bpAdd(100);addFr(r,6+2*r.z);if(!e.clr[r.z]){e.clr[r.z]=1;first=Zn.first;pc().ce+=first;r.got+=first;addFr(r,15+3*r.z)}
   return finish('¡Has superado '+Zn.n+'! Monedas: '+r.got+(first?' (incluye '+first+' por la primera vez)':'')+'. Fragmentos: '+r.fr+'. '+t)}
  let drop='';const x=Math.random();if(x<.18)drop=' '+treasure(r,1);else if(x<.34){r.team.forEach(y=>healM(r,y,.2));drop=' Soltó unas bayas: +20 % de PS.'}
- r.log=log+' · '+F.n+' se debilita'+(n?' (+'+n+' monedas)':'')+'.'+drop;save();draw()}
+ r.log=log+' · '+F.n+' se debilita'+(n?' (+'+n+' monedas)':'')+(sp?' (+'+sp+' fragmento'+(sp>1?'s':'')+' extra)':'')+'.'+drop;save();draw()}
 
 /* ---------- pantallas ---------- */
 let TAB=1,VIEW='home',PULL=null,BIRD=0;
@@ -279,7 +283,7 @@ function home(){const e=ex(),lead=e.team[0];
  return `<div class="pchero" role="img" aria-label="Tu líder: ${H[lead][1]}">${hic(lead,6)}</div>
  <div class="pxsix">${e.team.map(k=>`<span>${hic(k,1.2)}<small>${H[k][1]} ${ROM[tier(k)]}</small>${eqOf(k)?it(AR[eqOf(k)][0]):''}</span>`).join('')}</div>
  ${note()}<div class="pchm"><button class="b pcplay" onclick="PokeExp.view('play')">${e.run?'Continuar':'Jugar'}</button><button class="b" onclick="PokeExp.view('team')">Equipo</button></div>
- <div class="pcrow"><button class="b" onclick="PokeExp.view('arts')">Artefactos</button><button class="b" onclick="PokeExp.view('dex')">Pokédex</button></div>${bpCard()}`}
+ ${nyOn()?`<div class="pcrow"><button class="b red" onclick="PokeExp.tab(0)">${it('shiny-stone')} Pack de Año Nuevo</button></div>`:''}<div class="pcrow"><button class="b pcplay" onclick="PokeExp.view('pvp')">En línea${pvPending()?`<i>${pvPending()}</i>`:''}</button></div><div class="pcrow"><button class="b" onclick="PokeExp.view('arts')">Artefactos</button><button class="b" onclick="PokeExp.view('dex')">Pokédex</button></div>${bpCard()}`}
 const xk=v=>'x'+(v<10?v.toFixed(1).replace('.',','):Math.round(v));
 function zones(){const e=ex(),next=Z.findIndex((z,i)=>!e.clr[i]),done=Z.filter((z,i)=>e.clr[i]).length;
  const full=(z,i)=>{const seen=e.seen[z.boss[0]];return `<div class="card pxzone pxbg-${z.bg}"><div class="pxzin"><b>${i+1}. ${z.n}</b><div class="pxrow">${seen?spr(z.boss[0],'mini'):'<span class="pxunk">?</span>'}<small>${z.floors} pisos · Jefe: ${seen?z.boss[1]+' '+tchip(z.boss[2]):'desconocido'}<br>Rivales ${xk(z.mul)} a ${xk(z.mul*Math.pow(FG,z.floors-1))}<br>Primera vez: ${z.first} ${coin()} y ${15+3*i} ${gem()}</small></div>
@@ -290,7 +294,7 @@ function zones(){const e=ex(),next=Z.findIndex((z,i)=>!e.clr[i]),done=Z.filter((
  return `${note()}${inf}<div class="card"><b>Zonas: ${done} de ${Z.length}</b></div>${next>=0?full(Z[next],next):''}
  ${Z.map((z,i)=>e.clr[i]?`<div class="lgr" style="cursor:default"><span class="lgx"><b>${i+1}. ${z.n}</b><small>✓ superada · ${xk(z.mul)}</small></span><button class="b" onclick="PokeExp.begin(${i})">Repetir</button></div>`:'').reverse().join('')}
  ${next>=0&&next<Z.length-1?`<div class="card"><small>Quedan ${Z.length-next-1} zonas más por descubrir.</small></div>`:''}
- <div style="text-align:center"><small>Monedas de exploración que puedes ganar hoy: ${leftToday()} de ${DAYCOINS}.</small></div>${back()}`}
+ <div style="text-align:center"><small>Monedas de exploración que puedes ganar hoy: ${leftToday()} de ${DAYCOINS}. Pasado el tope, recibes fragmentos.</small></div>${back()}`}
 const bar=(v,max)=>`<div class="pxbar"><i style="width:${Math.round(v/max*100)}%;background:${v/max>.5?'#3fb65a':v/max>.2?'#d8a520':'#d9433b'}"></i></div>`;
 const chipM=(r,m,i,swap)=>`<button class="pxm ${i===r.a?'on':''} ${hpOf(r,m)?'':'ko'}" ${swap&&i!==r.a&&hpOf(r,m)?`onclick="PokeExp.act('swap',${i})"`:''}>${hic(m.k)}<span>${H[m.k][1]}</span>${bar(hpOf(r,m),maxHp(r,m))}<small>${hpOf(r,m)}/${maxHp(r,m)}</small>${eqOf(m.k)?it(AR[eqOf(m.k)][0]):''}</button>`;
 const TILE={e:['poke-ball','Combate'],c:['nugget','Cofre'],b:['sitrus-berry','Bayas'],d:['odd-keystone','Trato'],q:['dubious-disc','Sorpresa'],'>':['escape-rope','Escalera'],B:['master-ball','Jefe']};
@@ -314,7 +318,7 @@ function runView(r){const z=Z[r.z],hd=`<div class="card"><b>${r.inf?'Modo infini
 function teamView(){const e=ex(),ids=Object.keys(H).filter(k=>e.own[k]||avail(k)).sort((a,b)=>(e.own[b]?1:0)-(e.own[a]?1:0)||H[b][3]-H[a][3]),arts=Object.keys(e.art).filter(k=>AR[k]);
  return `<div class="card"><b>Tu equipo (${e.team.length}/3)</b><br><small>El primero sale a combatir.${e.run?' Los cambios de equipo se aplican en la próxima expedición.':''}</small>
  ${e.team.map(k=>`<div class="pxeq">${hic(k)}<b>${H[k][1]}</b><select onchange="PokeExp.equip('${k}',this.value)"><option value="">Sin artefacto</option>${arts.map(a=>`<option value="${a}" ${eqOf(k)===a?'selected':''}>${AR[a][1]} ${ROM[e.art[a]]}</option>`).join('')}</select>${eqOf(k)?`<small>${it(AR[eqOf(k)][0])} ${arTxt(eqOf(k),e.art[eqOf(k)])}</small>`:''}</div>`).join('')}</div>
- ${ids.map(k=>{const h=H[k],own=e.own[k],i=e.team.indexOf(k),mul=own?lvMul(k):1;return `<div class="lgr" style="cursor:default;${own?'':'opacity:.45'}"><span class="lgi">${hic(k)}</span><span class="lgx"><b style="color:${RCOL[h[3]]}">${h[1]} ${own?'Tier '+ROM[tier(k)]:''}</b><small>${stars(h[3])} ${tchip(h[2])}<br>PS ${Math.round(BASE[h[3]][0]*mul)} · Ataque ${Math.round(BASE[h[3]][1]*mul)} · ${h[4]}: ${KD[h[5]][0]}<br><i>${PSV[k][0]}:</i> ${PSV[k][1]}</small></span>${own?`<button class="b" onclick="PokeExp.pick('${k}')">${i>=0?'Quitar':'Elegir'}</button>`:''}</div>`}).join('')}${back()}`}
+ ${ids.map(k=>{const h=H[k],own=e.own[k],i=e.team.indexOf(k),mul=own?lvMul(k):1;return `<div class="lgr" style="cursor:default;${own?'':'opacity:.45'}"><span class="lgi">${hic(k)}</span><span class="lgx"><b style="color:${RCOL[h[3]]}">${h[1]} ${own?'Tier '+ROM[tier(k)]:''}</b><small>${stars(h[3])} ${tchip(h[2])}<br>PS ${Math.round(BASE[h[3]][0]*mul)} · Ataque ${Math.round(BASE[h[3]][1]*mul)} · ${h[4]}: ${KD[h[5]][0]}<br><i>${PSV[k][0]}:</i> ${PSV[k][1]}${auraLine(k)}</small></span>${own?`<button class="b" onclick="PokeExp.pick('${k}')">${i>=0?'Quitar':'Elegir'}</button>`:''}</div>`}).join('')}${back()}`}
 function artsView(){const e=ex();
  return `<div class="card"><b>Artefactos</b> <small>${gem()}${frags()}</small><br><small>Se equipan en Equipo, uno por Pokémon. Los repetidos suben de tier. Con fragmentos estelares puedes mejorarlos: cada nivel refuerza su efecto y da +6 % de PS y ataque a quien lo lleve.</small></div>
  ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · +'+6*l+' % PS y ataque':''}</small></span>${t?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:''}</div>`}).join('')}${back()}`}
@@ -327,8 +331,17 @@ function equip(k,a){const e=ex();Object.keys(e.eq).forEach(x=>{if(e.eq[x]===a)de
 const PACKS=[['Puñado de monedas','',1000,35],['Saco de monedas','¡Más popular!',2500,100],['Cofre de monedas','¡Oferta única!',6000,260],['Cámara acorazada','Mejor valor*',15000,700]];
 const ROTPRICE=400,ARPRICE=300;
 function rotation(){const l=Object.keys(H).filter(k=>H[k][3]===2&&!NEWK.includes(k));let h=Math.floor(Date.now()/864e5/7)*2654435761%4294967296;const out=[];while(out.length<3){h=(h*1664525+1013904223)%4294967296;out.push(l.splice(Math.floor(h/4294967296*l.length),1)[0])}return out}
+/* pack de Año Nuevo: 7 días desde el 31 de diciembre, uno por jugador */
+const NYFROM=new Date(2026,11,31).getTime(),NYTO=new Date(2027,0,7).getTime(),NYPRICE=1000,NYCOINS=2000,NYFR=100;
+const nyOn=()=>{const n=Date.now();return n>=NYFROM&&n<NYTO&&!(S.claims||{}).ny27ex};
+function nyCard(din){if(!nyOn())return '';const d=Math.ceil((NYTO-Date.now())/864e5);
+ return `<div class="card pcxm"><h3>${it('shiny-stone')} Pack de Año Nuevo</h3><div class="sp">${hic('chienpao',3.4)}</div><b>Chien-Pao</b> ${stars(4)}<br><small>${PSV.chienpao[0]}: ${PSV.chienpao[1]}.</small><div style="margin:4px 0;font-weight:bold">+ ${NYCOINS} ${coin()} · + ${NYFR} ${gem()}</div><div class="pcrow"><button class="b" ${din<NYPRICE?'disabled style="opacity:.5"':''} onclick="PokeExp.ny()">Comprar por ${NYPRICE}P</button></div><small>Uno por jugador · ${d>1?'quedan '+d+' días':'último día'}</small></div>`}
+async function buyNy(){if(!nyOn()||dinero()<NYPRICE||!confirm('¿Comprar el Pack de Año Nuevo por '+NYPRICE+'P?'))return;
+ const ok=await claimOnce('ny27ex',()=>{if(!nyOn()||dinero()<NYPRICE)return false;addEarn(-NYPRICE);const e=ex();pc().ce+=NYCOINS;e.fe=(e.fe||0)+NYFR;e.own.chienpao=e.own.chienpao||1;e.ts=Date.now()});
+ if(ok){MSG='¡Chien-Pao se une a tu colección! +'+NYCOINS+' monedas y +'+NYFR+' fragmentos.';window.gachaPop([{r:4,col:RCOL[4],img:hic('chienpao',2.4),name:'Chien-Pao',stars:stars(4),desc:'Además: +'+NYCOINS+' monedas y +'+NYFR+' fragmentos.',tag:'¡Nuevo!'}])}
+ draw()}
 function shop(){const e=ex(),din=dinero();
- return `${note()}<div class="card"><b>Pokémon de la semana</b></div>${rotation().map(k=>`<div class="lgr" style="cursor:default"><span class="lgi">${hic(k)}</span><span class="lgx"><b>${H[k][1]} ${e.own[k]?'Tier '+ROM[tier(k)]:''}</b><small>${stars(H[k][3])} ${H[k][4]}</small></span><button class="b" ${e.own[k]||coins()<ROTPRICE?'disabled style="opacity:.5"':''} onclick="PokeExp.buy('${k}')">${e.own[k]?'Tuyo':ROTPRICE+' '+coin()}</button></div>`).join('')}
+ return `${note()}${nyCard(din)}<div class="card"><b>Pokémon de la semana</b></div>${rotation().map(k=>`<div class="lgr" style="cursor:default"><span class="lgi">${hic(k)}</span><span class="lgx"><b>${H[k][1]} ${e.own[k]?'Tier '+ROM[tier(k)]:''}</b><small>${stars(H[k][3])} ${H[k][4]}</small></span><button class="b" ${e.own[k]||coins()<ROTPRICE?'disabled style="opacity:.5"':''} onclick="PokeExp.buy('${k}')">${e.own[k]?'Tuyo':ROTPRICE+' '+coin()}</button></div>`).join('')}
  <div class="card"><b>Reliquias</b></div><div class="lgr" style="cursor:default"><span class="lgi">${it('relic-vase','pxit')}</span><span class="lgx"><b>Cofre de reliquia</b><small>Un artefacto al azar (Rara o mejor)</small></span><button class="b" ${coins()<ARPRICE?'disabled style="opacity:.5"':''} onclick="PokeExp.relic()">${ARPRICE} ${coin()}</button></div>${listBtn('rel')}${LIST==='rel'?artPrizes():''}
  <div class="card"><b>Comprar monedas</b></div>${PACKS.map(([n,tag,pr,q],i)=>`<div class="lgr" style="cursor:default"><span class="lgi">${coin()}</span><span class="lgx"><b>${q} monedas</b><small>${n}${tag?' · <b style="color:#d9433b">'+tag+'</b>':''}</small></span><button class="b" ${din<pr?'disabled style="opacity:.5"':''} onclick="PokeExp.pack(${i})">${pr}P</button></div>`).join('')}
  <div style="text-align:center"><small>*Según nosotros. No se admiten devoluciones.</small></div>`}
@@ -369,9 +382,10 @@ setInterval(()=>{const b=document.querySelector('.pxperm');if(!b||document.hidde
 function draw(){if(HOLD||!inView())return;const e=ex();
  let body;if(TAB===0)body=tabs()+money_()+shop();else if(TAB===2)body=tabs()+money_()+gachaView();
  else if(VIEW==='play')body=e.run?runView(e.run):tabs()+money_()+zones();
- else body=tabs()+money_()+(VIEW==='team'?teamView():VIEW==='arts'?artsView():VIEW==='dex'?dexView():home());
+ else if(VIEW==='battle')body=battle();
+ else body=tabs()+money_()+(VIEW==='pvp'?lobby():VIEW==='team'?teamView():VIEW==='arts'?artsView():VIEW==='dex'?dexView():home());
  /* al terminar una expedición se vuelve a las zonas con el resumen */
- g('gg').innerHTML=body}
+ g('gg').innerHTML=body;pvAnim()}
 
 /* ---------- animaciones ---------- */
 const nap=ms=>new Promise(ok=>setTimeout(ok,ms));
@@ -480,7 +494,246 @@ const css=document.createElement('style');css.textContent=Object.entries(BGS).ma
 .pxpsv{font-size:12px;text-align:center;background:rgba(255,255,255,.9);color:#1a1a1e;border-radius:10px;padding:4px 8px;margin:6px 0}.pcban.pxhz{background:linear-gradient(120deg,#e8fff8 0 34%,#7fd8c8 34% 36%,#1f6f78 62%,#0b1830)}.pcban.pxhz h3{color:#0c5058}
 .pxperm.pcban.av{background:linear-gradient(120deg,#fff0f4 0 30%,#f7a8c4 30% 32%,#c0559a 62%,#3a1c5c)}.pxperm.pcban.av h3{color:#7a1c52}`;
 document.head.appendChild(css);
-window.PokeExp={tab:i=>{TAB=i;PULL=null;MSG='';VIEW='home';draw()},view:v=>{VIEW=v;if(v!=='play')MSG='';draw()},open:()=>{TAB=1;VIEW='home';PULL=null;MSG='';draw()},
- begin:z=>{const e=ex();if(e.run||(z>0&&!e.clr[z-1])||(z<0&&!e.clr[INF_Z]))return;VIEW='play';begin(z)},step:walk,boon,deal,act:turn,up:upgrade,pick,equip,pull,buy,relic,pack,list:id=>{LIST=LIST===id?null:id;PULL=null;draw()},bp:bpClaim,
+/* ---------- en línea cooperativo: 2 o 3 Pokémon de amigos contra 2 o 3 salvajes ---------- */
+/* Auras de líder: benefician a los aliados (no a quien la tiene) mientras siga en pie.
+   Para un Pokémon nuevo basta con añadirle aquí su entrada: [nombre, texto, {efectos}].
+   Efectos: atk, def, crit, critx, regen, drain, dodge, first, cd, neutral, exec */
+const ALLY={
+ raikou:['Campo eléctrico','Sus aliados tienen +15 % de golpe crítico',{crit:.15}],
+ entei:['Sol ardiente','Sus aliados hacen un 15 % más de daño',{atk:.15}],
+ suicune:['Aguas puras','Sus aliados se curan un 4 % de PS en cada turno',{regen:.04}],
+ mew:['Origen','Las especiales de sus aliados tardan un turno menos',{cd:1}],
+ rayquaza:['Señor del cielo','Sus aliados no reciben golpes muy eficaces',{neutral:1}],
+ chienpao:['Filo helado','Los críticos de sus aliados hacen x2,2',{critx:2.2,crit:.05}],
+ greninja:['Niebla ninja','Sus aliados tienen 10 % de esquivar',{dodge:.1}],
+ decidueye:['Caza en manada','Sus aliados hacen +25 % a rivales con menos de media vida',{exec:.25}],
+ mimikyu:['Señuelo','El primer golpe a cada aliado hace la mitad',{first:.5}],
+ ceruledge:['Pacto espectral','Sus aliados recuperan un 12 % del daño que hacen',{drain:.12}]};
+const auraLine=k=>ALLY[k]?`<br><i>En línea, ${ALLY[k][0]}:</i> ${ALLY[k][1]}`:'';
+/* pasivas de jefe según su tipo: refuerzan a sus acompañantes mientras el jefe siga en pie */
+const LEAD={normal:['Voz de mando','Sus acompañantes hacen un 20 % más de daño',{atk:.2}],
+ fire:['Ardor de manada','Sus acompañantes hacen un 30 % más de daño',{atk:.3}],
+ water:['Marea viva','Sus acompañantes recuperan un 8 % de PS en cada ronda',{regen:.08}],
+ grass:['Raíces comunes','Sus acompañantes recuperan un 8 % de PS en cada ronda',{regen:.08}],
+ electric:['Sobrecarga','Sus acompañantes pueden atacar dos veces',{double:.25}],
+ ice:['Ventisca','Vuestras especiales tardan un turno más',{slow:1}],
+ fighting:['Último aliento','Con el jefe a media vida, sus acompañantes hacen un 50 % más',{rage:.5}],
+ poison:['Nube tóxica','Los golpes de su bando envenenan',{poison:1}],
+ ground:['Trinchera','Sus acompañantes reciben un 30 % menos de daño',{def:.3}],
+ flying:['Viento de cola','Sus acompañantes esquivan un 20 % de los golpes',{dodge:.2}],
+ psychic:['Mente enlazada','Sus acompañantes no pueden ser aturdidos y devuelven un 15 % del daño',{firm:1,thorns:.15}],
+ bug:['Enjambre','Sus acompañantes hacen un 15 % más y reciben un 15 % menos',{atk:.15,def:.15}],
+ rock:['Muralla','Sus acompañantes reciben un 30 % menos de daño',{def:.3}],
+ ghost:['Velo espectral','Sus acompañantes esquivan un 20 % de los golpes',{dodge:.2}],
+ dragon:['Rugido draco','Todo su bando hace un 15 % más de daño',{atk:.15,self:1}],
+ dark:['Emboscada','Sus acompañantes pueden dar golpes críticos',{crit:.3}],
+ steel:['Blindaje','El jefe recibe la mitad de daño mientras le quede un acompañante',{wall:.5}],
+ fairy:['Polvo de hadas','Sus acompañantes recuperan un 8 % de PS en cada ronda',{regen:.08}]};
+const CO={hp:1.3,waves:3,maxT:60,mobHp:34,mobAtk:6.5,bossHp:95,bossAtk:8.5};
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* foto del Pokémon en el momento de unirse: tier y artefacto */
+const snap=k=>{const e=ex(),a=eqOf(k);return {k,t:tier(k),a:a||'',at:a?e.art[a]:0,up:a?upLv(a):0}};
+const afx=(u,type)=>{if(!u.a||!AR[u.a]||AR[u.a][3]!==type)return 0;if(type==='cd')return 1;const v=AR[u.a][4]*(1+.15*(u.at-1))*(1+.04*u.up);return CAP[type]?Math.min(CAP[type],v):v};
+function mkUnit(m){const h=H[m.k],u={k:m.k,t:Math.max(1,Math.min(MAXT,m.t|0)),a:AR[m.a]?m.a:'',at:Math.max(1,Math.min(MAXT,m.at|0)),up:Math.max(0,m.up|0)};
+ u.boost=u.a?1+.06*u.up:1;u.lv=1+.1*(u.t-1);
+ u.max=u.hp=Math.round(BASE[h[3]][0]*u.lv*u.boost*(1+afx(u,'hp')+afx(u,'all'))*CO.hp);
+ u.atk=BASE[h[3]][1]*u.lv*u.boost;u.cd=0;u.guard=0;u.foc=0;u.pois=0;u.turns=0;return u}
+const aura=(st,i,f)=>st.al.reduce((v,u,j)=>j!==i&&u.hp>0&&ALLY[u.k]&&ALLY[u.k][2][f]?Math.max(v,ALLY[u.k][2][f]):v,0);
+/* pasiva del jefe de esta oleada; vale para sus acompañantes (o para todo su bando si lleva self) */
+const lead=(st,e,f)=>{const b=st.en[0];if(!b||!b.boss||b.hp<=0)return 0;const p=LEAD[b.ty][2];return e===b&&!p.self&&f!=='wall'&&f!=='slow'&&f!=='poison'?0:p[f]||0};
+function mkWave(st){const Zn=Z[st.z],k=Zn.mul,n=st.al.length,boss=st.wave===CO.waves-1,R=st.rnd;
+ const foe=(s,b)=>{const hp=Math.round((b?CO.bossHp*(n===3?1.35:1):CO.mobHp)*k);return {d:s[0],n:s[1],ty:s[2],boss:b,hp,max:hp,atk:(b?CO.bossAtk:CO.mobAtk)*k,stun:0,imm:0,burn:0,curse:0}};
+ const mob=()=>foe(Zn.mob[R()*Zn.mob.length|0],false);
+ st.en=boss?[foe(Zn.boss,true)].concat(Array.from({length:n-1},mob)):Array.from({length:n},mob)}
+const up=l=>l.map((u,i)=>i).filter(i=>l[i].hp>0);
+const ready=st=>st.over?[]:up(st.al).filter(i=>!st.acted.includes(i));
+function coStart(team,z,seed){const st={al:team.map(mkUnit),z:Math.max(0,Math.min(Z.length-1,z|0)),wave:0,cleared:0,acted:[],turn:0,rnd:rng(seed),over:null,log:[],ev:[],n:0};mkWave(st);return st}
+function hurtAl(st,i,d){const u=st.al[i];if(u.hp<=0||d<=0)return 0;
+ if(u.k==='geodude'&&!u.endured&&d>=u.hp){u.endured=1;d=u.hp-1}
+ const sash=afx(u,'sash');if(sash&&!u.sashed&&d>=u.hp){u.sashed=1;d=u.hp-Math.max(1,Math.round(u.max*sash))}
+ d=Math.max(0,Math.min(u.hp,Math.round(d)));u.hp-=d;return d}
+const heal=(u,x)=>{if(u.hp<=0||x<=0)return 0;const n=Math.min(u.max-u.hp,Math.round(x));u.hp+=n;return n};
+const hitFoe=(f,d)=>{d=Math.max(0,Math.min(f.hp,Math.round(d)));f.hp-=d;return d};
+/* turno de los salvajes, y después los efectos de final de ronda */
+function foePhase(st){const R=st.rnd;st.turn++;
+ st.en.forEach((f,j)=>{if(f.hp<=0)return;const r1=R(),r2=R(),r3=R(),r4=R(),r5=R();
+  if(f.stun){f.stun=0;f.imm=2;st.ev.push({s:'e',i:j,txt:'Aturdido',burn:1});return}
+  const targets=up(st.al);if(!targets.length)return;const i=targets[r1*targets.length|0],u=st.al[i],h=H[u.k];
+  if(u.k==='mimikyu'&&!u.hid){u.hid=1;st.ev.push({s:'a',i,txt:'Disfraz'});return}
+  if(r2<(u.k==='gastly'?.15:0)+aura(st,i,'dodge')){st.ev.push({s:'a',i,txt:'Esquiva'});return}
+  const big=f.boss&&st.turn%3===0;let x=eff(f.ty,h[2]);if(u.k==='rayquaza'||aura(st,i,'neutral'))x=Math.min(1,x);
+  let rage=lead(st,f,'rage');if(rage&&st.en[0].hp>=st.en[0].max/2)rage=0;
+  let d=f.atk*(big?1.6:1)*x*(.9+r3*.2)*(1+lead(st,f,'atk')+rage)*(1-afx(u,'def'));
+  if(r4<lead(st,f,'crit'))d*=1.6;if(r5<lead(st,f,'double'))d*=1.6;
+  if(u.k==='squirtle'||u.k==='raikou')d*=.85;if(st.al.some(y=>y.k==='suicune'&&y.hp>0))d*=.9;if(u.k==='dragonite'&&u.hp>=u.max)d*=.5;
+  if(!u.struck){u.struck=1;const fr=aura(st,i,'first');if(fr)d*=1-fr}
+  if(u.guard){d/=2;u.guard=0}
+  d=hurtAl(st,i,Math.max(1,d));st.ev.push({s:'a',i,txt:'-'+d,crit:big,a:['e',j]});
+  st.log.push(f.n+(big?' usa su golpe más fuerte sobre ':' ataca a ')+h[1]+': -'+d);
+  if(lead(st,f,'poison')&&u.k!=='hatterene')u.pois=2;
+  const back=afx(u,'thorns')+(u.k==='abra'?.2:0);if(back&&d)st.ev.push({s:'e',i:j,txt:'-'+hitFoe(f,d*back),burn:1});
+  if(u.k==='pikachu'&&r5<(f.boss?.1:.2)&&!f.imm&&!lead(st,f,'firm'))f.stun=1});
+ st.al.forEach((u,i)=>{if(u.hp<=0)return;
+  if(u.k==='bulbasaur')heal(u,u.max*.05);
+  const reg=afx(u,'regen')+aura(st,i,'regen')+(st.al.some((y,j)=>j!==i&&y.hp>0&&y.k==='clefairy')?.03:0);if(reg)heal(u,u.max*reg);
+  if(u.pois){u.pois--;st.ev.push({s:'a',i,txt:'-'+hurtAl(st,i,u.max*.05),burn:1})}
+  if(u.cd)u.cd--});
+ st.en.forEach((f,j)=>{if(f.hp<=0)return;const reg=lead(st,f,'regen');if(reg)f.hp=Math.min(f.max,f.hp+Math.round(f.max*reg));
+  if(f.imm&&!f.stun)f.imm--;
+  if(f.burn){f.burn--;st.ev.push({s:'e',i:j,txt:'-'+hitFoe(f,f.max*(f.boss?.03:.05)),burn:1})}
+  if(f.curse){f.curse--;st.ev.push({s:'e',i:j,txt:'-'+hitFoe(f,f.max*(f.boss?.02:.04)),burn:1})}});
+ st.acted=[]}
+function coCheck(st){if(st.over)return;
+ if(!up(st.al).length){st.over={win:false,why:'el grupo se ha debilitado'};return}
+ if(!up(st.en).length){st.cleared++;
+  if(st.cleared>=CO.waves){st.over={win:true,why:'jefe derrotado'};return}
+  st.wave++;st.acted=[];st.al.forEach(u=>{if(u.hp<=0)u.hp=Math.round(u.max*.3);else heal(u,u.max*.35);u.cd=0;u.pois=0;u.guard=0});mkWave(st);
+  st.log.push(st.wave===CO.waves-1?'¡Aparece el jefe!':'¡Llega otra tanda de salvajes!')}
+ else if(st.turn>=CO.maxT)st.over={win:false,why:'se ha agotado el tiempo'}}
+/* una jugada: "hueco-tipo-objetivo" (a ataque, s especial) */
+function coApply(st,mv){const p=String(mv).split('-'),i=+p[0],kind=p[1],j=+p[2];
+ if(st.over||!ready(st).includes(i)||(kind!=='a'&&kind!=='s'))return false;
+ const u=st.al[i],h=H[u.k],sp=kind==='s',kd=sp?h[5]:'';
+ if(sp&&u.cd)return false;
+ if(kd!=='heal'&&!(st.en[j]&&st.en[j].hp>0))return false;
+ st.ev=[];const R=st.rnd,pow=sp?KD[kd][1]:1,me=u.k;
+ if(pow){const f=st.en[j];let x=eff(h[2],f.ty);
+  if(me==='greninja')x=Math.max(1,x);if(me==='mew'&&x>1)x=1.9;
+  const r1=R(),r2=R(),r3=R(),r4=R(),r6=R();
+  if(r1<lead(st,f,'dodge')){st.ev.push({s:'e',i:j,txt:'Esquiva'});st.log.push(f.n+' esquiva a '+h[1]+'.')}
+  else{const low=u.hp/u.max;
+   let d=u.atk*pow*x*(1+afx(u,'atk')+afx(u,'all')+afx(u,'orb')+aura(st,i,'atk'))*(.9+r2*.2);
+   if(x>1)d*=1+afx(u,'super');if(sp)d*=1+afx(u,'crown');
+   if(me==='charmander'&&low<.34)d*=1.4;if(me==='machop'&&low<.5)d*=1.3;if(me==='greninja')d*=1.1;if(me==='rayquaza')d*=1.15;if(me==='chienpao')d*=1.25;
+   if(me==='scizor'&&!sp)d*=1.2;if(me==='lucario'){d*=1+.06*u.foc;if(!sp)u.foc=Math.min(5,u.foc+1)}if(me==='quaxly')d*=1+Math.min(.3,.06*u.turns);
+   if(f.hp<f.max/2)d*=1+aura(st,i,'exec');
+   const crit=r3<afx(u,'crit')+aura(st,i,'crit')+({cubone:.15,absol:.25,sprigatito:.12}[me]||0);if(crit)d*=me==='decidueye'?2.2:Math.max(1.6,aura(st,i,'critx'));
+   const twice=r4<afx(u,'double')+(me==='sneasel'?.2:0);if(twice)d*=1.6;
+   d*=1-lead(st,f,'def');if(lead(st,f,'wall')&&f.boss&&up(st.en).length>1)d*=1-lead(st,f,'wall');
+   const back=lead(st,f,'thorns'),firm=lead(st,f,'firm');
+   d=hitFoe(f,Math.max(1,d));st.ev.push({s:'e',i:j,txt:'-'+d,crit,a:['a',i]});
+   st.log.push(h[1]+' usa '+(sp?h[4]:'ataque de tipo '+TY[h[2]][0])+' sobre '+f.n+': -'+d+(crit?' ¡crítico!':'')+(twice?' ¡doble golpe!':'')+(x>1?' ¡muy eficaz!':x<1?' (poco eficaz)':''));
+   const dr=(kd==='drain'?.5:0)+afx(u,'drain')+aura(st,i,'drain')+(me==='ceruledge'?.2:0);if(dr){const n=heal(u,d*dr);if(n)st.ev.push({s:'a',i,txt:'+'+n,good:1})}
+   if(back&&u.hp>1)st.ev.push({s:'a',i,txt:'-'+hurtAl(st,i,Math.min(u.hp-1,d*back)),burn:1});
+   if(afx(u,'orb'))hurtAl(st,i,Math.min(u.hp-1,u.max*.05));
+   if(me==='entei')f.burn=2;if(me==='gengar')f.curse=2;
+   if(kd==='stun'&&f.hp>0&&!f.imm&&!firm&&r6<(f.boss?.35:.7)){f.stun=1;st.log.push(f.n+' queda aturdido.')}
+   if(f.hp<=0){st.log.push(f.n+' se debilita.');
+    if(me==='fuecoco')heal(u,u.max*.25);if(me==='roserade')st.al.forEach(y=>heal(y,y.max*.1))}}}
+ else{st.al.forEach((y,k)=>{const n=heal(y,y.max*.3);if(n)st.ev.push({s:'a',i:k,txt:'+'+n,good:1})});st.log.push(h[1]+' usa '+h[4]+': el grupo se cura.')}
+ if(kd==='guard')u.guard=1;
+ if(sp)u.cd=Math.max(2,4-(u.a&&['cd','crown'].includes(AR[u.a][3])?1:0)-aura(st,i,'cd')+(st.en[0].boss&&st.en[0].hp>0&&LEAD[st.en[0].ty][2].slow?1:0));
+ u.turns++;st.acted.push(i);st.n++;coCheck(st);
+ if(!st.over&&!ready(st).length){foePhase(st);coCheck(st)}
+ return true}
+function coReplay(team,z,seed,moves){const st=coStart(team,z,seed);for(const m of moves){if(!coApply(st,m))break}return st}
+
+/* ---- sala y expedición ---- */
+const WAIT=12e4;/* pasado este tiempo sin jugadas, un compañero puede mover por el que falta */
+let CN=2,PICKF=[],CZ=null,BID=null,SEL=0,PEND=null,SHOWN={id:null,n:0},NOTE={},CO_FR=[];
+const me=()=>slugOf(S.player||'');
+const net=()=>window.PCNet?window.PCNet.get():{LIVE:{}};
+const ref=id=>{const n=net();return n.FB.ref(n.DB,'pokechess/g/'+id)};
+const mvl=x=>x.m?x.m.split(' '):[];
+const jparse=s=>{try{return s?JSON.parse(s):null}catch(e){return null}};
+/* jugadores de una expedición: w (anfitrión), b y c */
+const who=x=>[x.w,x.b].concat(x.c?[x.c]:[]);
+const nameOf=(x,k)=>esc(k===x.w?x.wn:k===x.b?x.bn:x.cn);
+/* quién maneja cada hueco: con un solo amigo en 3 contra 3, el anfitrión lleva dos */
+const owners=x=>x.n===2?[x.w,x.b]:[x.w,x.b,x.c||x.w];
+const slots=x=>owners(x).map((k,i)=>jparse(x['t'+i]));
+const full=x=>slots(x).every(m=>m&&H[m.k]);
+const games=()=>Object.entries(net().LIVE||{}).filter(([,x])=>x&&x.g==='ex'&&x.co&&who(x).includes(me()));
+const stateOf=x=>full(x)?coReplay(slots(x),x.z,x.seed|0,mvl(x)):null;
+const joined=(x,k)=>owners(x).every((o,i)=>o!==k||!!x['t'+i]);
+const myTurn=x=>{if(x.st==='inv')return !joined(x,me());if(x.st!=='play')return false;const st=stateOf(x),o=owners(x);return !!st&&!st.over&&ready(st).some(i=>o[i]===me())};
+const pvPending=()=>games().filter(([,x])=>myTurn(x)).length;
+const zoneOpen=()=>{const e=ex(),n=Z.findIndex((z,i)=>!e.clr[i]);return n<0?Z.length-1:n};
+/* premios: cada jugador cobra los suyos una sola vez */
+function settle(id,x){const p=pc(),e=ex(),key='x'+id;if(p.done.includes(key)||!full(x))return;p.done.push(key);if(p.done.length>60)p.done.splice(0,p.done.length-60);
+ const st=stateOf(x),win=x.win==='w',c=st.cleared,z=st.z;
+ if(win)e.pw=(e.pw||0)+1;else e.pl=(e.pl||0)+1;
+ if(mvl(x).length>=3&&(c||win)){const r={},mob=Math.min(c,CO.waves-1),n=earn(Math.round((mob*10+(win?35:0))*(1+z*.12)),r),spare=SPARE,fr=mob*(1+(z>>2))+(win?4+z:0);addFr(r,fr);const t=win?' '+giveArt(z>9?3:z>3?2:1)+'.':'';bpAdd(win?100:30);
+  NOTE[id]='+'+n+' '+coin()+' · +'+(fr+spare)+' '+gem()+(bpOn()?' · +'+(win?100:30)+' pts de pase':'')+(t?'<br>Tesoro:'+t:'')}
+ save()}
+function pvChanged(){if(!me()||!window.PCNet)return;
+ for(const[id,x]of games()){
+  if(x.st==='end')settle(id,x);
+  const age=Date.now()-(x.ts||0);if((x.st==='end'&&age>3*864e5)||(x.st!=='end'&&age>2*864e5))net().FB.remove(ref(id)).catch(()=>{})}
+ if(!inView()||TAB!==1)return;
+ if(VIEW==='pvp'||VIEW==='battle'||VIEW==='home')draw()}
+window.PXchanged=pvChanged;
+function lobby(){const n=net(),e=ex();
+ let h=`<div class="card"><b>Expedición cooperativa</b><br><small>Tú y tus amigos, un Pokémon cada uno (o dos el anfitrión en 3 contra 3 con un solo amigo). Dos tandas de salvajes y el jefe de la zona. Cada ronda actuáis todos, en el orden que queráis, y después atacan ellos.<br>Cada uno cobra sus premios: ${coin()}, ${gem()}, pase y, si cae el jefe, un artefacto.<br>Completadas ${e.pw||0} · Fallidas ${e.pl||0}</small></div>`;
+ if(!S.player)return h+'<div class="card"><small>Entra con tu nombre y código para jugar en línea.</small></div>'+back();
+ if(!window.PCNet)return h+'<div class="card"><small>Sube el pokechess.js nuevo para activar el juego en línea.</small></div>'+back();
+ if(n.ERR)return h+`<div class="card"><small>Aviso: ${n.ERR}</small></div>`+back();
+ if(!n.READY){window.PCNet.connect();return h+'<div class="card"><small>Conectando…</small></div>'+back()}
+ const list=games().sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+ if(list.length)h+=`<div class="card"><b>Tus expediciones</b>${list.map(([id,x])=>{const lab=x.st==='inv'?(joined(x,me())?'Esperando compañeros':'Te han invitado'):x.st==='end'?(x.win==='w'?'Completada':'Fallida'):myTurn(x)?'Te toca':'Esperando';
+  return `<div class="pcrow" style="justify-content:space-between;align-items:center"><span><b>${Z[x.z]?Z[x.z].n:''}</b> <small>con ${who(x).filter(k=>k!==me()).map(k=>nameOf(x,k)).join(' y ')} · ${lab}</small></span>${x.st==='inv'&&!joined(x,me())?`<span><button class="b" onclick="PokeExp.accept('${id}')">Unirme</button> <button class="b red" onclick="PokeExp.reject('${id}')">Rechazar</button></span>`:`<button class="b" onclick="PokeExp.openB('${id}')">${x.st==='end'?'Ver':'Abrir'}</button>`}</div>`}).join('')}</div>`;
+ const fr=(so().fr||[]).filter(f=>!npcOf(slugOf(f)));CO_FR=fr;PICKF=PICKF.filter(f=>fr.includes(f)).slice(0,CN-1);
+ const top=zoneOpen();if(CZ===null||CZ>top)CZ=top;
+ const mine_=e.team.slice(0,CN===3&&PICKF.length<2?2:1),bt=Z[CZ].boss[2],seen=e.seen[Z[CZ].boss[0]];
+ h+=`<div class="card"><b>Nueva expedición</b><div class="pcrow">${[2,3].map(k=>`<button class="b" ${CN===k?'style="outline:3px solid #222"':''} aria-pressed="${CN===k}" onclick="PokeExp.mode(${k})">${k} contra ${k}</button>`).join('')}</div>
+ <select aria-label="Zona" onchange="PokeExp.zone(this.value)" style="width:100%">${Z.slice(0,top+1).map((z,i)=>`<option value="${i}" ${i===CZ?'selected':''}>${i+1}. ${z.n}</option>`).join('')}</select>
+ <small>${seen?`Pasiva del jefe, ${LEAD[bt][0]}: ${LEAD[bt][1]}.`:'El jefe de esta zona aún es un misterio.'}</small><br>
+ <small>Llevas (se cambia en Equipo):</small><div class="pxsix">${mine_.map(k=>`<span>${hic(k,1.2)}<small>${H[k][1]} ${ROM[tier(k)]}</small>${eqOf(k)?it(AR[eqOf(k)][0]):''}</span>`).join('')}</div>
+ ${fr.length?`<small>Elige ${CN===2?'un compañero':'uno o dos compañeros'}:</small><div class="pcrow">${fr.map((f,i)=>`<button class="b" ${PICKF.includes(f)?'style="outline:3px solid #222"':''} aria-pressed="${PICKF.includes(f)}" onclick="PokeExp.friend(${i})">${esc(f)}</button>`).join('')}</div><div class="pcrow"><button class="b pcplay" ${!PICKF.length||mine_.length<(CN===3&&PICKF.length<2?2:1)?'disabled style="opacity:.5"':''} onclick="PokeExp.challenge()">Invitar</button></div>`:'<small>Añade amigos en la pestaña Amigos para invitarlos.</small>'}</div>
+ <div class="card"><b>Auras de líder</b><br><small>Algunos Pokémon ayudan a sus compañeros mientras sigan en pie.</small>${Object.keys(ALLY).filter(k=>e.own[k]||avail(k)).map(k=>`<div class="lgr" style="cursor:default;${e.own[k]?'':'opacity:.5'}"><span class="lgi">${hic(k)}</span><span class="lgx"><b>${H[k][1]} · ${ALLY[k][0]}</b><small>${ALLY[k][1]}</small></span></div>`).join('')}</div>`;
+ return h+back()}
+function friend(i){const f=CO_FR[i];if(!f)return;const at=PICKF.indexOf(f);if(at>=0)PICKF.splice(at,1);else{PICKF.push(f);while(PICKF.length>CN-1)PICKF.shift()}draw()}
+function challenge(){const n=net();if(!PICKF.length||!n.FB||!n.READY)return;const e=ex(),two=CN===3&&PICKF.length<2;if(two&&e.team.length<2)return;
+ const r=n.FB.push(n.FB.ref(n.DB,'pokechess/g'));
+ const data={g:'ex',co:1,r:2,n:CN,z:CZ,seed:rnd(2147483647),w:me(),wn:S.player,b:slugOf(PICKF[0]),bn:PICKF[0],from:me(),st:'inv',m:'',ts:Date.now(),t0:JSON.stringify(snap(e.team[0]))};
+ if(PICKF[1]){data.c=slugOf(PICKF[1]);data.cn=PICKF[1]}if(two)data.t2=JSON.stringify(snap(e.team[1]));
+ n.FB.set(r,data).then(()=>{n.LIVE[r.key]=n.LIVE[r.key]||data;PICKF=[];openB(r.key)}).catch(()=>alert('No se pudo enviar la invitación.'))}
+function accept(id){const x=(net().LIVE||{})[id];if(!x||x.st!=='inv'||joined(x,me()))return;
+ const mine_=JSON.stringify(snap(ex().team[0])),slot=owners(x).indexOf(me());
+ net().FB.runTransaction(ref(id),y=>{if(!y)return y;if(y.st!=='inv'||y['t'+slot])return;y['t'+slot]=mine_;y.ts=Date.now();if(owners(y).every((o,i)=>y['t'+i]))y.st='play';return y}).then(()=>openB(id)).catch(()=>alert('No se pudo aceptar la invitación.'))}
+const reject=id=>net().FB.remove(ref(id)).then(()=>{delete net().LIVE[id];BID=null;VIEW='pvp';draw()}).catch(()=>alert('No se pudo enviar. Revisa la conexión.'));
+function openB(id){BID=id;SEL=-1;PEND=null;SHOWN={id,n:((net().LIVE[id]||{}).m||'').split(' ').filter(Boolean).length};VIEW='battle';TAB=1;draw()}
+/* huecos que puedo mover ahora: los míos y, si alguien lleva rato sin jugar, los suyos */
+const canMove=(x,st)=>{const o=owners(x),r=ready(st),m=r.filter(i=>o[i]===me());return m.length?m:Date.now()-(x.ts||0)>WAIT?r:[]};
+function move(kind,j){const x=(net().LIVE||{})[BID];if(!x||x.st!=='play')return;const st=stateOf(x);if(!st||!canMove(x,st).includes(SEL))return;
+ const tx=SEL+'-'+kind+'-'+j,n=mvl(x).length;if(!coApply(st,tx))return;PEND=null;SEL=-1;
+ net().FB.runTransaction(ref(BID),y=>{if(!y)return y;if(y.st!=='play'||mvl(y).length!==n)return;const list=mvl(y).concat(tx),r=coReplay(slots(y),y.z,y.seed|0,list);if(r.n!==list.length)return;y.m=list.join(' ');y.ts=Date.now();if(r.over){y.st='end';y.win=r.over.win?'w':'b';y.why=r.over.why}return y}).catch(()=>alert('No se pudo enviar. Revisa la conexión.'))}
+function pvSel(i){SEL=i;PEND=null;draw()}
+function aim(kind){const x=(net().LIVE||{})[BID];if(!x||x.st!=='play')return;const st=stateOf(x);if(!st||!canMove(x,st).includes(SEL))return;PEND=kind;
+ if(kind==='s'&&H[st.al[SEL].k][5]==='heal')return move('s',0);
+ const foes=up(st.en);if(foes.length===1)return move(kind,foes[0]);draw()}
+function surrender(){const x=(net().LIVE||{})[BID];if(!x)return;if(x.st==='inv'){if(confirm('¿Cancelar la expedición?'))reject(BID);return}
+ if(x.st==='play'&&confirm('¿Abandonar? Termina la expedición para todo el grupo.'))net().FB.runTransaction(ref(BID),y=>{if(!y)return y;if(y.st!=='play')return;y.st='end';y.win='b';y.why='abandono';y.ts=Date.now();return y}).catch(()=>alert('No se pudo enviar. Revisa la conexión.'))}
+function battle(){const x=(net().LIVE||{})[BID];if(!x||!x.co){VIEW='pvp';return lobby()}
+ const Zn=Z[x.z],foot=`<div class="pcrow"><button class="b" onclick="PokeExp.view('pvp')">Volver</button>${x.st!=='end'?`<button class="b red" onclick="PokeExp.surrender()">${x.st==='inv'?'Cancelar':'Abandonar'}</button>`:''}</div>`;
+ if(x.st==='inv')return `<div class="card"><b>${Zn.n} · ${x.n} contra ${x.n}</b>${who(x).map(k=>`<div><small>${nameOf(x,k)}: ${joined(x,k)?'preparado':'pendiente'}</small></div>`).join('')}${!joined(x,me())?`<div class="pcrow"><button class="b" onclick="PokeExp.accept('${BID}')">Unirme</button></div>`:''}</div>${foot}`;
+ const st=stateOf(x);if(!st)return `<div class="card"><small>No se puede leer esta expedición. Actualiza la página.</small></div>${foot}`;
+ const o=owners(x),over=x.st==='end',can=over||st.over?[]:canMove(x,st);
+ if(can.length&&!can.includes(SEL)){SEL=can[0];PEND=null}
+ const sel=can.length?st.al[SEL]:null,boss=st.en[0].boss?st.en[0]:null;
+ const ally=(u,i)=>{const h=H[u.k],r=can.includes(i);return `<button class="pvu ${u.hp?'':'ko'} ${sel&&SEL===i?'on':''} ${r?'rd':''}" data-pv="a-${i}" ${r?`onclick="PokeExp.sel(${i})"`:''} aria-label="${h[1]}, ${u.hp} de ${u.max} PS"><span class="pvs">${spr(h[0],'mine',SHINY[u.k])}</span><b>${h[1]} ${ROM[u.t]}</b>${tchip(h[2])}${bar(u.hp,u.max)}<small>${u.hp}/${u.max}${u.a?' '+it(AR[u.a][0]):''}</small><small><b>${o[i]===me()?'Tú':nameOf(x,o[i])}</b>${!over&&st.acted.includes(i)?' ✓':''}</small><em>${u.pois?'Envenenado':u.guard?'En guardia':ALLY[u.k]?ALLY[u.k][0]:''}</em></button>`};
+ const foe=(f,j)=>{const tgt=sel&&PEND&&f.hp>0;return `<button class="pvu ${f.hp?'':'ko'} ${tgt?'tg':''}" data-pv="e-${j}" ${tgt?`onclick="PokeExp.move('${PEND}',${j})"`:''} aria-label="${f.n}, ${f.hp} de ${f.max} PS"><span class="pvs">${spr(f.d,f.boss?'boss':'')}</span><b>${f.n}</b>${tchip(f.ty)}${bar(f.hp,f.max)}<small>${f.hp}/${f.max}</small><em>${f.stun?'Aturdido':f.burn?'Quemado':f.curse?'Maldito':f.boss?'Jefe':''}</em></button>`};
+ const waiting=[...new Set(ready(st).map(i=>o[i]))].filter(k=>k!==me()).map(k=>nameOf(x,k)).join(' y ');
+ let msg=over?`<b>${x.win==='w'?'¡Expedición completada!':'Expedición fallida'}</b> <small>(${x.why||''})</small>${NOTE[BID]?'<br><small>'+NOTE[BID]+'</small>':''}`
+  :sel?(o[SEL]===me()?`<b>Te toca</b>`:`<b>Mueves por ${nameOf(x,o[SEL])}</b>`)+` <small>${PEND?'Toca al rival que quieres atacar.':''}</small>`:`<b>Esperando a ${waiting}</b><br><small>Si tarda más de 2 minutos, podrás mover por esa persona.</small>`;
+ const act_=sel?(()=>{const h=H[sel.k],col=TY[h[2]][1];return `<div class="pxpsv"><b>${PSV[sel.k][0]}:</b> ${PSV[sel.k][1]}${auraLine(sel.k)}</div><div class="pxact"><button class="pxatk ${PEND==='a'?'aim':''}" style="background:${col}" onclick="PokeExp.aim('a')"><b>Atacar</b><small>Tipo ${TY[h[2]][0]}</small></button><button class="pxatk sp ${PEND==='s'?'aim':''}" style="background:${col}" ${sel.cd?'disabled':''} onclick="PokeExp.aim('s')"><b>${h[4]}</b><small>${sel.cd?'Lista en '+sel.cd+' ronda'+(sel.cd>1?'s':''):KD[h[5]][0]}</small></button></div>`})():'';
+ return `<div class="card"><b>${Zn.n}</b> <small>Tanda ${st.wave+1} de ${CO.waves} · ronda ${st.turn+1}</small></div>
+ <div class="pvf pxbg-${Zn.bg}"><div class="pvrow">${st.en.map(foe).join('')}</div><div class="pvrow">${st.al.map(ally).join('')}</div></div>
+ ${boss&&boss.hp>0?`<div class="pxpsv"><b>${LEAD[boss.ty][0]}:</b> ${LEAD[boss.ty][1]}</div>`:''}
+ <div style="text-align:center;margin:6px 0">${msg}</div>${act_}<div class="pxlog">${st.log.slice(-4).join('<br>')||'&nbsp;'}</div>${foot}`}
+/* el botón de mover por un compañero aparece solo, sin tener que recargar */
+setInterval(()=>{const x=(net().LIVE||{})[BID];if(VIEW==='battle'&&inView()&&!document.hidden&&x&&x.st==='play'&&!PEND){const st=stateOf(x);if(st&&canMove(x,st).length&&!document.querySelector('.pvu.on'))draw()}},15000);
+/* animación de lo ocurrido desde la última vez que se pintó */
+function pvAnim(){if(VIEW!=='battle')return;const x=(net().LIVE||{})[BID];if(!x||!x.co||x.st==='inv'||!full(x))return;const list=mvl(x);
+ if(SHOWN.id!==BID||list.length<=SHOWN.n){SHOWN={id:BID,n:list.length};return}
+ const from=Math.max(SHOWN.n,list.length-4);SHOWN={id:BID,n:list.length};
+ const st=coStart(slots(x),x.z,x.seed|0),evs=[];list.forEach((m,i)=>{const w=st.wave;if(coApply(st,m)&&i>=from&&w===st.wave)evs.push(st.ev.slice())});
+ evs.flat().forEach((v,k)=>setTimeout(()=>{const el=q(`[data-pv="${v.s}-${v.i}"]`);if(!el)return;
+  if(v.a){const at=q(`[data-pv="${v.a[0]}-${v.a[1]}"]`);if(at){const[ax,ay]=mid(at),[bx,by]=mid(el);lunge(at,(bx-ax)*.35,(by-ay)*.35)}}
+  floatTxt(el,v.txt,v.good?'#4ddb6e':v.burn?'#ff9a3c':'#ff5b4d',v.crit);if(!v.good){shake(el);blink(el)}},k*320))}
+
+window.PokeExp={tab:i=>{TAB=i;PULL=null;MSG='';VIEW='home';draw()},view:v=>{VIEW=v;if(v!=='play')MSG='';draw()},open:()=>{TAB=1;VIEW='home';PULL=null;MSG='';const go_=window.PXNEXT;window.PXNEXT=null;if(go_){openB(go_)}else draw();if(S.player&&window.PCNet){window.PCNet.connect();pvChanged()}},
+ mode:k=>{CN=k;draw()},zone:z=>{CZ=+z;draw()},friend,challenge,accept,reject,openB,sel:pvSel,aim,move,surrender,_co:{coReplay,coStart,coApply,ready,ALLY,LEAD,snap,CO},
+ begin:z=>{const e=ex();if(e.run||(z>0&&!e.clr[z-1])||(z<0&&!e.clr[INF_Z]))return;VIEW='play';begin(z)},step:walk,boon,deal,act:turn,up:upgrade,pick,equip,pull,buy,relic,pack,ny:buyNy,list:id=>{LIST=LIST===id?null:id;PULL=null;draw()},bp:bpClaim,
  quit:()=>{const r=ex().run;if(r&&confirm('¿Abandonar? Conservas las monedas, fragmentos y tesoros ya recogidos.'))finish('Has salido de la mazmorra'+(r.inf?' en el piso '+r.f:'')+' con '+r.got+' monedas y '+(r.fr||0)+' fragmentos.')},_h:H,_z:Z,_ar:AR,_ex:ex,_step:step,_act:act};
 })();

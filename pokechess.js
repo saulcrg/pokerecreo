@@ -378,13 +378,13 @@ const BP={id:'bp1',name:'Mewtwo Contraataca',to:new Date(2027,1,1).getTime(),ste
 const BPR=[['m',40],['m',30],['m',40],['m',30],['m',100],['m',50],['m',50],['m',50],['m',50],['p','aerodactyl'],['m',60],['m',70],['m',60],['m',70],['m',200],['m',80],['m',100],['m',80],['m',100],['p','zapdos']];
 const bpOn=()=>Date.now()<BP.to;
 const bpData=()=>{const p=stats();return p.bp&&p.bp.id===BP.id?p.bp:(p.bp={id:BP.id,pts:0,day:'',dp:0})};
-function bpAdd(n){if(!bpOn()||!n)return 0;const b=bpData();if(b.day!==today()){b.day=today();b.dp=0}const k=Math.max(0,Math.min(n,BP.cap-b.dp));b.dp+=k;b.pts+=k;return k}
+function bpAdd(n){if(!bpOn()||!n)return 0;const b=bpData();if(b.day!==today()){b.day=today();b.dp=0}b.dp+=n;b.pts+=n;return n}
 const bpKey=i=>BP.id+'_'+i,bpGot=i=>!!(S.claims||{})[bpKey(i)];
 async function bpClaim(i){const[t,v]=BPR[i];if(!bpOn()||bpGot(i)||bpData().pts<(i+1)*BP.step)return;
  await claimOnce(bpKey(i),()=>{if(bpData().pts<(i+1)*BP.step)return false;const p=stats();if(t==='m')p.ce+=v;else if(t==='d')addEarn(v);else if(p.own[v])p.ce+=200;else p.own[v]=1});
  if(inView()&&g('pchome'))home()}
 function bpCard(){if(!bpOn())return '';const b=bpData(),lvl=Math.min(BPR.length,Math.floor(b.pts/BP.step)),d=Math.ceil((BP.to-Date.now())/864e5);
- return `<div class="card pcbp"><b>Pase · ${BP.name}</b><br><small>Nv. ${lvl}/${BPR.length} · ${d} días · hoy ${b.day===today()?b.dp:0}/${BP.cap} pts</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
+ return `<div class="card pcbp"><b>Pase · ${BP.name}</b><br><small>Nv. ${lvl}/${BPR.length} · ${d} días · ${b.pts} pts</small><div class="pcbar"><i style="width:${lvl>=BPR.length?100:b.pts%BP.step}%"></i></div>
  <div class="pctr">${BPR.map(([t,v],i)=>{const got=bpGot(i),rd=!got&&i<lvl;return `<button class="${got?'ok':rd?'rd':''}" data-bp="${i}" ${rd?'':'disabled'}><b>Nv. ${i+1}</b><span class="r">${t==='p'?icon(v,1.1):coin()}</span><span>${t==='p'?SP[v][1]:v+' monedas'}</span><b>${got?'✓':rd?'Reclamar':(i+1)*BP.step+' pts'}</b></button>`}).join('')}</div></div>`}
 
 /* ---------- inicio y subpestañas ---------- */
@@ -393,7 +393,7 @@ const money=()=>`<div class="pctop">${TAB===0?`<span class="pcmoney" style="marg
 const tabs=()=>bagTabs(['Tienda','Inicio','Gacha'],TAB,'PokeChess.tab');
 let TAB=1,SHOPM='';
 function tab(i){TAB=i;SHOPM='';LAST_PULL=null;menu()}
-const pending=()=>Object.values(LIVE).filter(x=>x&&x.st!=='end'&&(x.w===me()||x.b===me())&&(x.st==='inv'?x.from!==me():replayLive(x).S.t===(x.w===me()?1:-1))).length;
+const pending=()=>Object.values(LIVE).filter(x=>x&&!x.g&&x.st!=='end'&&(x.w===me()||x.b===me())&&(x.st==='inv'?x.from!==me():replayLive(x).S.t===(x.w===me()?1:-1))).length;
 function menu(){if(!inView())return;CUR=null;SEL=-1;ABIL=null;VIEW=null;if(TAB===0)shop();else if(TAB===2)gacha();else home();if(S.player&&!READY&&!ERR)connect()}
 function home(){const k=myLineup().k[0],n=pending();
  g('gg').innerHTML=`<div id="pchome">${tabs()}${money()}<div class="pchero" role="img" aria-label="Tu rey: ${SP[k][1]}">${icon(k,6)}</div>
@@ -703,8 +703,11 @@ function connect(){if(CONN)return CONN;
   .catch(e=>{ERR=msgErr(e);CONN=null;changed()});
  return CONN}
 const msgErr=e=>{const c=String((e&&(e.code||e.message))||e);return /admin-restricted|operation-not-allowed|configuration-not-found/.test(c)?'En Firebase falta activar el acceso anónimo (Authentication).':/permission/i.test(c)?'Las reglas de Firebase no permiten el acceso. Revisa que estén publicadas.':'No se pudo conectar. Revisa tu conexión.'};
-const mine=()=>Object.entries(LIVE).filter(([,x])=>x&&(x.w===me()||x.b===me()));
+const mine=()=>Object.entries(LIVE).filter(([,x])=>x&&!x.g&&(x.w===me()||x.b===me()));
 function changed(){const m=me();if(!m)return;
+ /* retos de PokeExplorers (comparten la misma base de datos) */
+ for(const[id,x]of Object.entries(LIVE))if(x&&x.g==='ex'&&x.st==='inv'&&x.co&&x.from!==m&&(x.b===m||x.c===m)&&!NOTED[id]){NOTED[id]=1;toast(id,x)}
+ if(window.PXchanged)window.PXchanged();
  for(const[id,x]of mine()){
   if(x.st==='end'&&!stats().done.includes(id)){const side=x.w===m?'w':'b';record(id,x.win==='d'?'d':x.win===side?'w':'l',null,mv(x).length)}
   if(x.r!==2){FB.remove(gref(id)).catch(()=>{});delete LIVE[id];continue}
@@ -714,8 +717,8 @@ function changed(){const m=me();if(!m)return;
  if(!inView())return;
  if(CUR){if(!LIVE[CUR]){CUR=null;modes()}else board()}else if(g('pcon'))online();else if(g('pchome'))home()}
 function toast(id,x){const old=g('pct');if(old)old.remove();const d=document.createElement('div');d.id='pct';d.dataset.id=id;
- d.innerHTML=`<div class="card" style="margin:0;border:2px solid #d94b3d"><b>${esc(x.w===x.from?x.wn:x.bn)} te reta a PokeChess</b><div class="pcrow"><button class="b" id="pcya">Aceptar</button><button class="b" id="pcna">Ahora no</button></div></div>`;
- document.body.appendChild(d);g('pcya').onclick=()=>{d.remove();accept(id)};g('pcna').onclick=()=>d.remove()}
+ d.innerHTML=`<div class="card" style="margin:0;border:2px solid #d94b3d"><b>${x.g==='ex'?esc(x.wn)+' te invita a una expedición de PokeExplorers':esc(x.w===x.from?x.wn:x.bn)+' te reta a PokeChess'}</b><div class="pcrow"><button class="b" id="pcya">Aceptar</button><button class="b" id="pcna">Ahora no</button></div></div>`;
+ document.body.appendChild(d);g('pcya').onclick=()=>{d.remove();if(x.g==='ex'){window.PXNEXT=id;go('jue');gsel='ex';jue()}else accept(id)};g('pcna').onclick=()=>d.remove()}
 function accept(id){const x=LIVE[id];if(!x)return;FB.update(gref(id),{st:'play',ts:Date.now(),[x.w===me()?'lw':'lb']:JSON.stringify(myLineup())}).then(()=>{CUR=id;SEL=-1;if(inView())board();else{NEXT=id;go('jue');gsel='pc';jue()}}).catch(()=>alert('No se pudo aceptar el reto.'))}
 function finish(id,win,why){FB.update(gref(id),{st:'end',win,why,ts:Date.now()}).catch(()=>alert('No se pudo enviar. Revisa la conexión.'))}
 function challenge(name){const k=slugOf(name),m=me();if(mine().some(([,x])=>x.st!=='end'&&(x.w===k||x.b===k)))return alert('Ya tenéis un reto o una partida abierta.');
@@ -737,5 +740,6 @@ function online(){const el=g('pcon');if(!el)return;
  el.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>FB.remove(gref(b.dataset.rj)));
  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>challenge(fr[+b.dataset.ch]))}
 
+window.PCNet={connect,get:()=>({FB,DB,LIVE,READY,ERR})};
 window.PokeChess={tab,open:()=>{CUR=NEXT;NEXT=null;SEL=-1;ABIL=null;VIEW=null;INFO=null;TAB=1;CUR?board():menu()},watch:()=>{if(S.player)connect()},_e:E};
 })();
