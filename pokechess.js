@@ -705,8 +705,9 @@ function connect(){if(CONN)return CONN;
 const msgErr=e=>{const c=String((e&&(e.code||e.message))||e);return /admin-restricted|operation-not-allowed|configuration-not-found/.test(c)?'En Firebase falta activar el acceso anónimo (Authentication).':/permission/i.test(c)?'Las reglas de Firebase no permiten el acceso. Revisa que estén publicadas.':'No se pudo conectar. Revisa tu conexión.'};
 const mine=()=>Object.entries(LIVE).filter(([,x])=>x&&!x.g&&(x.w===me()||x.b===me()));
 function changed(){const m=me();if(!m)return;
- /* retos de PokeExplorers (comparten la misma base de datos) */
- for(const[id,x]of Object.entries(LIVE))if(x&&x.g==='ex'&&x.st==='inv'&&x.co&&x.from!==m&&(x.b===m||x.c===m)&&!NOTED[id]){NOTED[id]=1;toast(id,x)}
+ /* invitaciones de PokeExplorers (cooperativo desactivado por ahora) */
+ const COOP=false;
+ if(COOP)for(const[id,x]of Object.entries(LIVE))if(x&&x.g==='ex'&&x.st==='inv'&&x.co&&x.from!==m&&(x.b===m||x.c===m)&&!NOTED[id]){NOTED[id]=1;toast(id,x)}
  if(window.PXchanged)window.PXchanged();
  for(const[id,x]of mine()){
   if(x.st==='end'&&!stats().done.includes(id)){const side=x.w===m?'w':'b';record(id,x.win==='d'?'d':x.win===side?'w':'l',null,mv(x).length)}

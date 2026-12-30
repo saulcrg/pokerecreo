@@ -283,7 +283,7 @@ function home(){const e=ex(),lead=e.team[0];
  return `<div class="pchero" role="img" aria-label="Tu líder: ${H[lead][1]}">${hic(lead,6)}</div>
  <div class="pxsix">${e.team.map(k=>`<span>${hic(k,1.2)}<small>${H[k][1]} ${ROM[tier(k)]}</small>${eqOf(k)?it(AR[eqOf(k)][0]):''}</span>`).join('')}</div>
  ${note()}<div class="pchm"><button class="b pcplay" onclick="PokeExp.view('play')">${e.run?'Continuar':'Jugar'}</button><button class="b" onclick="PokeExp.view('team')">Equipo</button></div>
- ${nyOn()?`<div class="pcrow"><button class="b red" onclick="PokeExp.tab(0)">${it('shiny-stone')} Pack de Año Nuevo</button></div>`:''}<div class="pcrow"><button class="b pcplay" onclick="PokeExp.view('pvp')">En línea${pvPending()?`<i>${pvPending()}</i>`:''}</button></div><div class="pcrow"><button class="b" onclick="PokeExp.view('arts')">Artefactos</button><button class="b" onclick="PokeExp.view('dex')">Pokédex</button></div>${bpCard()}`}
+ ${nyOn()?`<div class="pcrow"><button class="b red" onclick="PokeExp.tab(0)">${it('shiny-stone')} Pack de Año Nuevo</button></div>`:''}${COOP?`<div class="pcrow"><button class="b pcplay" onclick="PokeExp.view('pvp')">En línea${pvPending()?`<i>${pvPending()}</i>`:''}</button></div>`:''}<div class="pcrow"><button class="b" onclick="PokeExp.view('arts')">Artefactos</button><button class="b" onclick="PokeExp.view('dex')">Pokédex</button></div>${bpCard()}`}
 const xk=v=>'x'+(v<10?v.toFixed(1).replace('.',','):Math.round(v));
 function zones(){const e=ex(),next=Z.findIndex((z,i)=>!e.clr[i]),done=Z.filter((z,i)=>e.clr[i]).length;
  const full=(z,i)=>{const seen=e.seen[z.boss[0]];return `<div class="card pxzone pxbg-${z.bg}"><div class="pxzin"><b>${i+1}. ${z.n}</b><div class="pxrow">${seen?spr(z.boss[0],'mini'):'<span class="pxunk">?</span>'}<small>${z.floors} pisos · Jefe: ${seen?z.boss[1]+' '+tchip(z.boss[2]):'desconocido'}<br>Rivales ${xk(z.mul)} a ${xk(z.mul*Math.pow(FG,z.floors-1))}<br>Primera vez: ${z.first} ${coin()} y ${15+3*i} ${gem()}</small></div>
@@ -629,6 +629,8 @@ function coApply(st,mv){const p=String(mv).split('-'),i=+p[0],kind=p[1],j=+p[2];
 function coReplay(team,z,seed,moves){const st=coStart(team,z,seed);for(const m of moves){if(!coApply(st,m))break}return st}
 
 /* ---- sala y expedición ---- */
+/* cooperativo desactivado por ahora: poner a true aquí y en pokechess.js para recuperarlo */
+const COOP=false;
 const WAIT=12e4;/* pasado este tiempo sin jugadas, un compañero puede mover por el que falta */
 let CN=2,PICKF=[],CZ=null,BID=null,SEL=0,PEND=null,SHOWN={id:null,n:0},NOTE={},CO_FR=[];
 const me=()=>slugOf(S.player||'');
@@ -734,7 +736,7 @@ function pvAnim(){if(VIEW!=='battle')return;const x=(net().LIVE||{})[BID];if(!x|
   if(v.a){const at=q(`[data-pv="${v.a[0]}-${v.a[1]}"]`);if(at){const[ax,ay]=mid(at),[bx,by]=mid(el);lunge(at,(bx-ax)*.35,(by-ay)*.35)}}
   floatTxt(el,v.txt,v.good?'#4ddb6e':v.burn?'#ff9a3c':'#ff5b4d',v.crit);if(!v.good){shake(el);blink(el)}},k*320))}
 
-window.PokeExp={tab:i=>{TAB=i;PULL=null;MSG='';VIEW='home';draw()},view:v=>{VIEW=v;if(v!=='play')MSG='';draw()},open:()=>{TAB=1;VIEW='home';PULL=null;MSG='';const go_=window.PXNEXT;window.PXNEXT=null;if(go_){openB(go_)}else draw();if(S.player&&window.PCNet){window.PCNet.connect();pvChanged()}},
+window.PokeExp={tab:i=>{TAB=i;PULL=null;MSG='';VIEW='home';draw()},view:v=>{VIEW=v;if(v!=='play')MSG='';draw()},open:()=>{TAB=1;VIEW='home';PULL=null;MSG='';const go_=COOP&&window.PXNEXT;window.PXNEXT=null;if(go_){openB(go_)}else draw();if(S.player&&window.PCNet){window.PCNet.connect();pvChanged()}},
  mode:k=>{CN=k;draw()},zone:z=>{CZ=+z;draw()},friend,challenge,accept,reject,openB,sel:pvSel,aim,move,surrender,_co:{coReplay,coStart,coApply,ready,ALLY,LEAD,snap,CO},
  begin:z=>{const e=ex();if(e.run||(z>0&&!e.clr[z-1])||(z<0&&!e.clr[INF_Z]))return;VIEW='play';begin(z)},step:walk,boon,deal,act:turn,up:upgrade,pick,equip,pull,buy,relic,pack,ny:buyNy,list:id=>{LIST=LIST===id?null:id;PULL=null;draw()},bp:bpClaim,
  quit:()=>{const r=ex().run;if(r&&confirm('¿Abandonar? Conservas las monedas, fragmentos y tesoros ya recogidos.'))finish('Has salido de la mazmorra'+(r.inf?' en el piso '+r.f:'')+' con '+r.got+' monedas y '+(r.fr||0)+' fragmentos.')},_h:H,_z:Z,_ar:AR,_ex:ex,_step:step,_act:act};
