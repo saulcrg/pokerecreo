@@ -90,16 +90,18 @@ const AR={
  cometa:['comet-shard','Fragmento cometa',4,'all',.22],corona:['relic-crown','Corona antigua',4,'crown',.3]};
 const arTxt=(k,t)=>{const a=AR[k],v=val(k,t),p=Math.round(v*100);return {atk:'+'+p+' % de daño',def:'-'+p+' % de daño recibido',drain:'Recupera el '+p+' % del daño hecho',coin:'+'+p+' % de monedas en combate',hp:'+'+p+' % de PS máximos',regen:'Cura un '+p+' % de PS cada turno',thorns:'Devuelve el '+p+' % del daño recibido',crit:p+' % de golpe crítico (x1,6)',first:p+' % de atacar primero aunque sea más lento',spe:'+'+p+' % de velocidad',lum:p+' % de curarse de un estado al final del turno',cd:'La especial tarda 1 turno menos y pega un '+Math.round(.1*(t||1)*100)+' % más',orb:'+'+p+' % de daño, pierde 5 % de PS al atacar',sash:'Una vez por expedición aguanta un golpe mortal con el '+p+' % de PS',super:'+'+p+' % si es muy eficaz',all:'+'+p+' % de daño y PS',crown:'Especial '+p+' % más fuerte y con 1 turno menos'}[a[3]]};
 const CAP={def:.4,crit:.6,first:.75,spe:1.2,lum:1,drain:.4,regen:.14,thorns:.8,sash:.8};
+/* cuánto sube el efecto principal cada mejora, según la rareza del artefacto */
+const UPG=[0,.04,.05,.05,.14];
 const UPMAX=10,upLv=k=>Math.min(UPMAX,+(ex().up[k]||0)),upCost=k=>10+5*upLv(k);
 /* al mejorar un artefacto sube su efecto (+5 % por nivel) y un extra relacionado: [clave, valor por nivel, texto] */
 const SEC={banda:['crit',.01,'de golpe crítico'],piedra:['hp',.02,'de PS máximos'],campana:['regen',.004,'de PS curados cada turno'],moneda:['fr',.08,'de ganar un fragmento extra al vencer'],
  ps:['regen',.004,'de PS curados cada turno'],restos:['hp',.02,'de PS máximos'],casco:['def',.015,'menos de daño recibido'],lupa:['critx',.04,'más de daño en los críticos'],
  garra:['first',.02,'de daño si atacas primero'],pluma:['first',.02,'de daño si atacas primero'],panuelo:['atk',.015,'de daño'],zidra:['stat',.05,'menos de daño por estados'],
  eter:['sp',.03,'de daño en la especial'],vida:['recoil',.07,'menos de retroceso'],focus:['def',.01,'menos de daño recibido'],experto:['atk',.01,'de daño'],
- cometa:['spe',.02,'de velocidad'],corona:['sheal',.015,'de PS curados al usar la especial']};
+ cometa:['spe',.03,'de velocidad'],corona:['sheal',.025,'de PS curados al usar la especial']};
 const sx=(m,key)=>{const a=eqOf(m.k);return a&&SEC[a][0]===key?SEC[a][1]*upLv(a):0};
-const secTxt=(k,l)=>'+'+String(Math.round(SEC[k][1]*l*1000)/10).replace('.',',')+' % '+SEC[k][2];
-const val=(k,t)=>{const e=AR[k][3];if(e==='cd')return 1;const v=AR[k][4]*(1+.15*((t||1)-1))*(1+.05*upLv(k));return CAP[e]?Math.min(CAP[e],v):v};
+const secTxt=(k,l)=>(/^(menos|más) /.test(SEC[k][2])?'':'+')+String(Math.round(SEC[k][1]*l*1000)/10).replace('.',',')+' % '+SEC[k][2];
+const val=(k,t)=>{const e=AR[k][3];if(e==='cd')return 1;const v=AR[k][4]*(1+.15*((t||1)-1))*(1+UPG[AR[k][2]]*upLv(k));return CAP[e]?Math.min(CAP[e],v):v};
 const frags=()=>{const e=ex();return Math.max(0,(e.fe||0)-(e.fs||0))};
 const gem=()=>`<img class="pccoin" alt="fragmentos" src="${ITM}star-piece.png">`;
 const addFr=(r,n)=>{const e=ex();e.fe=(e.fe||0)+n;r.fr=(r.fr||0)+n;return n};
@@ -462,8 +464,8 @@ function teamView(){const e=ex(),ids=Object.keys(H).filter(k=>e.own[k]||avail(k)
  ${e.team.map(k=>`<div class="pxeq">${hic(k)}<b>${H[k][1]}</b><select onchange="PokeExp.equip('${k}',this.value)"><option value="">Sin artefacto</option>${arts.map(a=>`<option value="${a}" ${eqOf(k)===a?'selected':''}>${AR[a][1]} ${ROM[e.art[a]]}</option>`).join('')}</select>${eqOf(k)?`<small>${it(AR[eqOf(k)][0])} ${arTxt(eqOf(k),e.art[eqOf(k)])}${upLv(eqOf(k))?' · '+secTxt(eqOf(k),upLv(eqOf(k))):''}</small>`:''}</div>`).join('')}</div>
  ${ids.map(k=>{const h=H[k],own=e.own[k],i=e.team.indexOf(k),mul=own?lvMul(k):1;return `<div class="lgr" style="cursor:default;${own?'':'opacity:.45'}"><span class="lgi">${hic(k)}</span><span class="lgx"><b style="color:${RCOL[h[3]]}">${h[1]} ${own?'Tier '+ROM[tier(k)]:''}</b><small>${stars(h[3])} ${tchip(h[2])}<br>PS ${Math.round(BASE[h[3]][0]*mul)} · Ataque ${Math.round(BASE[h[3]][1]*mul)} · Velocidad ${Math.round(SPD[h[0]]*(own?1+.04*(tier(k)-1):1))}<br>${MV[k][0]} ${tchip(MV[k][1])}: ${MV[k][3]}<br><i>${PSV[k][0]}:</i> ${PSV[k][1]}${auraLine(k)}</small></span>${own?`<button class="b" onclick="PokeExp.pick('${k}')">${i>=0?'Quitar':'Elegir'}</button>`:''}</div>`}).join('')}${back()}`}
 function artsView(){const e=ex();
- return `<div class="card"><b>Artefactos</b> <small>${gem()}${frags()}</small><br><small>Se equipan en Equipo, uno por Pokémon. Los repetidos suben de tier. Con fragmentos estelares puedes mejorarlos hasta +10: cada nivel refuerza su efecto y un extra relacionado.</small></div>
- ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · '+secTxt(k,l):''}<br><i>${l<UPMAX?'Cada mejora: '+secTxt(k,1):'Mejora al máximo'}</i></small></span>${t?l<UPMAX?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:'<b>Máx.</b>':''}</div>`}).join('')}${back()}`}
+ return `<div class="card"><b>Artefactos</b> <small>${gem()}${frags()}</small><br><small>Se equipan en Equipo, uno por Pokémon. Los repetidos suben de tier. Con fragmentos estelares puedes mejorarlos hasta +10: cada nivel refuerza su efecto y un extra relacionado. Cuanto más raro es el artefacto, más sube cada mejora.</small></div>
+ ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · '+secTxt(k,l):''}<br><i>${l<UPMAX?'Cada mejora: '+(a[3]==='cd'?'':'el efecto crece un '+Math.round(UPG[a[2]]*100)+' % y ')+secTxt(k,1):'Mejora al máximo'}</i></small></span>${t?l<UPMAX?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:'<b>Máx.</b>':''}</div>`}).join('')}${back()}`}
 function dexView(){const e=ex(),all=Z.flatMap(z=>z.mob.map(m=>[...m,z.n,0]).concat([[...z.boss,z.n,1]]));
  return `<div class="card"><b>Pokédex de expedición</b><br><small>${all.filter(m=>e.seen[m[0]]).length} de ${all.length} descubiertos. Cada Pokémon aparece al enfrentarte a él.</small></div>
  <div class="pcgr">${all.map(m=>e.seen[m[0]]?`<span class="pctl">${spr(m[0],'mini')}<b>${m[1]}</b>${tchip(m[2])}<small>${m[3]}${m[4]?' · Jefe':''}</small></span>`:`<span class="pctl no"><span class="pxunk">?</span><b>???</b><small>${m[3]}${m[4]?' · Jefe':''}</small></span>`).join('')}</div>${back()}`}
@@ -683,7 +685,7 @@ const CO={hp:1.3,waves:3,maxT:60,mobHp:34,mobAtk:6.5,bossHp:95,bossAtk:8.5};
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* foto del Pokémon en el momento de unirse: tier y artefacto */
 const snap=k=>{const e=ex(),a=eqOf(k);return {k,t:tier(k),a:a||'',at:a?e.art[a]:0,up:a?upLv(a):0}};
-const afx=(u,type)=>{if(!u.a||!AR[u.a]||AR[u.a][3]!==type)return 0;if(type==='cd')return 1;const v=AR[u.a][4]*(1+.15*(u.at-1))*(1+.05*u.up);return CAP[type]?Math.min(CAP[type],v):v};
+const afx=(u,type)=>{if(!u.a||!AR[u.a]||AR[u.a][3]!==type)return 0;if(type==='cd')return 1;const v=AR[u.a][4]*(1+.15*(u.at-1))*(1+UPG[AR[u.a][2]]*u.up);return CAP[type]?Math.min(CAP[type],v):v};
 function mkUnit(m){const h=H[m.k],u={k:m.k,t:Math.max(1,Math.min(MAXT,m.t|0)),a:AR[m.a]?m.a:'',at:Math.max(1,Math.min(MAXT,m.at|0)),up:Math.min(UPMAX,Math.max(0,m.up|0))};
  u.boost=1;u.lv=1+.1*(u.t-1);
  u.max=u.hp=Math.round(BASE[h[3]][0]*u.lv*u.boost*(1+afx(u,'hp')+afx(u,'all'))*CO.hp);
