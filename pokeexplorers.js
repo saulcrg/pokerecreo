@@ -90,14 +90,20 @@ const AR={
  cometa:['comet-shard','Fragmento cometa',4,'all',.22],corona:['relic-crown','Corona antigua',4,'crown',.3]};
 const arTxt=(k,t)=>{const a=AR[k],v=val(k,t),p=Math.round(v*100);return {atk:'+'+p+' % de daño',def:'-'+p+' % de daño recibido',drain:'Recupera el '+p+' % del daño hecho',coin:'+'+p+' % de monedas en combate',hp:'+'+p+' % de PS máximos',regen:'Cura un '+p+' % de PS cada turno',thorns:'Devuelve el '+p+' % del daño recibido',crit:p+' % de golpe crítico (x1,6)',first:p+' % de atacar primero aunque sea más lento',spe:'+'+p+' % de velocidad',lum:p+' % de curarse de un estado al final del turno',cd:'La especial tarda 1 turno menos y pega un '+Math.round(.1*(t||1)*100)+' % más',orb:'+'+p+' % de daño, pierde 5 % de PS al atacar',sash:'Una vez por expedición aguanta un golpe mortal con el '+p+' % de PS',super:'+'+p+' % si es muy eficaz',all:'+'+p+' % de daño y PS',crown:'Especial '+p+' % más fuerte y con 1 turno menos'}[a[3]]};
 const CAP={def:.4,crit:.6,first:.75,spe:1.2,lum:1,drain:.4,regen:.14,thorns:.8,sash:.8};
-const upLv=k=>+(ex().up[k]||0),upCost=k=>4+2*upLv(k);
-const val=(k,t)=>{const e=AR[k][3];if(e==='cd')return 1;const v=AR[k][4]*(1+.15*((t||1)-1))*(1+.04*upLv(k));return CAP[e]?Math.min(CAP[e],v):v};
-/* cada nivel de mejora da además +6 % de PS y ataque a quien lo lleva */
-const upBoost=m=>{const a=eqOf(m.k);return a?1+.06*upLv(a):1};
+const UPMAX=10,upLv=k=>Math.min(UPMAX,+(ex().up[k]||0)),upCost=k=>10+5*upLv(k);
+/* al mejorar un artefacto sube su efecto (+5 % por nivel) y un extra relacionado: [clave, valor por nivel, texto] */
+const SEC={banda:['crit',.01,'de golpe crítico'],piedra:['hp',.02,'de PS máximos'],campana:['regen',.004,'de PS curados cada turno'],moneda:['fr',.08,'de ganar un fragmento extra al vencer'],
+ ps:['regen',.004,'de PS curados cada turno'],restos:['hp',.02,'de PS máximos'],casco:['def',.015,'menos de daño recibido'],lupa:['critx',.04,'más de daño en los críticos'],
+ garra:['first',.02,'de daño si atacas primero'],pluma:['first',.02,'de daño si atacas primero'],panuelo:['atk',.015,'de daño'],zidra:['stat',.05,'menos de daño por estados'],
+ eter:['sp',.03,'de daño en la especial'],vida:['recoil',.07,'menos de retroceso'],focus:['def',.01,'menos de daño recibido'],experto:['atk',.01,'de daño'],
+ cometa:['spe',.02,'de velocidad'],corona:['sheal',.015,'de PS curados al usar la especial']};
+const sx=(m,key)=>{const a=eqOf(m.k);return a&&SEC[a][0]===key?SEC[a][1]*upLv(a):0};
+const secTxt=(k,l)=>'+'+String(Math.round(SEC[k][1]*l*1000)/10).replace('.',',')+' % '+SEC[k][2];
+const val=(k,t)=>{const e=AR[k][3];if(e==='cd')return 1;const v=AR[k][4]*(1+.15*((t||1)-1))*(1+.05*upLv(k));return CAP[e]?Math.min(CAP[e],v):v};
 const frags=()=>{const e=ex();return Math.max(0,(e.fe||0)-(e.fs||0))};
 const gem=()=>`<img class="pccoin" alt="fragmentos" src="${ITM}star-piece.png">`;
 const addFr=(r,n)=>{const e=ex();e.fe=(e.fe||0)+n;r.fr=(r.fr||0)+n;return n};
-function upgrade(k){const e=ex();if(!e.art[k]||frags()<upCost(k))return;e.fs=(e.fs||0)+upCost(k);e.up[k]=upLv(k)+1;save();draw()}
+function upgrade(k){const e=ex();if(!e.art[k]||upLv(k)>=UPMAX||frags()<upCost(k))return;e.fs=(e.fs||0)+upCost(k);e.up[k]=upLv(k)+1;save();draw()}
 /* 20 zonas: [nombre, fondo, pisos, jefe, ventajas, rivales]. La dificultad crece exponencialmente por zona y por piso. */
 const ZG=1.135,FG=1.08;
 const Z=[
@@ -120,9 +126,15 @@ const Z=[
  ['Núcleo Ígneo','lava',6,[383,'Groudon','ground'],['cuerpo','furia'],[[607,'Litwick','fire'],[636,'Larvesta','bug'],[631,'Heatmor','fire'],[554,'Darumaka','fire']]],
  ['Templo del Mar','sea',6,[382,'Kyogre','water'],['piel','cosecha'],[[320,'Wailmer','water'],[370,'Luvdisc','water'],[458,'Mantyke','water'],[592,'Frillish','ghost']]],
  ['Espacio Distorsionado','night',6,[487,'Giratina','ghost'],['maleficio','arena'],[[442,'Spiritomb','dark'],[479,'Rotom','electric'],[577,'Solosis','psychic'],[599,'Klink','steel']]],
- ['Cima de Laqua','sky',6,[384,'Rayquaza','dragon'],['furia','roca'],[[371,'Bagon','dragon'],[610,'Axew','dragon'],[621,'Druddigon','dragon'],[334,'Altaria','dragon']]]].map(([n,bg,floors,boss,bb,mob],i)=>({n,bg,floors,boss,bb,mob,mul:Math.pow(ZG,i),first:100+40*i}));
+ ['Cima de Laqua','sky',6,[384,'Rayquaza','dragon'],['furia','roca'],[[371,'Bagon','dragon'],[610,'Axew','dragon'],[621,'Druddigon','dragon'],[334,'Altaria','dragon']]]].map(([n,bg,floors,boss,bb,mob],i)=>({n,bg,floors,boss,bb,mob,mul:i<6?Math.pow(ZG,i):Math.pow(ZG,5)*Math.pow(1.045,i-5),first:100+40*i}));
 /* modo infinito: se abre al superar la zona 5 */
 const INF_Z=4,infMul=f=>1.6*Math.pow(1.15,f-1),mulOf=r=>r.inf?infMul(r.f):Z[r.z].mul*Math.pow(FG,r.f-1);
+/* habilidad propia de los jefes legendarios, por número de Pokédex: [objeto, nombre, texto] */
+const LG={646:['never-melt-ice','Cero absoluto','Su golpe más fuerte congela'],383:['red-orb','Sequía','Tus ataques de agua hacen la mitad y su golpe más fuerte quema'],
+ 382:['blue-orb','Diluvio','Tus ataques de fuego hacen la mitad y su golpe más fuerte baja tu defensa'],487:['griseous-orb','Mundo distorsión','El orden se invierte: ataca primero el más lento'],
+ 384:['jade-orb','Corriente delta','Tus ataques no son muy eficaces contra él y su golpe más fuerte sube su velocidad']};
+const legend=F=>F&&F.boss&&LG[F.d]?F.d:0;
+const lgTag=d=>`<span>${it(LG[d][0])}<b>${LG[d][1]}</b><small>${LG[d][2]}</small></span>`;
 /* ventajas de los jefes: [objeto, nombre, texto] */
 const BB={roca:['hard-stone','Roca dura','Recibe un 15 % menos de daño'],arena:['smooth-rock','Tormenta de arena','Tu Pokémon pierde un 2 % de PS cada turno'],
  cosecha:['sitrus-berry','Cosecha','Se cura un 3 % cada turno'],maleficio:['spell-tag','Maleficio','Tus especiales tardan un turno más'],
@@ -196,7 +208,7 @@ function floor(z,f){
  return {open:[...open],t,pos:start,seen:[start,...adj(start)]}}
 function begin(z){const e=ex(),inf=z<0?1:0;if(inf)z=rnd(Z.length);e.run={v:3,id:'x'+Date.now().toString(36)+rnd(1e4),z,inf,fr:0,f:1,team:e.team.map(k=>({k,dmg:0,cd:0,sash:0})),a:0,bo:{},map:floor(z,inf?0:1),fight:null,boon:null,deal:null,got:0,log:''};MSG='';save();draw()}
 const bo=(r,k)=>r.bo[k]||0;
-const maxHp=(r,m)=>Math.max(1,Math.round(BASE[H[m.k][3]][0]*lvMul(m.k)*upBoost(m)*(1+.2*bo(r,'hp')-.15*bo(r,'fragil'))*(1+fx(m,'hp')+fx(m,'all'))));
+const maxHp=(r,m)=>Math.max(1,Math.round(BASE[H[m.k][3]][0]*lvMul(m.k)*(1+sx(m,'hp'))*(1+.2*bo(r,'hp')-.15*bo(r,'fragil'))*(1+fx(m,'hp')+fx(m,'all'))));
 const hpOf=(r,m)=>Math.max(0,maxHp(r,m)-m.dmg);
 const healM=(r,m,x)=>{if(hpOf(r,m)>0)m.dmg=Math.max(0,m.dmg-Math.round(maxHp(r,m)*x))};
 const hurtAll=(r,x)=>r.team.forEach(m=>{const h=hpOf(r,m);if(h>0)m.dmg+=Math.min(h-1,Math.round(maxHp(r,m)*x))});
@@ -254,7 +266,7 @@ const allyBadges=(F,m)=>badges({sts:m.sts,sg:m.sg,veil:F.veil});
 /* parte del daño rival que ignora tus defensas, y cuánto más pega según el modo */
 const pierce=r=>r.inf?Math.min(.65,.35+.015*(r.f-1)):Math.min(.45,.15+.015*r.z);
 const foeDmg=r=>r.inf?1.5:1+Math.min(.35,.03*r.z);
-const spdOf=(r,m)=>Math.round(SPD[H[m.k][0]]*(1+.04*(tier(m.k)-1))*(1+fx(m,'spe'))*(1+.3*bo(r,'spe'))*(1+.6*bo(r,'prisa'))*Math.pow(.5,bo(r,'lento'))*(m.k==='sneasel'?1.3:1)*smul(stg(m,'s')));
+const spdOf=(r,m)=>Math.round(SPD[H[m.k][0]]*(1+.04*(tier(m.k)-1))*(1+fx(m,'spe'))*(1+sx(m,'spe'))*(1+.3*bo(r,'spe'))*(1+.6*bo(r,'prisa'))*Math.pow(.5,bo(r,'lento'))*(m.k==='sneasel'?1.3:1)*smul(stg(m,'s')));
 const spdF=(r,F)=>Math.round((SPD[F.d]||50)*(1+.02*r.z)*(F.boss?1.1:1)*smul(stg(F,'s')));
 /* cada cambio se anota en orden para animarlo */
 function ev(r,o){const F=r.fight;if(!F)return;const m=r.team[r.a];
@@ -286,7 +298,7 @@ function foeTurn(r){const F=r.fight,m=r.team[r.a],h=H[m.k],me=m.k,ty=typeOf(F,m)
  const big=F.boss&&F.turn%3===0;
  /* golpe sin defensas; "def" acumula todo lo que lo reduce */
  const raw=F.atk*foeDmg(r)*(big?1.7:1)*(me==='rayquaza'?Math.min(1,eff(F.ty,ty)):eff(F.ty,ty))*(.9+Math.random()*.2)*Math.pow(1.15,bo(r,'prisa'))*weak(F,F.boss)*smul(stg(F,'a'))*(has(F,'furia')&&F.hp<F.max/2?1.25:1);
- let def=Math.pow(.8,bo(r,'def'))*Math.pow(.7,bo(r,'lento'))*(1-fx(m,'def'))/smul(stg(m,'d'));
+ let def=Math.pow(.8,bo(r,'def'))*Math.pow(.7,bo(r,'lento'))*(1-fx(m,'def'))*(1-sx(m,'def'))/smul(stg(m,'d'));
  if(me==='squirtle'||me==='raikou')def*=.85;if(teamHas(r,'suicune'))def*=.9;
  if(me==='dragonite'&&hpOf(r,m)>=maxHp(r,m))def*=.5;
  const p=pierce(r);let d=raw*(def<1?p+(1-p)*def:def);
@@ -300,6 +312,8 @@ function foeTurn(r){const F=r.fight,m=r.team[r.a],h=H[m.k],me=m.k,ty=typeOf(F,m)
  d=Math.min(d,hpOf(r,m));m.dmg+=d;ev(r,{t:'foe',txt:'-'+d,big});say(F.n+(big?' usa su golpe más fuerte':' ataca')+': -'+d+' PS.');
  const th=fx(m,'thorns')+.2*bo(r,'thorn');if(th)foeHurt(r,d*th,{lab:fx(m,'thorns')?'Casco dentado':'Púas'});
  if(F.hp<=0||hpOf(r,m)<=0)return;
+ const lg=big?legend(F):0;
+ if(lg===646)status(r,'ally','frz');if(lg===383)status(r,'ally','brn');if(lg===382)stage(r,m,'ally','d',-1,h[1]);if(lg===384)stage(r,F,'foe','s',1,F.n);
  const s=FST[F.ty];if(s&&Math.random()<s[1]*(F.boss?1.25:1))status(r,'ally',s[0]);
  if(me==='pikachu'&&Math.random()<.25)status(r,'foe','par');
  if(me==='gengar'&&Math.random()<.25)stage(r,F,'foe','a',-1,F.n)}
@@ -319,20 +333,23 @@ function allyTurn(r,sp){const F=r.fight,e=ex(),m=r.team[r.a],h=H[m.k],me=m.k;
  get('vs').forEach(f=>{if(F.sts&&F.sts.t===f[1])pow=Math.max(pow,f[2])});
  let x=eff(ty,F.ty);if(me==='greninja')x=Math.max(1,x);if(x>1&&me==='mew')x=1.9;
  if(get('nofairy').length&&F.ty==='fairy')x=0;
+ const lg=legend(F);if(lg===384)x=Math.min(1,x);
  const art=eqOf(me),at=art&&AR[art][3],low=hpOf(r,m)/maxHp(r,m),first=F.first;
- let d=BASE[h[3]][1]*lvMul(me)*upBoost(m)*pow*x*(1+.2*bo(r,'atk')+.3*bo(r,'sangre'))*(1+fx(m,'atk')+fx(m,'all')+fx(m,'orb'))*smul(stg(m,'a'))/smul(stg(F,'d'))*weak(m,false);
+ let d=BASE[h[3]][1]*lvMul(me)*(1+sx(m,'atk'))*(F.first?1+sx(m,'first'):1)*pow*x*(1+.2*bo(r,'atk')+.3*bo(r,'sangre'))*(1+fx(m,'atk')+fx(m,'all')+fx(m,'orb'))*smul(stg(m,'a'))/smul(stg(F,'d'))*weak(m,false);
  if(x>1)d*=1+fx(m,'super')+.25*bo(r,'supr');
- if(sp)d*=1+.15*bo(r,'spd')+(at==='cd'?.1*e.art[art]:0)+fx(m,'crown');
+ if(sp)d*=1+sx(m,'sp')+.15*bo(r,'spd')+(at==='cd'?.1*e.art[art]:0)+fx(m,'crown');
  if(me==='charmander'&&low<.34)d*=1.4;if(me==='machop'&&low<.5)d*=1.3;if(me==='greninja')d*=1.1;if(me==='rayquaza')d*=1.15;if(me==='chienpao')d*=1.25;if(me==='sneasel'&&first)d*=1.2;
  if(me==='scizor'&&!sp)d*=1.2;if(me==='lucario'){d*=1+.06*F.foc;if(!sp)F.foc=Math.min(5,F.foc+1)}if(me==='quaxly')d*=1+Math.min(.3,.06*F.turn);
+ if((lg===383&&ty==='water')||(lg===382&&ty==='fire'))d*=.5;
  if(has(F,'roca'))d*=.85;if(has(F,'piel')&&!sp)d*=.75;
- const hits=(get('hits')[0]||[0,1])[1],pc_=fx(m,'crit')+.15*bo(r,'crit')+({cubone:.15,absol:.25,sprigatito:.12}[me]||0)+get('crit').reduce((v,f)=>v+f[1]*r.team.filter(y=>hpOf(r,y)>0).length,0);
+ const hits=(get('hits')[0]||[0,1])[1],pc_=fx(m,'crit')+sx(m,'crit')+.15*bo(r,'crit')+({cubone:.15,absol:.25,sprigatito:.12}[me]||0)+get('crit').reduce((v,f)=>v+f[1]*r.team.filter(y=>hpOf(r,y)>0).length,0);
  let total=0;const name=sp?mv[0]:'ataque de tipo '+TY[ty][0];
- for(let i=0;i<hits&&F.hp>0;i++){const crit=x>0&&Math.random()<pc_;let n=d*(.9+Math.random()*.2)*(crit?(me==='decidueye'?2.2:1.6):1);
+ for(let i=0;i<hits&&F.hp>0;i++){const crit=x>0&&Math.random()<pc_;let n=d*(.9+Math.random()*.2)*(crit?(me==='decidueye'?2.2:1.6)+sx(m,'critx'):1);
   n=x?Math.min(F.hp,Math.max(1,Math.round(n))):0;F.hp-=n;total+=n;ev(r,{t:'atk',txt:x?'-'+n:'No le afecta',crit,x,name,ty});
   say(h[1]+' usa '+name+': '+(x?'-'+n+(crit?' ¡crítico!':'')+(x>1?' ¡muy eficaz!':x<1?' (poco eficaz)':''):'no le afecta.'))}
  const dr=get('drain').reduce((v,f)=>v+f[1],0)+fx(m,'drain')+.1*bo(r,'drain')+(me==='ceruledge'?.2:0);if(dr&&total)allyHeal(r,m,total*dr,'Drenaje');
- if(at==='orb'&&total)allyHurt(r,m,maxHp(r,m)*.05,{lab:'Vidasfera'},1);
+ if(at==='orb'&&total)allyHurt(r,m,maxHp(r,m)*.05*(1-sx(m,'recoil')),{lab:'Vidasfera'},1);
+ if(sp&&sx(m,'sheal'))allyHeal(r,m,maxHp(r,m)*sx(m,'sheal'),'Corona');
  if(has(F,'cuerpo')&&me!=='hatterene'&&Math.random()<.25)status(r,'ally','brn');
  if(me==='entei'&&!sp&&total&&Math.random()<.3)status(r,'foe','brn');
  if(x){for(const f of fxs){const[k,a,b,c,skip]=f;
@@ -349,10 +366,10 @@ function allyTurn(r,sp){const F=r.fight,e=ex(),m=r.team[r.a],h=H[m.k],me=m.k;
 /* final del turno: estados, trampas, restos y ventajas, cada uno con su animación */
 function endTurn(r){const F=r.fight;if(!F)return;const m=r.team[r.a];
  if(hpOf(r,m)>0){
-  if(m.sts){const t=m.sts.t;if(t==='psn'){m.sts.n++;allyHurt(r,m,maxHp(r,m)*.05*m.sts.n,{lab:'Veneno',st:t})}else if(t==='brn'||t==='frz')allyHurt(r,m,maxHp(r,m)*.05,{lab:t==='brn'?'Quemadura':'Hielo',st:t})}
+  if(m.sts){const t=m.sts.t,sr=1-sx(m,'stat');if(t==='psn'){m.sts.n++;allyHurt(r,m,maxHp(r,m)*.05*m.sts.n*sr,{lab:'Veneno',st:t})}else if(t==='brn'||t==='frz')allyHurt(r,m,maxHp(r,m)*.05*sr,{lab:t==='brn'?'Quemadura':'Hielo',st:t})}
   if(has(F,'arena')&&m.k!=='hatterene')allyHurt(r,m,Math.max(1,maxHp(r,m)*.02),{lab:'Arena'},1);
   if(hpOf(r,m)>0){
-   const reg=fx(m,'regen'),rb=.04*bo(r,'regen');if(reg)allyHeal(r,m,maxHp(r,m)*reg,'Restos');if(rb)allyHeal(r,m,maxHp(r,m)*rb,'Restos');
+   const reg=fx(m,'regen')+sx(m,'regen'),rb=.04*bo(r,'regen');if(reg)allyHeal(r,m,maxHp(r,m)*reg,'Restos');if(rb)allyHeal(r,m,maxHp(r,m)*rb,'Restos');
    if(m.k==='bulbasaur')allyHeal(r,m,maxHp(r,m)*.05,'Espesura');if(m.k!=='clefairy'&&teamHas(r,'clefairy'))allyHeal(r,m,maxHp(r,m)*.03,'Muro mágico');
    const lum=fx(m,'lum');if(lum&&m.sts&&Math.random()<lum){m.sts=null;ev(r,{t:'tag',side:'ally',txt:'Baya Ziuela',col:'#7dff8a'});say(H[m.k][1]+' se cura con la baya.')}}}
  if(F.hp>0){
@@ -365,7 +382,7 @@ function act(kind,to){const e=ex(),r=e.run;if(!r||!r.fight)return;const F=r.figh
  let m=r.team[r.a];
  if(kind==='swap'){if(to===r.a||!r.team[to]||!hpOf(r,r.team[to]))return;r.a=to;m=r.team[to];ev(r,{t:'swap',k:m.k});say('¡Adelante, '+H[m.k][1]+'!');foeTurn(r)}
  else{const sp=kind==='sp';if(sp&&m.cd)return;
-  const art=eqOf(m.k),at=art&&AR[art][3],a=spdOf(r,m),b=spdF(r,F),claw=fx(m,'first');
+  const art=eqOf(m.k),at=art&&AR[art][3],inv=legend(F)===487?-1:1,a=spdOf(r,m)*inv,b=spdF(r,F)*inv,claw=fx(m,'first');
   F.first=claw&&Math.random()<claw?1:a>b?1:a<b?0:Math.random()<.5?1:0;
   if(claw&&F.first&&a<=b)ev(r,{t:'tag',side:'ally',txt:'Garra rápida',col:'#ffd21f'});
   let used=false;
@@ -387,6 +404,7 @@ function win(r,log){const e=ex(),F=r.fight,b=F.boss;r.fight=null;r.team.forEach(
  if(teamHas(r,'roserade'))r.team.forEach(y=>healM(r,y,.1));
  if(r.team[r.a].k==='fuecoco')healM(r,r.team[r.a],.25);
  if(!b)addFr(r,1+(r.inf?r.f>>2:r.z>>2));
+ const fp=Math.max(0,...r.team.map(y=>sx(y,'fr')));if(fp&&Math.random()<fp)addFr(r,1);
  if(b){const Zn=Z[r.z];
   if(r.inf){bpAdd(60);const g=addFr(r,6+2*r.f);e.best=Math.max(e.best||0,r.f);const t=r.f%3===0?' '+treasure(r,2):'';
    const all=Object.keys(BO).filter(k=>k!=='rev'||r.team.some(x=>!hpOf(r,x)));r.boon=shuf(all).slice(0,3);r.log=log+' · ¡Piso '+r.f+' superado! +'+g+' fragmentos.'+t;save();draw();return}
@@ -410,7 +428,7 @@ function home(){const e=ex(),lead=e.team[0];
 const xk=v=>'x'+(v<10?v.toFixed(1).replace('.',','):Math.round(v));
 function zones(){const e=ex(),next=Z.findIndex((z,i)=>!e.clr[i]),done=Z.filter((z,i)=>e.clr[i]).length;
  const full=(z,i)=>{const seen=e.seen[z.boss[0]];return `<div class="card pxzone pxbg-${z.bg}"><div class="pxzin"><b>${i+1}. ${z.n}</b><div class="pxrow">${seen?spr(z.boss[0],'mini'):'<span class="pxunk">?</span>'}<small>${z.floors} pisos · Jefe: ${seen?z.boss[1]+' '+tchip(z.boss[2]):'desconocido'}<br>Rivales ${xk(z.mul)} a ${xk(z.mul*Math.pow(FG,z.floors-1))}<br>Primera vez: ${z.first} ${coin()} y ${15+3*i} ${gem()}</small></div>
- <div class="pxbuffs">${z.bb.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>
+ <div class="pxbuffs">${seen&&LG[z.boss[0]]?lgTag(z.boss[0]):''}${z.bb.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>
  <button class="b" onclick="PokeExp.begin(${i})">Explorar</button></div></div>`};
  const inf=e.clr[INF_Z]?`<div class="card pxzone pxbg-night"><div class="pxzin"><b>Modo infinito</b><br><small>Pisos sin fin con jefes al azar. Cada piso multiplica a los rivales, que pegan un 50 % más y atraviesan cada vez más tus defensas.<br>Tu récord: piso ${e.best||0}.</small><br><button class="b" onclick="PokeExp.begin(-1)">Entrar</button></div></div>`
   :`<div class="card"><b>Modo infinito</b><br><small>Supera la zona ${INF_Z+1} para abrirlo.</small></div>`;
@@ -432,8 +450,8 @@ function runView(r){const z=Z[r.z],hd=`<div class="card"><b>${r.inf?'Modo infini
  if(r.deal)return `${hd}<div class="card"><b>Un trato</b><br><small>Acepta uno o sigue adelante.</small>${r.deal.map(k=>`<button class="pxopt" ${k==='peaje'&&coins()<30?'disabled style="opacity:.5"':''} onclick="PokeExp.deal('${k}')">${it(DEALS[k][0],'pxit')}<span><b>${DEALS[k][1]}</b><small>${DEALS[k][2]}</small></span></button>`).join('')}<div class="pcrow"><button class="b" onclick="PokeExp.deal('')">No, gracias</button></div></div>${log}${team()}`;
  if(r.fight){const F=r.fight,m=r.team[r.a],h=H[m.k],col=TY[h[2]][1],mv=MV[m.k],ty=typeOf(F,m),va=spdOf(r,m),vf=spdF(r,F);
   return `${hd}<div class="pxfight pxbg-${z.bg}"><div class="pxfoe"><div class="pxhp"><b>${F.n}</b> ${tchip(F.ty)}${bar(F.hp,F.max)}<small>${F.hp}/${F.max} · Vel. ${vf}</small><span class="pxsts">${foeBadges(F)}</span></div><span class="pxstand">${spr(F.d,F.boss?'boss':'')}</span></div><div class="pxally"><span class="pxstand">${spr(h[0],'mine',SHINY[m.k])}</span><div class="pxhp"><b>${h[1]} ${ROM[tier(m.k)]}</b> ${tchip(ty)}${bar(hpOf(r,m),maxHp(r,m))}<small>${hpOf(r,m)}/${maxHp(r,m)} · Vel. ${va}</small><span class="pxsts">${allyBadges(F,m)}</span></div></div></div>
-  <div style="text-align:center"><small>${va>vf?'Eres más rápido: atacas primero.':va<vf?'El rival es más rápido: ataca primero.':'Misma velocidad: el orden es al azar.'}</small></div>
-  ${F.buffs.length?`<div class="pxbuffs">${F.buffs.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>`:''}${log}
+  <div style="text-align:center"><small>${va===vf?'Misma velocidad: el orden es al azar.':legend(F)===487?(va<vf?'Orden invertido: eres más lento y atacas primero.':'Orden invertido: el rival ataca primero.'):va>vf?'Eres más rápido: atacas primero.':'El rival es más rápido: ataca primero.'}</small></div>
+  ${F.buffs.length?`<div class="pxbuffs">${legend(F)?lgTag(F.d):''}${F.buffs.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>`:''}${log}
   <div class="pxpsv"><b>${PSV[m.k][0]}:</b> ${PSV[m.k][1]}</div>
   <div class="pxact"><button class="pxatk" style="background:${col}" onclick="PokeExp.act('at')"><b>Atacar</b><small>Tipo ${TY[h[2]][0]}</small></button><button class="pxatk sp" style="background:${TY[mv[1]][1]}" ${m.cd?'disabled':''} onclick="PokeExp.act('sp')"><b>${mv[0]}</b><small>${m.cd?'Lista en '+m.cd+' turno'+(m.cd>1?'s':''):mv[3]}</small></button></div>
   <div style="text-align:center"><small>Toca a un compañero para cambiar (gasta el turno).</small></div>${team(1)}`}
@@ -441,11 +459,11 @@ function runView(r){const z=Z[r.z],hd=`<div class="card"><b>${r.inf?'Modo infini
 /* equipo, artefactos y Pokédex */
 function teamView(){const e=ex(),ids=Object.keys(H).filter(k=>e.own[k]||avail(k)).sort((a,b)=>(e.own[b]?1:0)-(e.own[a]?1:0)||H[b][3]-H[a][3]),arts=Object.keys(e.art).filter(k=>AR[k]);
  return `<div class="card"><b>Tu equipo (${e.team.length}/3)</b><br><small>El primero sale a combatir.${e.run?' Los cambios de equipo se aplican en la próxima expedición.':''}</small>
- ${e.team.map(k=>`<div class="pxeq">${hic(k)}<b>${H[k][1]}</b><select onchange="PokeExp.equip('${k}',this.value)"><option value="">Sin artefacto</option>${arts.map(a=>`<option value="${a}" ${eqOf(k)===a?'selected':''}>${AR[a][1]} ${ROM[e.art[a]]}</option>`).join('')}</select>${eqOf(k)?`<small>${it(AR[eqOf(k)][0])} ${arTxt(eqOf(k),e.art[eqOf(k)])}</small>`:''}</div>`).join('')}</div>
+ ${e.team.map(k=>`<div class="pxeq">${hic(k)}<b>${H[k][1]}</b><select onchange="PokeExp.equip('${k}',this.value)"><option value="">Sin artefacto</option>${arts.map(a=>`<option value="${a}" ${eqOf(k)===a?'selected':''}>${AR[a][1]} ${ROM[e.art[a]]}</option>`).join('')}</select>${eqOf(k)?`<small>${it(AR[eqOf(k)][0])} ${arTxt(eqOf(k),e.art[eqOf(k)])}${upLv(eqOf(k))?' · '+secTxt(eqOf(k),upLv(eqOf(k))):''}</small>`:''}</div>`).join('')}</div>
  ${ids.map(k=>{const h=H[k],own=e.own[k],i=e.team.indexOf(k),mul=own?lvMul(k):1;return `<div class="lgr" style="cursor:default;${own?'':'opacity:.45'}"><span class="lgi">${hic(k)}</span><span class="lgx"><b style="color:${RCOL[h[3]]}">${h[1]} ${own?'Tier '+ROM[tier(k)]:''}</b><small>${stars(h[3])} ${tchip(h[2])}<br>PS ${Math.round(BASE[h[3]][0]*mul)} · Ataque ${Math.round(BASE[h[3]][1]*mul)} · Velocidad ${Math.round(SPD[h[0]]*(own?1+.04*(tier(k)-1):1))}<br>${MV[k][0]} ${tchip(MV[k][1])}: ${MV[k][3]}<br><i>${PSV[k][0]}:</i> ${PSV[k][1]}${auraLine(k)}</small></span>${own?`<button class="b" onclick="PokeExp.pick('${k}')">${i>=0?'Quitar':'Elegir'}</button>`:''}</div>`}).join('')}${back()}`}
 function artsView(){const e=ex();
- return `<div class="card"><b>Artefactos</b> <small>${gem()}${frags()}</small><br><small>Se equipan en Equipo, uno por Pokémon. Los repetidos suben de tier. Con fragmentos estelares puedes mejorarlos: cada nivel refuerza su efecto y da +6 % de PS y ataque a quien lo lleve.</small></div>
- ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · +'+6*l+' % PS y ataque':''}</small></span>${t?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:''}</div>`}).join('')}${back()}`}
+ return `<div class="card"><b>Artefactos</b> <small>${gem()}${frags()}</small><br><small>Se equipan en Equipo, uno por Pokémon. Los repetidos suben de tier. Con fragmentos estelares puedes mejorarlos hasta +10: cada nivel refuerza su efecto y un extra relacionado.</small></div>
+ ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · '+secTxt(k,l):''}<br><i>${l<UPMAX?'Cada mejora: '+secTxt(k,1):'Mejora al máximo'}</i></small></span>${t?l<UPMAX?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:'<b>Máx.</b>':''}</div>`}).join('')}${back()}`}
 function dexView(){const e=ex(),all=Z.flatMap(z=>z.mob.map(m=>[...m,z.n,0]).concat([[...z.boss,z.n,1]]));
  return `<div class="card"><b>Pokédex de expedición</b><br><small>${all.filter(m=>e.seen[m[0]]).length} de ${all.length} descubiertos. Cada Pokémon aparece al enfrentarte a él.</small></div>
  <div class="pcgr">${all.map(m=>e.seen[m[0]]?`<span class="pctl">${spr(m[0],'mini')}<b>${m[1]}</b>${tchip(m[2])}<small>${m[3]}${m[4]?' · Jefe':''}</small></span>`:`<span class="pctl no"><span class="pxunk">?</span><b>???</b><small>${m[3]}${m[4]?' · Jefe':''}</small></span>`).join('')}</div>${back()}`}
@@ -665,9 +683,9 @@ const CO={hp:1.3,waves:3,maxT:60,mobHp:34,mobAtk:6.5,bossHp:95,bossAtk:8.5};
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* foto del Pokémon en el momento de unirse: tier y artefacto */
 const snap=k=>{const e=ex(),a=eqOf(k);return {k,t:tier(k),a:a||'',at:a?e.art[a]:0,up:a?upLv(a):0}};
-const afx=(u,type)=>{if(!u.a||!AR[u.a]||AR[u.a][3]!==type)return 0;if(type==='cd')return 1;const v=AR[u.a][4]*(1+.15*(u.at-1))*(1+.04*u.up);return CAP[type]?Math.min(CAP[type],v):v};
-function mkUnit(m){const h=H[m.k],u={k:m.k,t:Math.max(1,Math.min(MAXT,m.t|0)),a:AR[m.a]?m.a:'',at:Math.max(1,Math.min(MAXT,m.at|0)),up:Math.max(0,m.up|0)};
- u.boost=u.a?1+.06*u.up:1;u.lv=1+.1*(u.t-1);
+const afx=(u,type)=>{if(!u.a||!AR[u.a]||AR[u.a][3]!==type)return 0;if(type==='cd')return 1;const v=AR[u.a][4]*(1+.15*(u.at-1))*(1+.05*u.up);return CAP[type]?Math.min(CAP[type],v):v};
+function mkUnit(m){const h=H[m.k],u={k:m.k,t:Math.max(1,Math.min(MAXT,m.t|0)),a:AR[m.a]?m.a:'',at:Math.max(1,Math.min(MAXT,m.at|0)),up:Math.min(UPMAX,Math.max(0,m.up|0))};
+ u.boost=1;u.lv=1+.1*(u.t-1);
  u.max=u.hp=Math.round(BASE[h[3]][0]*u.lv*u.boost*(1+afx(u,'hp')+afx(u,'all'))*CO.hp);
  u.atk=BASE[h[3]][1]*u.lv*u.boost;u.cd=0;u.guard=0;u.foc=0;u.pois=0;u.turns=0;return u}
 const aura=(st,i,f)=>st.al.reduce((v,u,j)=>j!==i&&u.hp>0&&ALLY[u.k]&&ALLY[u.k][2][f]?Math.max(v,ALLY[u.k][2][f]):v,0);
