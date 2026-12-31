@@ -299,11 +299,13 @@ const NAMES="Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle
 // ---- formas regionales: se escriben como número + letra de región (26a = Raichu de Alola) ----
 // REG: letra -> región. Para tu propia región añade aquí su letra (ej. k:'Mi región').
 // fichas de poke5e de las formas de Parashi (fakemon)
-const FAKE={'6par':'WHKJ6DCG6GZ31','25par':'P2DUQSSUR1GG0','43par':'RNM4VS1SQ2X2V'};
+const FAKE={'6par':'WHKJ6DCG6GZ31','25par':'P2DUQSSUR1GG0','43par':'RNM4VS1SQ2X2V','447par':'H2Y8ZTKDKT28H','448par':'RB92H96P7037J','813par':'TVNJGEHN8GJUS','814par':'Q9H1QQGWFJ2RP','815par':'54Q5WV6X0SHEZ'};
 const REG={a:'Alola',g:'Galar',h:'Hisui',p:'Paldea',par:'Parashi'};
 // FORM: código -> [id en PokeAPI, casilla en la hoja de iconos, etiqueta opcional, imagen propia opcional]
 // Forma propia: FORM['25k']=[0,0,'','images/formas/25k.png']  (icono de 40x30 px)
 const FORM={'6par':[0,0,'','images/formas/6par.png'],'43par':[0,0,'','images/formas/43par.PNG'],'25par':[0,0,'','images/formas/25par.png','Pikachu Glotón'],'19a':[10091,1151],'20a':[10092,1152],'26a':[10100,1153],'27a':[10101,1154],'28a':[10102,1155],'37a':[10103,1156],'38a':[10104,1157],'50a':[10105,1158],'51a':[10106,1159],'52a':[10107,1160],'52g':[10161,1198],'53a':[10108,1161],'58h':[10229,1238],'59h':[10230,1239],'74a':[10109,1162],'75a':[10110,1163],'76a':[10111,1164],'77g':[10162,1199],'78g':[10163,1200],'79g':[10164,1228],'80g':[10165,1229],'83g':[10166,1201],'88a':[10112,1165],'89a':[10113,1166],'100h':[10231,1240],'101h':[10232,1241],'103a':[10114,1167],'105a':[10115,1168],'110g':[10167,1202],'122g':[10168,1203],'128p':[10250,1256,'Combate'],'128p2':[10251,1257,'Fuego'],'128p3':[10252,1258,'Agua'],'144g':[10169,1232],'145g':[10170,1233],'146g':[10171,1234],'157h':[10233,1242],'194p':[10253,1259],'199g':[10172,1235],'211h':[10234,1243],'215h':[10235,1244],'222g':[10173,1204],'263g':[10174,1205],'264g':[10175,1206],'503h':[10236,1245],'549h':[10237,1246],'554g':[10176,1207],'555g':[10177,1208],'555g2':[10178,1209,'Zen'],'562g':[10179,1210],'570h':[10238,1247],'571h':[10239,1248],'618g':[10180,1211],'628h':[10240,1249],'705h':[10241,1250],'706h':[10242,1251],'713h':[10243,1252],'724h':[10244,1253]};
+/* formas de Parashi que solo cambian de habilidad: usan las sprites del normal */
+[447,448,813,814,815].forEach(n=>FORM[n+'par']=[n,0,'','','',1]);
 const pi=p=>p.f?p.i+p.f:p.i;
 const base=p=>NAMES[p.i-1]||p.n;
 const nm=p=>{const b=base(p);if(!p.f)return b;const F=FORM[pi(p)]||[];if(F[4])return F[4];return b+' de '+(REG[p.f]||REG[p.f[0]]||p.f[0])+(F[2]?' ('+F[2]+')':'')};
@@ -313,6 +315,7 @@ let SH=null;const SHEET='https://play.pokemonshowdown.com/sprites/pokemonicons-s
 const ic=(i,z=1,c='',st='')=>{
  const sh=x=>{const k=34*z/30;return `<span class="${c}" style="display:inline-block;width:${40*k}px;height:${34*z}px;${st}"><span style="display:block;width:40px;height:30px;transform:scale(${k});transform-origin:0 0;image-rendering:pixelated;background:url(${SHEET}) -${x%12*40}px -${Math.floor(x/12)*30}px"></span></span>`};
  if(typeof i=='string'){const F=FORM[i];if(!F)return ic(parseInt(i,10)||0,z,c,st);
+  if(F[5])return ic(F[0],z,c,st);
   if(F[3])return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${F[3]}">`;
   if(F[1]&&SH===true)return sh(F[1]);
   return `<img class="${c}" style="height:${34*z}px;image-rendering:pixelated;${st}" src="${PA}${F[0]}.png" onerror="this.onerror=null">`}
@@ -629,7 +632,7 @@ function pcLoad(){return PCL||(PCL=new Promise((ok,ko)=>{const e=document.create
 function juePc(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeChess…</small></div>';pcLoad().then(p=>{if(cur=='jue'&&gsel=='pc')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokechess.js</b> está subido junto a index.html.</div>'})}
 setTimeout(()=>{if(S.player)pcLoad().then(p=>p.watch()).catch(()=>{})},4000);
 let PXL=null;
-function jueEx(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeExplorers…</small></div>';pcLoad().then(()=>PXL||(PXL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokeexplorers.js?v=15';e.onload=()=>ok(window.PokeExp);e.onerror=()=>{PXL=null;e.remove();ko()};document.head.appendChild(e)}))).then(p=>{if(cur=='jue'&&gsel=='ex')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokeexplorers.js</b> está subido junto a index.html.</div>'})}
+function jueEx(){const el=g('gg');el.innerHTML='<div class="card"><small>Cargando PokeExplorers…</small></div>';pcLoad().then(()=>PXL||(PXL=new Promise((ok,ko)=>{const e=document.createElement('script');e.src='pokeexplorers.js?v=16';e.onload=()=>ok(window.PokeExp);e.onerror=()=>{PXL=null;e.remove();ko()};document.head.appendChild(e)}))).then(p=>{if(cur=='jue'&&gsel=='ex')p.open()}).catch(()=>{el.innerHTML='<div class="card">No se pudo cargar el juego. Comprueba que <b>pokeexplorers.js</b> está subido junto a index.html.</div>'})}
 function jue(){if(gsel=='sl')gsel=null;setTimeout(typeBg,0);if(window.SL&&SL.run)slSettle();clearInterval(tmr);GM=null;
  if(!gsel){$('#v').innerHTML=JG.map(([k,n,im,d,w])=>`<div class="enc ebg" data-w="${w}"><div class="ehd"><span class="eic">${k=='pc'?ic(983,1.3):k=='ex'?ic(448,1.3):`<img class="gi" src="${im}" alt="" onload="fitIcon(this)">`}</span><b>${esc(n)}</b></div><div class="ebd"><div style="font-weight:600;-webkit-text-stroke:3px #fff">${esc(d)}</div><div style="text-align:right"><button class="b" onclick="gsel='${k}';jue()">Jugar</button></div></div></div>`).join('');egBg();return}
  $('#v').innerHTML=`<div style="margin:6px 0"><button class="b" onclick="gsel=null;jue()">◀︎ Juegos</button></div><div id="gg"></div>`;
@@ -1912,5 +1915,5 @@ setInterval(()=>{if(!S.cred||document.hidden||cur=='ent'||cur=='amg')return;cons
 const flush=()=>{if(S._dirty&&S.player){clearTimeout(ppt);pushNow()}};
 addEventListener('pagehide',flush);addEventListener('online',flush);setInterval(()=>{if(!document.hidden&&SYS=='err')flush()},20000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){flush();return}try{if(await pullP()&&['rec','caj','eg','bol','mis'].includes(cur))go(cur)}catch(e){}try{await socSync(true);if(cur=='ent')socUI()}catch(e){}});
-</script><script src="datos.js?v=13"></script><script src="entrenador.js?v=16"></script>
+</script><script src="datos.js?v=15"></script><script src="entrenador.js?v=16"></script>
 </body></html>

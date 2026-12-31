@@ -200,15 +200,17 @@ function bpCard(){if(!bpOn())return '';const b=bpData(),lvl=Math.min(BPR.length,
 /* ---------- mazmorra ---------- */
 const adj=i=>[i%N?i-1:-1,i%N<N-1?i+1:-1,i-N,i+N].filter(x=>x>=0&&x<N*N);
 /* casillas: e combate, c cofre, b bayas, d trato, q aleatoria, > escalera, B jefe */
-function floor(z,f){
- const open=new Set([rnd(N*N)]),start=[...open][0];let at=start;const last=f===0||f===Z[z].floors,size=f===0?16:last?14:24;
+/* en el modo infinito solo hay jefe cada 5 pisos */
+const INF_BOSS=5;
+function floor(z,f,inf){
+ const open=new Set([rnd(N*N)]),start=[...open][0];let at=start;const last=inf?f%INF_BOSS===0:f===Z[z].floors,size=last?14:inf?20:24;
  while(open.size<size){at=any(adj(at));open.add(at)}
  const dist={[start]:0},q=[start];for(const c of q)adj(c).forEach(n=>{if(open.has(n)&&dist[n]==null){dist[n]=dist[c]+1;q.push(n)}});
  const far=q[q.length-1],t={};t[far]=last?'B':'>';
  const free=q.filter(c=>c!==start&&c!==far),take=(k,n)=>{for(let i=0;i<n&&free.length;i++)t[free.splice(rnd(free.length),1)[0]]=k};
  take('e',last?2:3);take('c',2);take('b',1);take('d',1);take('q',last?2:3);
  return {open:[...open],t,pos:start,seen:[start,...adj(start)]}}
-function begin(z){const e=ex(),inf=z<0?1:0;if(inf)z=rnd(Z.length);e.run={v:3,id:'x'+Date.now().toString(36)+rnd(1e4),z,inf,fr:0,f:1,team:e.team.map(k=>({k,dmg:0,cd:0,sash:0})),a:0,bo:{},map:floor(z,inf?0:1),fight:null,boon:null,deal:null,got:0,log:''};MSG='';save();draw()}
+function begin(z){const e=ex(),inf=z<0?1:0;if(inf)z=rnd(Z.length);e.run={v:3,id:'x'+Date.now().toString(36)+rnd(1e4),z,inf,fr:0,f:1,team:e.team.map(k=>({k,dmg:0,cd:0,sash:0})),a:0,bo:{},map:floor(z,1,inf),fight:null,boon:null,deal:null,got:0,log:''};MSG='';save();draw()}
 const bo=(r,k)=>r.bo[k]||0;
 const maxHp=(r,m)=>Math.max(1,Math.round(BASE[H[m.k][3]][0]*lvMul(m.k)*(1+sx(m,'hp'))*(1+.2*bo(r,'hp')-.15*bo(r,'fragil'))*(1+fx(m,'hp')+fx(m,'all'))));
 const hpOf=(r,m)=>Math.max(0,maxHp(r,m)-m.dmg);
@@ -236,14 +238,14 @@ function step(i){const e=ex(),r=e.run;if(!r||r.fight||r.boon||r.deal)return;cons
   else{const k=rnd(3);if(k===0){hurtAll(r,.15);r.log='¡Trampa de púas! El equipo pierde un 15 % de PS.'}else if(k===1){hurtAll(r,.08);r.team.forEach(y=>y.cd=3);r.log='¡Gas venenoso! Menos PS y especiales agotadas.'}else{const p=pc(),n=Math.min(20,coins(),r.got);p.cs+=n;r.got-=n;hurtAll(r,.1);r.log='¡Suelo falso! Pierdes '+n+' monedas y un 10 % de PS.'}}}
  else if(t==='e'){delete m.t[i];fight(r,false)}
  else if(t==='B')fight(r,true);
- else if(t==='>'){bpAdd(15);addFr(r,1+(r.z>>2));const all=Object.keys(BO).filter(b=>b!=='rev'||r.team.some(x=>!hpOf(r,x)));r.boon=shuf(all).slice(0,3)}
+ else if(t==='>'){bpAdd(15);if(r.inf){const gn=addFr(r,4+r.f);e.best=Math.max(e.best||0,r.f);r.log='+'+gn+' fragmentos.'}else addFr(r,1+(r.z>>2));const all=Object.keys(BO).filter(b=>b!=='rev'||r.team.some(x=>!hpOf(r,x)));r.boon=shuf(all).slice(0,3)}
  save();draw()}
 function boon(k){const r=ex().run;if(!r||!r.boon||!r.boon.includes(k))return;let extra='';
  if(k==='heal')r.team.forEach(x=>healM(r,x,1));
  else if(k==='rev')r.team.forEach(x=>{if(!hpOf(r,x))x.dmg=Math.round(maxHp(r,x)/2)});
  else if(k==='loot')extra=' '+treasure(r,2);
  else r.bo[k]=bo(r,k)+1;
- r.boon=null;r.f++;r.team.forEach(x=>{x.cd=0;delete x.sg;delete x.sts;healM(r,x,.3)});if(r.inf)r.z=rnd(Z.length);r.map=floor(r.z,r.inf?0:r.f);r.log='Bajas al piso '+r.f+'.'+extra;save();draw()}
+ r.boon=null;r.f++;r.team.forEach(x=>{x.cd=0;delete x.sg;delete x.sts;healM(r,x,.3)});if(r.inf)r.z=rnd(Z.length);r.map=floor(r.z,r.f,r.inf);r.log='Bajas al piso '+r.f+'.'+extra;save();draw()}
 function deal(k){const r=ex().run;if(!r||!r.deal)return;let log='Sigues tu camino.';
  if(k&&r.deal.includes(k)){
   if(k==='sangre'){hurtAll(r,.25);r.bo.sangre=bo(r,'sangre')+1;log='El pacto está sellado: +30 % de daño.'}
@@ -408,7 +410,7 @@ function win(r,log){const e=ex(),F=r.fight,b=F.boss;r.fight=null;r.team.forEach(
  if(!b)addFr(r,1+(r.inf?r.f>>2:r.z>>2));
  const fp=Math.max(0,...r.team.map(y=>sx(y,'fr')));if(fp&&Math.random()<fp)addFr(r,1);
  if(b){const Zn=Z[r.z];
-  if(r.inf){bpAdd(60);const g=addFr(r,6+2*r.f);e.best=Math.max(e.best||0,r.f);const t=r.f%3===0?' '+treasure(r,2):'';
+  if(r.inf){bpAdd(60);const g=addFr(r,12+2*r.f);e.best=Math.max(e.best||0,r.f);const t=' '+treasure(r,2);
    const all=Object.keys(BO).filter(k=>k!=='rev'||r.team.some(x=>!hpOf(r,x)));r.boon=shuf(all).slice(0,3);r.log=log+' · ¡Piso '+r.f+' superado! +'+g+' fragmentos.'+t;save();draw();return}
   let first=0,ff='';const t=treasure(r,2);bpAdd(100);addFr(r,6+2*r.z);if(!e.clr[r.z]){e.clr[r.z]=1;first=Zn.first;pc().ce+=first;r.got+=first;addFr(r,15+3*r.z)}
   return finish('¡Has superado '+Zn.n+'! Monedas: '+r.got+(first?' (incluye '+first+' por la primera vez)':'')+'. Fragmentos: '+r.fr+'. '+t)}
@@ -432,7 +434,7 @@ function zones(){const e=ex(),next=Z.findIndex((z,i)=>!e.clr[i]),done=Z.filter((
  const full=(z,i)=>{const seen=e.seen[z.boss[0]];return `<div class="card pxzone pxbg-${z.bg}"><div class="pxzin"><b>${i+1}. ${z.n}</b><div class="pxrow">${seen?spr(z.boss[0],'mini'):'<span class="pxunk">?</span>'}<small>${z.floors} pisos · Jefe: ${seen?z.boss[1]+' '+tchip(z.boss[2]):'desconocido'}<br>Rivales ${xk(z.mul)} a ${xk(z.mul*Math.pow(FG,z.floors-1))}<br>Primera vez: ${z.first} ${coin()} y ${15+3*i} ${gem()}</small></div>
  <div class="pxbuffs">${seen&&LG[z.boss[0]]?lgTag(z.boss[0]):''}${z.bb.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>
  <button class="b" onclick="PokeExp.begin(${i})">Explorar</button></div></div>`};
- const inf=e.clr[INF_Z]?`<div class="card pxzone pxbg-night"><div class="pxzin"><b>Modo infinito</b><br><small>Pisos sin fin con jefes al azar. Cada piso multiplica a los rivales, que pegan un 50 % más y atraviesan cada vez más tus defensas.<br>Tu récord: piso ${e.best||0}.</small><br><button class="b" onclick="PokeExp.begin(-1)">Entrar</button></div></div>`
+ const inf=e.clr[INF_Z]?`<div class="card pxzone pxbg-night"><div class="pxzin"><b>Modo infinito</b><br><small>Pisos sin fin, con un jefe al azar cada 5 pisos. Cada piso multiplica a los rivales, que pegan un 50 % más y atraviesan cada vez más tus defensas.<br>Tu récord: piso ${e.best||0}.</small><br><button class="b" onclick="PokeExp.begin(-1)">Entrar</button></div></div>`
   :`<div class="card"><b>Modo infinito</b><br><small>Supera la zona ${INF_Z+1} para abrirlo.</small></div>`;
  return `${note()}${inf}<div class="card"><b>Zonas: ${done} de ${Z.length}</b></div>${next>=0?full(Z[next],next):''}
  ${Z.map((z,i)=>e.clr[i]?`<div class="lgr" style="cursor:default"><span class="lgx"><b>${i+1}. ${z.n}</b><small>✓ superada · ${xk(z.mul)}</small></span><button class="b" onclick="PokeExp.begin(${i})">Repetir</button></div>`:'').reverse().join('')}
@@ -447,7 +449,7 @@ function mapHtml(r){const m=r.map,z=Z[r.z];let h='';
   h+=`<button class="pxc ${!seen?'fog':open?'fl':'wall'} ${near?'near':''}" ${near?`onclick="PokeExp.step(${i})"`:''}>${c}</button>`}
  return `<div class="pxmap pxbg-${z.bg}">${h}</div>`}
 const active=r=>{const keys=Object.keys(r.bo).filter(k=>r.bo[k]);if(!keys.length)return '';return `<div class="pxact-list">${keys.map(k=>{const d=BO[k]||DEALS[k];return `<span title="${d[2]}">${it(d[0])}${d[1]}${r.bo[k]>1?' x'+r.bo[k]:''}</span>`}).join('')}</div>`};
-function runView(r){const z=Z[r.z],hd=`<div class="card"><b>${r.inf?'Modo infinito':z.n}</b> <small>Piso ${r.f}${r.inf?' · '+z.n:' de '+z.floors} · rivales ${xk(mulOf(r))} · atraviesan ${Math.round(pierce(r)*100)} % de defensa · ${r.got} ${coin()} · ${r.fr||0} ${gem()}</small>${active(r)}</div>`,log=`<div class="pxlog">${r.log||'&nbsp;'}</div>`,team=swap=>`<div class="pxteam">${r.team.map((m,i)=>chipM(r,m,i,swap)).join('')}</div>`;
+function runView(r){const z=Z[r.z],hd=`<div class="card"><b>${r.inf?'Modo infinito':z.n}</b> <small>Piso ${r.f}${r.inf?' · '+z.n+' · jefe en el piso '+Math.ceil(r.f/INF_BOSS)*INF_BOSS:' de '+z.floors} · rivales ${xk(mulOf(r))} · atraviesan ${Math.round(pierce(r)*100)} % de defensa · ${r.got} ${coin()} · ${r.fr||0} ${gem()}</small>${active(r)}</div>`,log=`<div class="pxlog">${r.log||'&nbsp;'}</div>`,team=swap=>`<div class="pxteam">${r.team.map((m,i)=>chipM(r,m,i,swap)).join('')}</div>`;
  if(r.boon)return `${hd}<div class="card"><b>${r.inf?'Piso superado':'Has encontrado la escalera'}</b><br><small>${r.inf?r.log+'<br>':''}Elige una bendición antes de seguir.</small>${r.boon.map(k=>`<button class="pxopt" onclick="PokeExp.boon('${k}')">${it(BO[k][0],'pxit')}<span><b>${BO[k][1]}</b><small>${BO[k][2]}</small></span></button>`).join('')}</div>${team()}<div class="pcrow"><button class="b" onclick="PokeExp.quit()">Retirarse</button></div>`;
  if(r.deal)return `${hd}<div class="card"><b>Un trato</b><br><small>Acepta uno o sigue adelante.</small>${r.deal.map(k=>`<button class="pxopt" ${k==='peaje'&&coins()<30?'disabled style="opacity:.5"':''} onclick="PokeExp.deal('${k}')">${it(DEALS[k][0],'pxit')}<span><b>${DEALS[k][1]}</b><small>${DEALS[k][2]}</small></span></button>`).join('')}<div class="pcrow"><button class="b" onclick="PokeExp.deal('')">No, gracias</button></div></div>${log}${team()}`;
  if(r.fight){const F=r.fight,m=r.team[r.a],h=H[m.k],col=TY[h[2]][1],mv=MV[m.k],ty=typeOf(F,m),va=spdOf(r,m),vf=spdF(r,F);
