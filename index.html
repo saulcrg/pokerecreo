@@ -308,7 +308,7 @@ const FORM={'6par':[0,0,'','images/formas/6par.png'],'43par':[0,0,'','images/for
 [447,448,813,814,815].forEach(n=>FORM[n+'par']=[n,0,'','','',1]);
 const pi=p=>p.f?p.i+p.f:p.i;
 const base=p=>NAMES[p.i-1]||p.n;
-const nm=p=>{const b=base(p);if(!p.f)return b;const F=FORM[pi(p)]||[];if(F[4])return F[4];return b+' de '+(REG[p.f]||REG[p.f[0]]||p.f[0])+(F[2]?' ('+F[2]+')':'')};
+const nm=p=>{const b=base(p);if(!p.f)return b;const F=FORM[pi(p)]||[];if(F[5])return b;if(F[4])return F[4];return b+' de '+(REG[p.f]||REG[p.f[0]]||p.f[0])+(F[2]?' ('+F[2]+')':'')};
 const PA='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
 let SH=null;const SHEET='https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png';
 {const t=new Image();t.onload=()=>{SH=true;if(['rec','caj','eg','bol'].includes(cur))go(cur)};t.onerror=()=>{SH=false};t.src=SHEET}
