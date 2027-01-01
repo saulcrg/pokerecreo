@@ -56,7 +56,7 @@ const MV={charmander:LL,fuecoco:LL,bulbasaur:GD,sprigatito:GD,quaxly:HP_,abra:HI
  rayquaza:['Ascenso Teracristal','dragon',3,'x3 · se vuelve de un tipo resistente · baja dos niveles su ataque',[['tera'],['self','a',-2]]]};
 Object.keys(MV).forEach(k=>H[k][4]=MV[k][0]);
 /* velocidad base de los juegos, por número de Pokédex */
-const SPD={};'1:45 4:65 7:43 10:45 25:90 35:35 41:55 43:30 50:95 63:90 66:35 68:55 72:70 74:20 81:45 88:25 90:40 94:110 95:70 100:100 104:35 109:35 130:81 149:80 151:100 163:50 167:30 170:67 175:20 194:15 198:91 200:85 215:115 218:20 220:50 225:75 228:65 240:83 243:115 244:100 245:85 278:85 280:40 282:80 293:28 296:25 304:30 318:65 320:60 322:35 324:20 328:10 331:35 334:80 336:65 343:55 350:81 353:45 355:25 359:75 361:50 366:32 369:55 370:97 371:50 376:70 382:90 383:90 384:95 396:60 403:45 407:90 436:23 442:35 445:102 448:90 449:32 452:95 453:50 458:50 459:40 462:60 467:83 473:80 479:91 487:90 517:24 524:15 532:35 546:66 551:65 554:50 559:48 562:30 563:30 577:20 582:44 587:103 592:40 594:65 599:30 602:60 605:30 607:20 609:80 610:57 613:40 615:105 619:65 621:48 622:35 627:60 631:65 633:38 635:98 636:60 646:95 658:122 709:56 724:70 778:96 858:29 906:65 909:36 912:50 937:75 1002:135'.split(' ').forEach(x=>{const[d,v]=x.split(':');SPD[d]=+v});
+const SPD={};'1:45 4:65 7:43 10:45 25:90 35:35 41:55 43:30 50:95 63:90 66:35 68:55 72:70 74:20 81:45 88:25 90:40 94:110 95:70 100:100 104:35 109:35 130:81 149:80 151:100 163:50 167:30 170:67 175:20 194:15 198:91 200:85 215:115 218:20 220:50 225:75 228:65 240:83 243:115 244:100 245:85 278:85 280:40 282:80 293:28 296:25 304:30 318:65 320:60 322:35 324:20 328:10 331:35 334:80 336:65 343:55 350:81 353:45 355:25 359:75 361:50 366:32 369:55 370:97 371:50 376:70 382:90 383:90 384:95 396:60 403:45 407:90 436:23 442:35 445:102 448:90 449:32 452:95 453:50 458:50 459:40 462:60 467:83 473:80 479:91 487:90 517:24 524:15 532:35 546:66 551:65 554:50 559:48 562:30 563:30 577:20 582:44 587:103 592:40 594:65 599:30 602:60 605:30 607:20 609:80 610:57 613:40 615:105 619:65 621:48 622:35 627:60 631:65 633:38 635:98 636:60 646:95 658:122 709:56 724:70 778:96 858:29 906:65 909:36 912:50 937:75 1002:135 305:40 525:20 247:51 437:33 219:30 608:55 229:95 323:40 221:50 364:45 583:65 362:80 64:105 97:67 578:30 356:25 279:65 73:100 171:67 319:95 397:80 164:70 663:126 628:80 93:95 354:65 359:75 461:125 375:50 82:70 600:50 448:90 121:115 148:70 233:60 445:102 248:61 373:100 376:70 379:50 485:77 378:50 488:85 249:110 250:90 491:125 483:90 484:100 493:120'.split(' ').forEach(x=>{const[d,v]=x.split(':');SPD[d]=+v});
 /* estados: nombre corto, color, y lo que se anuncia al sufrirlo */
 const STS={par:['PAR','#b8930c','paralizado'],slp:['DOR','#6b6b73','dormido'],psn:['VEN','#8a3a92','envenenado'],brn:['QUE','#d8662a','quemado'],frz:['CON','#3f8ea4','congelado']};
 const STN={a:'ataque',d:'defensa',s:'velocidad'};
@@ -87,9 +87,22 @@ const AR={
  restos:['leftovers','Restos',2,'regen',.06],casco:['rocky-helmet','Casco dentado',2,'thorns',.25],lupa:['scope-lens','Periscopio',2,'crit',.2],
  garra:['quick-claw','Garra rápida',2,'first',.3],pluma:['swift-wing','Pluma veloz',1,'spe',.2],zidra:['lum-berry','Baya Ziuela',2,'lum',.35],panuelo:['choice-scarf','Pañuelo elegido',3,'spe',.6],eter:['max-ether','Éter máximo',2,'cd',1],
  vida:['life-orb','Vidasfera',3,'orb',.35],focus:['focus-sash','Banda focus',3,'sash',.3],experto:['expert-belt','Cinta experto',3,'super',.4],
- cometa:['comet-shard','Fragmento cometa',4,'all',.22],corona:['relic-crown','Corona antigua',4,'crown',.3]};
-const arTxt=(k,t)=>{const a=AR[k],v=val(k,t),p=Math.round(v*100);return {atk:'+'+p+' % de daño',def:'-'+p+' % de daño recibido',drain:'Recupera el '+p+' % del daño hecho',coin:'+'+p+' % de monedas en combate',hp:'+'+p+' % de PS máximos',regen:'Cura un '+p+' % de PS cada turno',thorns:'Devuelve el '+p+' % del daño recibido',crit:p+' % de golpe crítico (x1,6)',first:p+' % de atacar primero aunque sea más lento',spe:'+'+p+' % de velocidad',lum:p+' % de curarse de un estado al final del turno',cd:'La especial tarda 1 turno menos y pega un '+Math.round(.1*(t||1)*100)+' % más',orb:'+'+p+' % de daño, pierde 5 % de PS al atacar',sash:'Una vez por expedición aguanta un golpe mortal con el '+p+' % de PS',super:'+'+p+' % si es muy eficaz',all:'+'+p+' % de daño y PS',crown:'Especial '+p+' % más fuerte y con 1 turno menos'}[a[3]]};
-const CAP={def:.4,crit:.6,first:.75,spe:1.2,lum:1,drain:.4,regen:.14,thorns:.8,sash:.8};
+ cometa:['comet-shard','Fragmento cometa',4,'all',.22],corona:['relic-crown','Corona antigua',4,'crown',.3],
+ /* exclusivos: salen solo tras derrotar a su jefe en la campaña (ver UA) */
+ mineral:['eviolite','Mineral evolutivo',2,'resist',.18],llama:['flame-orb','Llamasfera',2,'stbrn',.2],metro:['metronome','Metrónomo',2,'ramp',.06],puaven:['poison-barb','Púa venenosa',2,'stpsn',.25],
+ cinta:['choice-band','Cinta elegida',3,'basic',.3],chaleco:['assault-vest','Chaleco asalto',3,'armor',.35],colmillo:['dragon-fang','Colmillo dragón',3,'boss',.25],hechizo:['spell-tag','Hechizo',2,'low',.3],
+ prisrojo:['red-orb','Prisma rojo',4,'spdmg',.35],grisesf:['griseous-orb','Griseosfera',4,'kill',.25],revest:['metal-coat','Revestimiento metálico',3,'full',.35],glaciar:['never-melt-ice','Antiderretir',3,'bdef',.3],
+ gafas:['wise-glasses','Gafas especiales',3,'neff',.4],sombras:['black-glasses','Gafas de sol',3,'swift',.25],lustre:['lustrous-orb','Lustresfera',4,'duo',.18]};
+/* clave -> número de zona (desde 0) cuyo jefe la desbloquea: artefactos en las impares, bendiciones y pactos en las pares */
+const UA={},UB={};
+['mineral','llama','metro','puaven','cinta','chaleco','colmillo','hechizo','prisrojo','grisesf','revest','glaciar','gafas','sombras','lustre'].forEach((k,i)=>UA[k]=2*i);
+['cosecha2','marea_p','abrigo','momia_p','furia2','mente_p','escama','hielo_p','marea2','cielo_p','magma','luna_p','ceniza','tiempo_p','origen'].forEach((k,i)=>UB[k]=2*i+1);
+const cleared=i=>!!ex().clr[i],artOk=k=>UA[k]===undefined||cleared(UA[k]),boonOk=k=>UB[k]===undefined||cleared(UB[k]);
+const unlockName=i=>{const k=Object.keys(UA).find(k=>UA[k]===i);if(k)return ['Artefacto',AR[k][1],AR[k][0]];const b=Object.keys(UB).find(k=>UB[k]===i);if(!b)return null;const d=BO[b]||DEALS[b];return [BO[b]?'Bendición':'Pacto',d[1],d[0]]};
+const arTxt=(k,t)=>{const a=AR[k],v=val(k,t),p=Math.round(v*100);return {atk:'+'+p+' % de daño',def:'-'+p+' % de daño recibido',drain:'Recupera el '+p+' % del daño hecho',coin:'+'+p+' % de monedas en combate',hp:'+'+p+' % de PS máximos',regen:'Cura un '+p+' % de PS cada turno',thorns:'Devuelve el '+p+' % del daño recibido',crit:p+' % de golpe crítico (x1,6)',first:p+' % de atacar primero aunque sea más lento',spe:'+'+p+' % de velocidad',lum:p+' % de curarse de un estado al final del turno',cd:'La especial tarda 1 turno menos y pega un '+Math.round(.1*(t||1)*100)+' % más',orb:'+'+p+' % de daño, pierde 5 % de PS al atacar',sash:'Una vez por expedición aguanta un golpe mortal con el '+p+' % de PS',super:'+'+p+' % si es muy eficaz',all:'+'+p+' % de daño y PS',resist:'-'+p+' % de daño de ataques muy eficaces',stbrn:p+' % de quemar al atacar',stpsn:p+' % de envenenar al atacar',ramp:'+'+p+' % de daño por cada turno de combate (hasta 5)',
+ basic:'El ataque básico pega un '+p+' % más',armor:'El rival atraviesa un '+p+' % menos de tu defensa',boss:'+'+p+' % de daño contra jefes',low:'+'+p+' % de daño con menos de la mitad de PS',spdmg:'La especial pega un '+p+' % más',
+ kill:'Recupera un '+p+' % de PS al vencer',full:'+'+p+' % de daño con los PS al máximo',bdef:'-'+p+' % de daño del golpe fuerte de los jefes',neff:'+'+p+' % con ataques poco eficaces',swift:'+'+p+' % de daño si atacas primero',duo:'+'+p+' % de daño y -'+p+' % de daño recibido',crown:'Especial '+p+' % más fuerte y con 1 turno menos'}[a[3]]};
+const CAP={def:.4,crit:.6,first:.75,spe:1.2,lum:1,drain:.4,regen:.14,thorns:.8,sash:.8,resist:.45,stbrn:.5,stpsn:.6,armor:.8,bdef:.6,kill:.6,duo:.35};
 /* cuánto sube el efecto principal cada mejora, según la rareza del artefacto */
 const UPG=[0,.04,.05,.05,.14];
 const UPMAX=10,upLv=k=>Math.min(UPMAX,+(ex().up[k]||0)),upCost=k=>10+5*upLv(k);
@@ -98,7 +111,9 @@ const SEC={banda:['crit',.01,'de golpe crítico'],piedra:['hp',.02,'de PS máxim
  ps:['regen',.004,'de PS curados cada turno'],restos:['hp',.02,'de PS máximos'],casco:['def',.015,'menos de daño recibido'],lupa:['critx',.04,'más de daño en los críticos'],
  garra:['first',.02,'de daño si atacas primero'],pluma:['first',.02,'de daño si atacas primero'],panuelo:['atk',.015,'de daño'],zidra:['stat',.05,'menos de daño por estados'],
  eter:['sp',.03,'de daño en la especial'],vida:['recoil',.07,'menos de retroceso'],focus:['def',.01,'menos de daño recibido'],experto:['atk',.01,'de daño'],
- cometa:['spe',.03,'de velocidad'],corona:['sheal',.025,'de PS curados al usar la especial']};
+ cometa:['spe',.03,'de velocidad'],mineral:['hp',.02,'de PS máximos'],llama:['atk',.012,'de daño'],metro:['sp',.03,'de daño en la especial'],puaven:['def',.012,'menos de daño recibido'],
+ cinta:['crit',.012,'de golpe crítico'],chaleco:['hp',.025,'de PS máximos'],colmillo:['critx',.04,'más de daño en los críticos'],hechizo:['regen',.005,'de PS curados cada turno'],
+ prisrojo:['atk',.02,'de daño'],grisesf:['spe',.03,'de velocidad'],revest:['hp',.025,'de PS máximos'],glaciar:['def',.015,'menos de daño recibido'],gafas:['atk',.012,'de daño'],sombras:['first',.02,'de daño si atacas primero'],lustre:['sheal',.02,'de PS curados al usar la especial'],corona:['sheal',.025,'de PS curados al usar la especial']};
 const sx=(m,key)=>{const a=eqOf(m.k);return a&&SEC[a][0]===key?SEC[a][1]*upLv(a):0};
 const secTxt=(k,l)=>(/^(menos|más) /.test(SEC[k][2])?'':'+')+String(Math.round(SEC[k][1]*l*1000)/10).replace('.',',')+' % '+SEC[k][2];
 const val=(k,t)=>{const e=AR[k][3];if(e==='cd')return 1;const v=AR[k][4]*(1+.15*((t||1)-1))*(1+UPG[AR[k][2]]*upLv(k));return CAP[e]?Math.min(CAP[e],v):v};
@@ -106,7 +121,9 @@ const frags=()=>{const e=ex();return Math.max(0,(e.fe||0)-(e.fs||0))};
 const gem=()=>`<img class="pccoin" alt="fragmentos" src="${ITM}star-piece.png">`;
 const addFr=(r,n)=>{const e=ex();e.fe=(e.fe||0)+n;r.fr=(r.fr||0)+n;return n};
 function upgrade(k){const e=ex();if(!e.art[k]||upLv(k)>=UPMAX||frags()<upCost(k))return;e.fs=(e.fs||0)+upCost(k);e.up[k]=upLv(k)+1;save();draw()}
-/* 20 zonas: [nombre, fondo, pisos, jefe, ventajas, rivales]. La dificultad crece exponencialmente por zona y por piso. */
+/* a partir de la 21 la dificultad sube más despacio, porque la 20 ya es casi el tope del equipo */
+const ZF=1.015;
+/* 30 zonas: [nombre, fondo, pisos, jefe, ventajas, rivales]. La dificultad crece exponencialmente por zona y por piso. */
 const ZG=1.135,FG=1.08;
 const Z=[
  ['Cueva Granito','cave',4,[95,'Onix','rock'],['roca','arena'],[[41,'Zubat','poison'],[50,'Diglett','ground'],[74,'Geodude','rock'],[293,'Whismur','normal']]],
@@ -128,14 +145,34 @@ const Z=[
  ['Núcleo Ígneo','lava',6,[383,'Groudon','ground'],['cuerpo','furia'],[[607,'Litwick','fire'],[636,'Larvesta','bug'],[631,'Heatmor','fire'],[554,'Darumaka','fire']]],
  ['Templo del Mar','sea',6,[382,'Kyogre','water'],['piel','cosecha'],[[320,'Wailmer','water'],[370,'Luvdisc','water'],[458,'Mantyke','water'],[592,'Frillish','ghost']]],
  ['Espacio Distorsionado','night',6,[487,'Giratina','ghost'],['maleficio','arena'],[[442,'Spiritomb','dark'],[479,'Rotom','electric'],[577,'Solosis','psychic'],[599,'Klink','steel']]],
- ['Cima de Laqua','sky',6,[384,'Rayquaza','dragon'],['furia','roca'],[[371,'Bagon','dragon'],[610,'Axew','dragon'],[621,'Druddigon','dragon'],[334,'Altaria','dragon']]]].map(([n,bg,floors,boss,bb,mob],i)=>({n,bg,floors,boss,bb,mob,mul:i<6?Math.pow(ZG,i):Math.pow(ZG,5)*Math.pow(1.045,i-5),first:100+40*i}));
+ ['Cima de Laqua','sky',6,[384,'Rayquaza','dragon'],['furia','roca'],[[371,'Bagon','dragon'],[610,'Axew','dragon'],[621,'Druddigon','dragon'],[334,'Altaria','dragon']]],
+ ['Cantera de Hierro','cave',6,[379,'Registeel','steel'],['roca','arena'],[[305,'Lairon','steel'],[525,'Boldore','rock'],[247,'Pupitar','rock'],[437,'Bronzong','steel']]],
+ ['Fragua Viva','lava',6,[485,'Heatran','fire'],['furia','cuerpo'],[[219,'Magcargo','fire'],[608,'Lampent','ghost'],[229,'Houndoom','dark'],[323,'Camerupt','ground']]],
+ ['Caverna Escarcha','snow',6,[378,'Regice','ice'],['piel','roca'],[[221,'Piloswine','ice'],[364,'Sealeo','water'],[583,'Vanillish','ice'],[362,'Glalie','ice']]],
+ ['Sueño Lunar','night',6,[488,'Cresselia','psychic'],['cosecha','piel'],[[64,'Kadabra','psychic'],[97,'Hypno','psychic'],[578,'Duosion','psychic'],[356,'Dusclops','ghost']]],
+ ['Remolino Plateado','sea',6,[249,'Lugia','flying'],['piel','cosecha'],[[279,'Pelipper','water'],[73,'Tentacruel','water'],[171,'Lanturn','electric'],[319,'Sharpedo','dark']]],
+ ['Torre Arcoíris','sky',6,[250,'Ho-Oh','fire'],['cosecha','furia'],[[397,'Staravia','flying'],[164,'Noctowl','flying'],[663,'Talonflame','fire'],[628,'Braviary','flying']]],
+ ['Isla Luna Nueva','night',6,[491,'Darkrai','dark'],['maleficio','furia'],[[93,'Haunter','ghost'],[354,'Banette','ghost'],[359,'Absol','dark'],[461,'Weavile','ice']]],
+ ['Cámara del Tiempo','ruin',6,[483,'Dialga','steel'],['roca','cuerpo'],[[375,'Metang','steel'],[82,'Magneton','electric'],[600,'Klang','steel'],[448,'Lucario','fighting']]],
+ ['Falla Espacial','night',6,[484,'Palkia','water'],['maleficio','piel'],[[121,'Starmie','water'],[350,'Milotic','water'],[148,'Dragonair','dragon'],[233,'Porygon2','normal']]],
+ ['Sala del Origen','sky',6,[493,'Arceus','normal'],['furia','roca'],[[445,'Garchomp','dragon'],[248,'Tyranitar','rock'],[373,'Salamence','dragon'],[376,'Metagross','steel']]]].map(([n,bg,floors,boss,bb,mob],i)=>({n,bg,floors,boss,bb,mob,mul:i<6?Math.pow(ZG,i):Math.pow(ZG,5)*Math.pow(1.045,Math.min(i,19)-5)*Math.pow(ZF,Math.max(0,i-19)),first:100+40*i}));
 /* modo infinito: se abre al superar la zona 5 */
 const INF_Z=4,infMul=f=>1.6*Math.pow(1.15,f-1),mulOf=r=>r.inf?infMul(r.f):Z[r.z].mul*Math.pow(FG,r.f-1);
 /* habilidad propia de los jefes legendarios, por número de Pokédex: [objeto, nombre, texto] */
 const LG={646:['never-melt-ice','Cero absoluto','Su golpe más fuerte congela'],383:['red-orb','Sequía','Tus ataques de agua hacen la mitad y su golpe más fuerte quema'],
  382:['blue-orb','Diluvio','Tus ataques de fuego hacen la mitad y su golpe más fuerte baja tu defensa'],487:['griseous-orb','Mundo distorsión','El orden se invierte: ataca primero el más lento'],
- 384:['jade-orb','Corriente delta','Tus ataques no son muy eficaces contra él y su golpe más fuerte sube su velocidad']};
-const legend=F=>F&&F.boss&&LG[F.d]?F.d:0;
+ 384:['jade-orb','Corriente delta','Tus ataques no son muy eficaces contra él y su golpe más fuerte sube su velocidad'],
+ 379:['iron-plate','Cuerpo blindado','Tus ataques no son muy eficaces contra él y su golpe más fuerte sube su velocidad',384],
+ 485:['flame-plate','Magma vivo','Tus ataques de agua hacen la mitad y su golpe más fuerte quema',383],
+ 378:['never-melt-ice','Era glacial','Su golpe más fuerte congela',646],
+ 488:['mind-plate','Fase lunar','El orden se invierte: ataca primero el más lento',487],
+ 249:['sky-plate','Aerochorro','Tus ataques de fuego hacen la mitad y su golpe más fuerte baja tu defensa',382],
+ 250:['flame-plate','Fuego sagrado','Tus ataques de agua hacen la mitad y su golpe más fuerte quema',383],
+ 491:['dread-plate','Mal sueño','El orden se invierte: ataca primero el más lento',487],
+ 483:['adamant-orb','Distorsión temporal','Tus ataques no son muy eficaces contra él y su golpe más fuerte sube su velocidad',384],
+ 484:['lustrous-orb','Corte vacío','Tus ataques de fuego hacen la mitad y su golpe más fuerte baja tu defensa',382],
+ 493:['pixie-plate','Multitipo','Tus ataques no son muy eficaces contra él y su golpe más fuerte sube su velocidad',384]};
+const legend=F=>F&&F.boss&&LG[F.d]?LG[F.d][3]||F.d:0;
 const lgTag=d=>`<span>${it(LG[d][0])}<b>${LG[d][1]}</b><small>${LG[d][2]}</small></span>`;
 /* ventajas de los jefes: [objeto, nombre, texto] */
 const BB={roca:['hard-stone','Roca dura','Recibe un 15 % menos de daño'],arena:['smooth-rock','Tormenta de arena','Tu Pokémon pierde un 2 % de PS cada turno'],
@@ -145,11 +182,18 @@ const BB={roca:['hard-stone','Roca dura','Recibe un 15 % menos de daño'],arena:
 const BO={atk:['protein','Proteína','+20 % de daño'],hp:['hp-up','Más PS','+20 % de PS máximos'],heal:['max-revive','Descanso','Cura al equipo al completo'],rev:['revive','Revivir','Revive a los debilitados con la mitad de PS'],
  cd:['max-ether','Éter','Las especiales tardan un turno menos'],def:['iron','Hierro','Recibes un 20 % menos de daño'],crit:['razor-claw','Garra afilada','+15 % de golpe crítico'],drain:['big-root','Raíz grande','Recuperas un 10 % del daño que haces'],
  regen:['leftovers','Restos','El que combate cura un 4 % cada turno'],supr:['expert-belt','Puntería','+25 % con ataques muy eficaces'],coin:['amulet-coin','Fortuna','+50 % de monedas en combate'],thorn:['rocky-helmet','Púas','Devuelves un 20 % del daño recibido'],
- shield:['light-clay','Pantalla','El primer golpe de cada combate hace la mitad'],loot:['relic-vase','Reliquia','Encuentras un artefacto ahora mismo'],spd:['quick-claw','Impulso','Las especiales empiezan cargadas y pegan un 15 % más'],spe:['carbos','Carburante','+30 % de velocidad']};
+ shield:['light-clay','Pantalla','El primer golpe de cada combate hace la mitad'],loot:['relic-vase','Reliquia','Encuentras un artefacto ahora mismo'],spd:['quick-claw','Impulso','Las especiales empiezan cargadas y pegan un 15 % más'],spe:['carbos','Carburante','+30 % de velocidad'],
+ cosecha2:['sitrus-berry','Huerto','Al ganar un combate, el equipo recupera un 12 % de PS'],abrigo:['snowball','Abrigo','-30 % de daño de ataques muy eficaces'],furia2:['dragon-scale','Furia dragón','+35 % de daño con menos de la mitad de PS'],
+ escama:['prism-scale','Escama bella','Tu equipo no sufre nuevos problemas de estado'],marea2:['wave-incense','Marea','La especial pega un 35 % más'],magma:['magma-stone','Magma','25 % de quemar al atacar'],
+ ceniza:['sacred-ash','Ceniza sagrada','El próximo debilitado revive con la mitad de PS'],origen:['pixie-plate','Origen','+12 % de daño y PS, y recibes un 12 % menos de daño']};
 /* tratos: [objeto, nombre, texto] */
 const DEALS={sangre:['razor-fang','Pacto de sangre','Todo el equipo pierde un 25 % de PS, +30 % de daño'],fragil:['relic-statue','Ídolo frágil','-15 % de PS máximos a cambio de un artefacto'],
  peaje:['relic-gold','Peaje','Paga 30 monedas y el equipo se cura al completo'],lento:['iron-ball','Bola férrea','Tu velocidad se reduce a la mitad, recibes un 30 % menos de daño'],prisa:['air-balloon','Pacto del viento','+60 % de velocidad, recibes un 15 % más de daño'],
- apuesta:['coin-case','Apuesta','Mitad de las veces ganas 40 monedas, la otra pierdes un 30 % de PS']};
+ apuesta:['coin-case','Apuesta','Mitad de las veces ganas 40 monedas, la otra pierdes un 30 % de PS'],
+ marea_p:['sea-incense','Pacto de marea','El ataque básico pega un 40 % más, la especial tarda un turno más'],momia_p:['reaper-cloth','Pacto de momia','-20 % de PS máximos, recuperas un 15 % del daño que haces'],
+ mente_p:['twisted-spoon','Pacto mental','+25 % de golpe crítico, recibes un 15 % más de daño'],hielo_p:['icy-rock','Pacto glacial','Los rivales van a la mitad de velocidad, haces un 10 % menos de daño'],
+ cielo_p:['jade-orb','Pacto celeste','La especial pega un 50 % más, -20 % de PS máximos'],luna_p:['moon-stone','Pacto lunar','Curas un 8 % cada turno, haces un 20 % menos de daño'],
+ tiempo_p:['adamant-orb','Pacto del tiempo','El equipo pierde un 30 % de PS, las especiales tardan un turno menos']};
 
 const g=i=>document.getElementById(i);
 const inView=()=>cur==='jue'&&gsel==='ex'&&!!g('gg');
@@ -173,7 +217,7 @@ function earn(n,r){const p=pc(),e=ex();if(e.day!==today()){e.day=today();e.dc=0}
 const leftToday=()=>{const e=ex();return DAYCOINS-(e.day===today()?e.dc||0:0)};
 
 /* ---------- artefactos ---------- */
-const arPool=r=>Object.keys(AR).filter(k=>AR[k][2]===r);
+const arPool=r=>Object.keys(AR).filter(k=>AR[k][2]===r&&artOk(k));
 const rarRoll=(min=1)=>{const x=Math.random();return Math.max(min,x<.68?1:x<.93?2:x<.99?3:4)};
 function giveArt(min){const e=ex(),k=any(arPool(rarRoll(min))),c=e.art[k]||0;
  if(c>=MAXT){pc().ce+=DUP;return AR[k][1]+' (ya al máximo: +'+DUP+' monedas)'}
@@ -212,7 +256,7 @@ function floor(z,f,inf){
  return {open:[...open],t,pos:start,seen:[start,...adj(start)]}}
 function begin(z){const e=ex(),inf=z<0?1:0;if(inf)z=rnd(Z.length);e.run={v:3,id:'x'+Date.now().toString(36)+rnd(1e4),z,inf,fr:0,f:1,team:e.team.map(k=>({k,dmg:0,cd:0,sash:0})),a:0,bo:{},map:floor(z,1,inf),fight:null,boon:null,deal:null,got:0,log:''};MSG='';save();draw()}
 const bo=(r,k)=>r.bo[k]||0;
-const maxHp=(r,m)=>Math.max(1,Math.round(BASE[H[m.k][3]][0]*lvMul(m.k)*(1+sx(m,'hp'))*(1+.2*bo(r,'hp')-.15*bo(r,'fragil'))*(1+fx(m,'hp')+fx(m,'all'))));
+const maxHp=(r,m)=>Math.max(1,Math.round(BASE[H[m.k][3]][0]*lvMul(m.k)*(1+sx(m,'hp'))*Math.max(.3,1+.2*bo(r,'hp')-.15*bo(r,'fragil')+.12*bo(r,'origen')-.2*bo(r,'momia_p')-.2*bo(r,'cielo_p'))*(1+fx(m,'hp')+fx(m,'all'))));
 const hpOf=(r,m)=>Math.max(0,maxHp(r,m)-m.dmg);
 const healM=(r,m,x)=>{if(hpOf(r,m)>0)m.dmg=Math.max(0,m.dmg-Math.round(maxHp(r,m)*x))};
 const hurtAll=(r,x)=>r.team.forEach(m=>{const h=hpOf(r,m);if(h>0)m.dmg+=Math.min(h-1,Math.round(maxHp(r,m)*x))});
@@ -225,7 +269,7 @@ function fight(r,boss){const Zn=Z[r.z],s=boss?Zn.boss:any(Zn.mob),k=mulOf(r),e=e
 function treasure(r,min){const t=giveArt(min);r.loot=(r.loot||[]).concat(t);return 'Tesoro: '+t+'.'}
 function berries(r){r.team.forEach(x=>healM(r,x,.35));return 'Bayas: el equipo recupera un 35 % de PS.'}
 function money(r,a,b){const n=earn(a+rnd(b)*5,r);r.got+=n;return n?'+'+n+' monedas'+(SPARE?' y +'+SPARE+' fragmento'+(SPARE>1?'s':''):'')+'.':'Tope de monedas de hoy: +'+SPARE+' fragmento'+(SPARE>1?'s':'')+'.'}
-function offer(r){r.deal=shuf(Object.keys(DEALS)).slice(0,2)}
+function offer(r){r.deal=shuf(Object.keys(DEALS).filter(boonOk)).slice(0,2)}
 function step(i){const e=ex(),r=e.run;if(!r||r.fight||r.boon||r.deal)return;const m=r.map;
  if(!adj(m.pos).includes(i)||!m.open.includes(i))return;
  m.pos=i;[i,...adj(i)].forEach(x=>{if(!m.seen.includes(x))m.seen.push(x)});
@@ -238,7 +282,7 @@ function step(i){const e=ex(),r=e.run;if(!r||r.fight||r.boon||r.deal)return;cons
   else{const k=rnd(3);if(k===0){hurtAll(r,.15);r.log='¡Trampa de púas! El equipo pierde un 15 % de PS.'}else if(k===1){hurtAll(r,.08);r.team.forEach(y=>y.cd=3);r.log='¡Gas venenoso! Menos PS y especiales agotadas.'}else{const p=pc(),n=Math.min(20,coins(),r.got);p.cs+=n;r.got-=n;hurtAll(r,.1);r.log='¡Suelo falso! Pierdes '+n+' monedas y un 10 % de PS.'}}}
  else if(t==='e'){delete m.t[i];fight(r,false)}
  else if(t==='B')fight(r,true);
- else if(t==='>'){bpAdd(15);if(r.inf){const gn=addFr(r,4+r.f);e.best=Math.max(e.best||0,r.f);r.log='+'+gn+' fragmentos.'}else addFr(r,1+(r.z>>2));const all=Object.keys(BO).filter(b=>b!=='rev'||r.team.some(x=>!hpOf(r,x)));r.boon=shuf(all).slice(0,3)}
+ else if(t==='>'){bpAdd(15);if(r.inf){const gn=addFr(r,4+r.f);e.best=Math.max(e.best||0,r.f);r.log='+'+gn+' fragmentos.'}else addFr(r,1+(r.z>>2));const all=Object.keys(BO).filter(b=>boonOk(b)&&(b!=='rev'||r.team.some(x=>!hpOf(r,x))));r.boon=shuf(all).slice(0,3)}
  save();draw()}
 function boon(k){const r=ex().run;if(!r||!r.boon||!r.boon.includes(k))return;let extra='';
  if(k==='heal')r.team.forEach(x=>healM(r,x,1));
@@ -253,6 +297,13 @@ function deal(k){const r=ex().run;if(!r||!r.deal)return;let log='Sigues tu camin
   if(k==='peaje'){if(coins()<30)return;pc().cs+=30;r.team.forEach(x=>healM(r,x,1));log='El equipo está como nuevo.'}
   if(k==='lento'){r.bo.lento=bo(r,'lento')+1;log='Te mueves más despacio, pero aguantas más.'}
   if(k==='prisa'){r.bo.prisa=bo(r,'prisa')+1;log='El viento sopla a tu favor.'}
+  if(k==='marea_p'){r.bo[k]=bo(r,k)+1;log='La marea empuja tus golpes.'}
+  if(k==='momia_p'){r.bo[k]=bo(r,k)+1;log='Las vendas se ciñen a tu equipo.'}
+  if(k==='mente_p'){r.bo[k]=bo(r,k)+1;log='Tu mente se afila.'}
+  if(k==='hielo_p'){r.bo[k]=bo(r,k)+1;log='El frío frena a los rivales.'}
+  if(k==='cielo_p'){r.bo[k]=bo(r,k)+1;log='El cielo responde.'}
+  if(k==='luna_p'){r.bo[k]=bo(r,k)+1;log='La luna cuida de tu equipo.'}
+  if(k==='tiempo_p'){hurtAll(r,.3);r.bo[k]=bo(r,k)+1;log='El tiempo corre a tu favor.'}
   if(k==='apuesta'){if(Math.random()<.5)log='¡Ganas! '+money(r,40,1);else{hurtAll(r,.3);log='Pierdes la apuesta: -30 % de PS.'}}}
  r.deal=null;r.log=log;save();draw()}
 
@@ -271,7 +322,7 @@ const allyBadges=(F,m)=>badges({sts:m.sts,sg:m.sg,veil:F.veil});
 const pierce=r=>r.inf?Math.min(.65,.35+.015*(r.f-1)):Math.min(.45,.15+.015*r.z);
 const foeDmg=r=>r.inf?1.5:1+Math.min(.35,.03*r.z);
 const spdOf=(r,m)=>Math.round(SPD[H[m.k][0]]*(1+.04*(tier(m.k)-1))*(1+fx(m,'spe'))*(1+sx(m,'spe'))*(1+.3*bo(r,'spe'))*(1+.6*bo(r,'prisa'))*Math.pow(.5,bo(r,'lento'))*(m.k==='sneasel'?1.3:1)*smul(stg(m,'s')));
-const spdF=(r,F)=>Math.round((SPD[F.d]||50)*(1+.02*r.z)*(F.boss?1.1:1)*smul(stg(F,'s')));
+const spdF=(r,F)=>Math.round((SPD[F.d]||50)*(1+.02*r.z)*(F.boss?1.1:1)*Math.pow(.5,bo(r,'hielo_p'))*smul(stg(F,'s')));
 /* cada cambio se anota en orden para animarlo */
 function ev(r,o){const F=r.fight;if(!F)return;const m=r.team[r.a];
  EV.push(Object.assign(o,{foe:F.hp,ally:hpOf(r,m),fb:foeBadges(F),ab:allyBadges(F,m),team:r.team.map(y=>hpOf(r,y))}))}
@@ -285,7 +336,7 @@ const foeHeal=(r,n,lab)=>{const F=r.fight;n=Math.min(F.max-F.hp,Math.round(n));i
 function stage(r,o,side,k,n,who){o.sg=o.sg||{};const was=o.sg[k]||0,now=Math.max(-3,Math.min(3,was+n));if(now===was)return;o.sg[k]=now;
  const t=(n>0?'Sube ':'Baja ')+STN[k];ev(r,{t:'tag',side,txt:t,col:n>0?'#7dff8a':'#ff9a7a'});say(t+' de '+who+'.')}
 function status(r,side,t,echo){const F=r.fight,m=r.team[r.a],o=side==='foe'?F:m;
- if(o.sts||(side==='foe'?F.hp<=0:hpOf(r,m)<=0))return;if(side==='ally'&&m.k==='hatterene')return;
+ if(o.sts||(side==='foe'?F.hp<=0:hpOf(r,m)<=0))return;if(side==='ally'&&bo(r,'escama'))return;if(side==='ally'&&m.k==='hatterene')return;
  o.sts={t,n:0};const who=side==='foe'?F.n:H[m.k][1];ev(r,{t:'tag',side,txt:'¡'+STS[t][2][0].toUpperCase()+STS[t][2].slice(1)+'!',col:'#fff',st:t});say(who+' queda '+STS[t][2]+'.');
  if(side==='ally'&&m.k==='abra'&&!echo)status(r,'foe',t,1)}
 /* antes de atacar: dormido o paralizado pueden impedirlo */
@@ -303,9 +354,11 @@ function foeTurn(r){const F=r.fight,m=r.team[r.a],h=H[m.k],me=m.k,ty=typeOf(F,m)
  /* golpe sin defensas; "def" acumula todo lo que lo reduce */
  const raw=F.atk*foeDmg(r)*(big?1.7:1)*(me==='rayquaza'?Math.min(1,eff(F.ty,ty)):eff(F.ty,ty))*(.9+Math.random()*.2)*Math.pow(1.15,bo(r,'prisa'))*weak(F,F.boss)*smul(stg(F,'a'))*(has(F,'furia')&&F.hp<F.max/2?1.25:1);
  let def=Math.pow(.8,bo(r,'def'))*Math.pow(.7,bo(r,'lento'))*(1-fx(m,'def'))*(1-sx(m,'def'))/smul(stg(m,'d'));
+ def*=(1-fx(m,'duo'))*Math.pow(.88,bo(r,'origen'))*Math.pow(1.15,bo(r,'mente_p'));
+ if(eff(F.ty,ty)>1)def*=(1-fx(m,'resist'))*Math.pow(.7,bo(r,'abrigo'));if(big)def*=1-fx(m,'bdef');
  if(me==='squirtle'||me==='raikou')def*=.85;if(teamHas(r,'suicune'))def*=.9;
  if(me==='dragonite'&&hpOf(r,m)>=maxHp(r,m))def*=.5;
- const p=pierce(r);let d=raw*(def<1?p+(1-p)*def:def);
+ const p=pierce(r)*(1-fx(m,'armor'));let d=raw*(def<1?p+(1-p)*def:def);
  /* el velo de Suicune se aplica aparte: no se puede atravesar */
  if(F.veil)d*=.5;
  if(me==='mimikyu'&&!F.hid[me]){F.hid[me]=1;ev(r,{t:'foe',txt:'Disfraz',none:1});say('El Disfraz de Mimikyu anula el golpe.');return}
@@ -341,21 +394,25 @@ function allyTurn(r,sp){const F=r.fight,e=ex(),m=r.team[r.a],h=H[m.k],me=m.k;
  const art=eqOf(me),at=art&&AR[art][3],low=hpOf(r,m)/maxHp(r,m),first=F.first;
  let d=BASE[h[3]][1]*lvMul(me)*(1+sx(m,'atk'))*(F.first?1+sx(m,'first'):1)*pow*x*(1+.2*bo(r,'atk')+.3*bo(r,'sangre'))*(1+fx(m,'atk')+fx(m,'all')+fx(m,'orb'))*smul(stg(m,'a'))/smul(stg(F,'d'))*weak(m,false);
  if(x>1)d*=1+fx(m,'super')+.25*bo(r,'supr');
- if(sp)d*=1+sx(m,'sp')+.15*bo(r,'spd')+(at==='cd'?.1*e.art[art]:0)+fx(m,'crown');
+ if(sp)d*=1+sx(m,'sp')+.15*bo(r,'spd')+(at==='cd'?.1*e.art[art]:0)+fx(m,'crown')+fx(m,'spdmg')+.35*bo(r,'marea2')+.5*bo(r,'cielo_p');
+ else d*=1+fx(m,'basic')+.4*bo(r,'marea_p');
+ d*=1+(low>=1?fx(m,'full'):0)+(low<.5?fx(m,'low')+.35*bo(r,'furia2'):0)+(F.boss?fx(m,'boss'):0)+(x<1?fx(m,'neff'):0)+(first?fx(m,'swift'):0)+fx(m,'ramp')*Math.min(5,F.turn)+fx(m,'duo')+.12*bo(r,'origen');
+ d*=Math.pow(.9,bo(r,'hielo_p'))*Math.pow(.8,bo(r,'luna_p'));
  if(me==='charmander'&&low<.34)d*=1.4;if(me==='machop'&&low<.5)d*=1.3;if(me==='greninja')d*=1.1;if(me==='rayquaza')d*=1.15;if(me==='chienpao')d*=1.25;if(me==='sneasel'&&first)d*=1.2;
  if(me==='scizor'&&!sp)d*=1.2;if(me==='lucario'){d*=1+.06*F.foc;if(!sp)F.foc=Math.min(5,F.foc+1)}if(me==='quaxly')d*=1+Math.min(.3,.06*F.turn);
  if((lg===383&&ty==='water')||(lg===382&&ty==='fire'))d*=.5;
  if(has(F,'roca'))d*=.85;if(has(F,'piel')&&!sp)d*=.75;
- const hits=(get('hits')[0]||[0,1])[1],pc_=fx(m,'crit')+sx(m,'crit')+.15*bo(r,'crit')+({cubone:.15,absol:.25,sprigatito:.12}[me]||0)+get('crit').reduce((v,f)=>v+f[1]*r.team.filter(y=>hpOf(r,y)>0).length,0);
+ const hits=(get('hits')[0]||[0,1])[1],pc_=fx(m,'crit')+sx(m,'crit')+.15*bo(r,'crit')+.25*bo(r,'mente_p')+({cubone:.15,absol:.25,sprigatito:.12}[me]||0)+get('crit').reduce((v,f)=>v+f[1]*r.team.filter(y=>hpOf(r,y)>0).length,0);
  let total=0;const name=sp?mv[0]:'ataque de tipo '+TY[ty][0];
  for(let i=0;i<hits&&F.hp>0;i++){const crit=x>0&&Math.random()<pc_;let n=d*(.9+Math.random()*.2)*(crit?(me==='decidueye'?2.2:1.6)+sx(m,'critx'):1);
   n=x?Math.min(F.hp,Math.max(1,Math.round(n))):0;F.hp-=n;total+=n;ev(r,{t:'atk',txt:x?'-'+n:'No le afecta',crit,x,name,ty});
   say(h[1]+' usa '+name+': '+(x?'-'+n+(crit?' ¡crítico!':'')+(x>1?' ¡muy eficaz!':x<1?' (poco eficaz)':''):'no le afecta.'))}
- const dr=get('drain').reduce((v,f)=>v+f[1],0)+fx(m,'drain')+.1*bo(r,'drain')+(me==='ceruledge'?.2:0);if(dr&&total)allyHeal(r,m,total*dr,'Drenaje');
+ const dr=get('drain').reduce((v,f)=>v+f[1],0)+fx(m,'drain')+.1*bo(r,'drain')+.15*bo(r,'momia_p')+(me==='ceruledge'?.2:0);if(dr&&total)allyHeal(r,m,total*dr,'Drenaje');
  if(at==='orb'&&total)allyHurt(r,m,maxHp(r,m)*.05*(1-sx(m,'recoil')),{lab:'Vidasfera'},1);
  if(sp&&sx(m,'sheal'))allyHeal(r,m,maxHp(r,m)*sx(m,'sheal'),'Corona');
  if(has(F,'cuerpo')&&me!=='hatterene'&&Math.random()<.25)status(r,'ally','brn');
  if(me==='entei'&&!sp&&total&&Math.random()<.3)status(r,'foe','brn');
+ if(x&&total){if(Math.random()<fx(m,'stbrn')+.25*bo(r,'magma'))status(r,'foe','brn');if(Math.random()<fx(m,'stpsn'))status(r,'foe','psn')}
  if(x){for(const f of fxs){const[k,a,b,c,skip]=f;
   if(k==='st'){if(Math.random()<b)status(r,'foe',a)}
   else if(k==='self'){if(c===undefined||Math.random()<c)stage(r,m,'ally',a,b,h[1])}
@@ -373,7 +430,7 @@ function endTurn(r){const F=r.fight;if(!F)return;const m=r.team[r.a];
   if(m.sts){const t=m.sts.t,sr=1-sx(m,'stat');if(t==='psn'){m.sts.n++;allyHurt(r,m,maxHp(r,m)*.05*m.sts.n*sr,{lab:'Veneno',st:t})}else if(t==='brn'||t==='frz')allyHurt(r,m,maxHp(r,m)*.05*sr,{lab:t==='brn'?'Quemadura':'Hielo',st:t})}
   if(has(F,'arena')&&m.k!=='hatterene')allyHurt(r,m,Math.max(1,maxHp(r,m)*.02),{lab:'Arena'},1);
   if(hpOf(r,m)>0){
-   const reg=fx(m,'regen')+sx(m,'regen'),rb=.04*bo(r,'regen');if(reg)allyHeal(r,m,maxHp(r,m)*reg,'Restos');if(rb)allyHeal(r,m,maxHp(r,m)*rb,'Restos');
+   const reg=fx(m,'regen')+sx(m,'regen'),rb=.04*bo(r,'regen')+.08*bo(r,'luna_p');if(reg)allyHeal(r,m,maxHp(r,m)*reg,'Restos');if(rb)allyHeal(r,m,maxHp(r,m)*rb,'Restos');
    if(m.k==='bulbasaur')allyHeal(r,m,maxHp(r,m)*.05,'Espesura');if(m.k!=='clefairy'&&teamHas(r,'clefairy'))allyHeal(r,m,maxHp(r,m)*.03,'Muro mágico');
    const lum=fx(m,'lum');if(lum&&m.sts&&Math.random()<lum){m.sts=null;ev(r,{t:'tag',side:'ally',txt:'Baya Ziuela',col:'#7dff8a'});say(H[m.k][1]+' se cura con la baya.')}}}
  if(F.hp>0){
@@ -392,10 +449,11 @@ function act(kind,to){const e=ex(),r=e.run;if(!r||!r.fight)return;const F=r.figh
   let used=false;
   if(F.first){used=allyTurn(r,sp);if(F.hp>0)foeTurn(r)}else{foeTurn(r);if(F.hp>0&&hpOf(r,m)>0)used=allyTurn(r,sp)}
   r.team.forEach(y=>{if(y.cd)y.cd--});
-  if(sp&&used)m.cd=Math.max(1,3-bo(r,'cd')-(at==='cd'||at==='crown'?1:0)+(has(F,'maleficio')&&m.k!=='hatterene'?1:0))}
+  if(sp&&used)m.cd=Math.max(1,3+bo(r,'marea_p')-bo(r,'tiempo_p')-bo(r,'cd')-(at==='cd'||at==='crown'?1:0)+(has(F,'maleficio')&&m.k!=='hatterene'?1:0))}
  if(F.hp>0)endTurn(r);
  let log=LOG.join(' ');
  if(F.hp<=0){ev(r,{t:'win'});return win(r,log)}
+ if(!hpOf(r,r.team[r.a])&&bo(r,'ceniza')>(r.ash||0)){const y=r.team[r.a];r.ash=(r.ash||0)+1;y.dmg=Math.round(maxHp(r,y)/2);delete y.sts;log+=' La Ceniza sagrada revive a '+H[y.k][1]+'.'}
  if(!hpOf(r,r.team[r.a])){ev(r,{t:'ko'});const next=r.team.findIndex(y=>hpOf(r,y));
   if(next<0){const c=(r.wins||0)>=2?' Antes de huir rescatas algo. '+treasure(r,1):'';return finish('Tu equipo se ha debilitado en el piso '+r.f+'. Conservas '+r.got+' monedas, '+(r.fr||0)+' fragmentos y los tesoros.'+c+' Equipa artefactos en Equipo y vuelve a intentarlo.')}
   log+=' '+H[r.team[r.a].k][1]+' se debilita. ¡Sale '+H[r.team[next].k][1]+'!';r.a=next}
@@ -405,15 +463,17 @@ function win(r,log){const e=ex(),F=r.fight,b=F.boss;r.fight=null;r.team.forEach(
  if(!hpOf(r,r.team[r.a])){const n=r.team.findIndex(y=>hpOf(r,y));if(n>=0)r.a=n}
  const mult=1+Math.max(0,...r.team.map(m=>fx(m,'coin')))+.5*bo(r,'coin');
  const n=earn(Math.round((b?30:4+rnd(3))*mult),r);r.got+=n;const sp=SPARE;bpAdd(10);
+ if(bo(r,'cosecha2'))r.team.forEach(y=>healM(r,y,.12*bo(r,'cosecha2')));
+ {const y=r.team[r.a],kh=fx(y,'kill');if(kh)healM(r,y,kh)}
  if(teamHas(r,'roserade'))r.team.forEach(y=>healM(r,y,.1));
  if(r.team[r.a].k==='fuecoco')healM(r,r.team[r.a],.25);
  if(!b)addFr(r,1+(r.inf?r.f>>2:r.z>>2));
  const fp=Math.max(0,...r.team.map(y=>sx(y,'fr')));if(fp&&Math.random()<fp)addFr(r,1);
  if(b){const Zn=Z[r.z];
   if(r.inf){bpAdd(60);const g=addFr(r,12+2*r.f);e.best=Math.max(e.best||0,r.f);const t=' '+treasure(r,2);
-   const all=Object.keys(BO).filter(k=>k!=='rev'||r.team.some(x=>!hpOf(r,x)));r.boon=shuf(all).slice(0,3);r.log=log+' · ¡Piso '+r.f+' superado! +'+g+' fragmentos.'+t;save();draw();return}
-  let first=0,ff='';const t=treasure(r,2);bpAdd(100);addFr(r,6+2*r.z);if(!e.clr[r.z]){e.clr[r.z]=1;first=Zn.first;pc().ce+=first;r.got+=first;addFr(r,15+3*r.z)}
-  return finish('¡Has superado '+Zn.n+'! Monedas: '+r.got+(first?' (incluye '+first+' por la primera vez)':'')+'. Fragmentos: '+r.fr+'. '+t)}
+   const all=Object.keys(BO).filter(k=>boonOk(k)&&(k!=='rev'||r.team.some(x=>!hpOf(r,x))));r.boon=shuf(all).slice(0,3);r.log=log+' · ¡Piso '+r.f+' superado! +'+g+' fragmentos.'+t;save();draw();return}
+  let first=0,ff='';const t=treasure(r,2);bpAdd(100);addFr(r,6+2*r.z);let un='';if(!e.clr[r.z]){e.clr[r.z]=1;const u=unlockName(r.z);if(u)un=' ¡Desbloqueado: '+u[0]+' '+u[1]+'!';first=Zn.first;pc().ce+=first;r.got+=first;addFr(r,15+3*r.z)}
+  return finish('¡Has superado '+Zn.n+'! Monedas: '+r.got+(first?' (incluye '+first+' por la primera vez)':'')+'. Fragmentos: '+r.fr+'. '+t+un)}
  let drop='';const x=Math.random();if(x<.18)drop=' '+treasure(r,1);else if(x<.34){r.team.forEach(y=>healM(r,y,.2));drop=' Soltó unas bayas: +20 % de PS.'}
  r.log=log+' · '+F.n+' se debilita'+(n?' (+'+n+' monedas)':'')+(sp?' (+'+sp+' fragmento'+(sp>1?'s':'')+' extra)':'')+'.'+drop;save();draw()}
 
@@ -432,12 +492,12 @@ function home(){const e=ex(),lead=e.team[0];
 const xk=v=>'x'+(v<10?v.toFixed(1).replace('.',','):Math.round(v));
 function zones(){const e=ex(),next=Z.findIndex((z,i)=>!e.clr[i]),done=Z.filter((z,i)=>e.clr[i]).length;
  const full=(z,i)=>{const seen=e.seen[z.boss[0]];return `<div class="card pxzone pxbg-${z.bg}"><div class="pxzin"><b>${i+1}. ${z.n}</b><div class="pxrow">${seen?spr(z.boss[0],'mini'):'<span class="pxunk">?</span>'}<small>${z.floors} pisos · Jefe: ${seen?z.boss[1]+' '+tchip(z.boss[2]):'desconocido'}<br>Rivales ${xk(z.mul)} a ${xk(z.mul*Math.pow(FG,z.floors-1))}<br>Primera vez: ${z.first} ${coin()} y ${15+3*i} ${gem()}</small></div>
- <div class="pxbuffs">${seen&&LG[z.boss[0]]?lgTag(z.boss[0]):''}${z.bb.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>
+ <div class="pxbuffs">${(u=>u?`<span>${it(u[2])}<b>Desbloquea: ${u[1]}</b><small>${u[0]}</small></span>`:'')(unlockName(i))}${seen&&LG[z.boss[0]]?lgTag(z.boss[0]):''}${z.bb.map(b=>`<span>${it(BB[b][0])}<b>${BB[b][1]}</b><small>${BB[b][2]}</small></span>`).join('')}</div>
  <button class="b" onclick="PokeExp.begin(${i})">Explorar</button></div></div>`};
  const inf=e.clr[INF_Z]?`<div class="card pxzone pxbg-night"><div class="pxzin"><b>Modo infinito</b><br><small>Pisos sin fin, con un jefe al azar cada 5 pisos. Cada piso multiplica a los rivales, que pegan un 50 % más y atraviesan cada vez más tus defensas.<br>Tu récord: piso ${e.best||0}.</small><br><button class="b" onclick="PokeExp.begin(-1)">Entrar</button></div></div>`
   :`<div class="card"><b>Modo infinito</b><br><small>Supera la zona ${INF_Z+1} para abrirlo.</small></div>`;
  return `${note()}${inf}<div class="card"><b>Zonas: ${done} de ${Z.length}</b></div>${next>=0?full(Z[next],next):''}
- ${Z.map((z,i)=>e.clr[i]?`<div class="lgr" style="cursor:default"><span class="lgx"><b>${i+1}. ${z.n}</b><small>✓ superada · ${xk(z.mul)}</small></span><button class="b" onclick="PokeExp.begin(${i})">Repetir</button></div>`:'').reverse().join('')}
+ ${Z.map((z,i)=>e.clr[i]?`<div class="lgr" style="cursor:default"><span class="lgx"><b>${i+1}. ${z.n}</b><small>✓ superada · ${xk(z.mul)}${(u=>u?' · '+u[0]+': '+u[1]:'')(unlockName(i))}</small></span><button class="b" onclick="PokeExp.begin(${i})">Repetir</button></div>`:'').reverse().join('')}
  ${next>=0&&next<Z.length-1?`<div class="card"><small>Quedan ${Z.length-next-1} zonas más por descubrir.</small></div>`:''}
  <div style="text-align:center"><small>Monedas de exploración que puedes ganar hoy: ${leftToday()} de ${DAYCOINS}. Pasado el tope, recibes fragmentos.</small></div>${back()}`}
 const bar=(v,max)=>`<div class="pxbar"><i style="width:${Math.round(v/max*100)}%;background:${v/max>.5?'#3fb65a':v/max>.2?'#d8a520':'#d9433b'}"></i></div>`;
@@ -467,7 +527,7 @@ function teamView(){const e=ex(),ids=Object.keys(H).filter(k=>e.own[k]||avail(k)
  ${ids.map(k=>{const h=H[k],own=e.own[k],i=e.team.indexOf(k),mul=own?lvMul(k):1;return `<div class="lgr" style="cursor:default;${own?'':'opacity:.45'}"><span class="lgi">${hic(k)}</span><span class="lgx"><b style="color:${RCOL[h[3]]}">${h[1]} ${own?'Tier '+ROM[tier(k)]:''}</b><small>${stars(h[3])} ${tchip(h[2])}<br>PS ${Math.round(BASE[h[3]][0]*mul)} · Ataque ${Math.round(BASE[h[3]][1]*mul)} · Velocidad ${Math.round(SPD[h[0]]*(own?1+.04*(tier(k)-1):1))}<br>${MV[k][0]} ${tchip(MV[k][1])}: ${MV[k][3]}<br><i>${PSV[k][0]}:</i> ${PSV[k][1]}${auraLine(k)}</small></span>${own?`<button class="b" onclick="PokeExp.pick('${k}')">${i>=0?'Quitar':'Elegir'}</button>`:''}</div>`}).join('')}${back()}`}
 function artsView(){const e=ex();
  return `<div class="card"><b>Artefactos</b> <small>${gem()}${frags()}</small><br><small>Se equipan en Equipo, uno por Pokémon. Los repetidos suben de tier. Con fragmentos estelares puedes mejorarlos hasta +10: cada nivel refuerza su efecto y un extra relacionado. Cuanto más raro es el artefacto, más sube cada mejora.</small></div>
- ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · '+secTxt(k,l):''}<br><i>${l<UPMAX?'Cada mejora: '+(a[3]==='cd'?'':'el efecto crece un '+Math.round(UPG[a[2]]*100)+' % y ')+secTxt(k,1):'Mejora al máximo'}</i></small></span>${t?l<UPMAX?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:'<b>Máx.</b>':''}</div>`}).join('')}${back()}`}
+ ${Object.keys(AR).sort((a,b)=>(e.art[b]?1:0)-(e.art[a]?1:0)||AR[b][2]-AR[a][2]).map(k=>{const a=AR[k],t=e.art[k],l=upLv(k);if(!artOk(k))return `<div class="lgr" style="cursor:default;opacity:.45"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]}</b><small>${stars(a[2])}<br>${arTxt(k,1)}<br><i>Derrota a ${Z[UA[k]].boss[1]} (zona ${UA[k]+1}) en la campaña.</i></small></span></div>`;return `<div class="lgr" style="cursor:default;${t?'':'opacity:.45'}"><span class="lgi">${it(a[0],'pxit')}</span><span class="lgx"><b style="color:${RCOL[a[2]]}">${a[1]} ${t?'Tier '+ROM[t]:''}${l?' +'+l:''}</b><small>${stars(a[2])}<br>${arTxt(k,t||1)}${l?' · '+secTxt(k,l):''}<br><i>${l<UPMAX?'Cada mejora: '+(a[3]==='cd'?'':'el efecto crece un '+Math.round(UPG[a[2]]*100)+' % y ')+secTxt(k,1):'Mejora al máximo'}</i></small></span>${t?l<UPMAX?`<button class="b" ${frags()<upCost(k)?'disabled style="opacity:.5"':''} onclick="PokeExp.up('${k}')">Mejorar<br><small>${upCost(k)} ${gem()}</small></button>`:'<b>Máx.</b>':''}</div>`}).join('')}${back()}`}
 function dexView(){const e=ex(),all=Z.flatMap(z=>z.mob.map(m=>[...m,z.n,0]).concat([[...z.boss,z.n,1]]));
  return `<div class="card"><b>Pokédex de expedición</b><br><small>${all.filter(m=>e.seen[m[0]]).length} de ${all.length} descubiertos. Cada Pokémon aparece al enfrentarte a él.</small></div>
  <div class="pcgr">${all.map(m=>e.seen[m[0]]?`<span class="pctl">${spr(m[0],'mini')}<b>${m[1]}</b>${tchip(m[2])}<small>${m[3]}${m[4]?' · Jefe':''}</small></span>`:`<span class="pctl no"><span class="pxunk">?</span><b>???</b><small>${m[3]}${m[4]?' · Jefe':''}</small></span>`).join('')}</div>${back()}`}

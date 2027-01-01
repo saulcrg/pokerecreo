@@ -35,7 +35,7 @@ function ENGINE(){
   salazzle:[758,'Salazzle','q',3,850,'Salta en L y además alterna cada turno: torre o alfil.'],
   kingambit:[983,'Kingambit','k',0,0,'Mando: un aliado mueve dos veces (no puede acabar dando jaque). Gasta el turno.',4],
   aegislash:[681,'Aegislash','k',1,0,'Escudo: hasta tu próximo turno, los peones no te dan jaque y ni tu rey ni las piezas pegadas a él pueden ser capturadas. No gasta turno.',2],
-  mimikyu:[778,'Mimikyu','k',1,0,'Disfraz: un aliado no puede ser capturado hasta tu próximo turno. No gasta turno.',2],
+  mimikyu:[778,'Mimikyu','k',1,0,'Disfraz: un aliado no puede ser capturado hasta tu próximo turno. No gasta turno.',4],
   dragonite:[149,'Dragonite','k',2,0,'Vuelo: el rey salta hasta 3 casillas en línea. Solo gasta turno si captura.',2],
   fluttermane:[987,'Melenaleteo','k',2,0,'Sombra: una pieza rival (no el rey) no puede moverse en su próximo turno. No gasta turno.',3],
   blissey:[242,'Blissey','k',2,0,'Deseo: recupera tu última pieza caída (no la reina) en tu lado. No gasta turno.',3],
@@ -54,6 +54,7 @@ function ENGINE(){
   articuno:[144,'Articuno','b',4,430,'Diagonales, y además 1 paso en recto.'],
   zapdos:[145,'Zapdos','n',4,450,'Salta en L, o da un salto largo: 3 en una dirección y 1 de lado.'],
   moltres:[146,'Moltres','r',4,650,'Como una torre, y además hasta 2 en diagonal.'],
+  regirock:[377,'Regirock','r',4,620,'Como una torre. Los peones no pueden capturarlo.'],
   pidgeot:[18,'Pidgeot','b',-1,330,'Se mueve en diagonal las casillas que quiera.']});
  const EVO={pidgey:'pidgeot',pawniard:'bisharp',magikarp:'gyarados',ralts:'gardevoir',caterpie:'butterfree',diglett:'dugtrio',wooper:'quagsire',rattata:'raticate',joltik:'galvantula'};
  const BASE={p:'pawniard',b:'bisharp',n:'rapidash',r:'golurk',q:'tsareena',k:'kingambit'};
@@ -80,7 +81,7 @@ function ENGINE(){
      if(!q)add(j);else{if(q.c!==c&&(foe(j)||king(j))){add(j);if(o.over&&foe(j)&&on(X+dx,Y+dy)&&!b[j+dy*8+dx])add(j+dy*8+dx,j)}
        if(o.ghost&&q.c===c){}else if(o.jump&&!jump){jump=1}else break}
      X+=dx;Y+=dy;d++}}};
-  if(cls==='p'){const dy=-c,ny=y+dy,start=c>0?6:1,target=j=>(foe(j)&&b[j].s!=='steelix')||king(j);
+  if(cls==='p'){const dy=-c,ny=y+dy,start=c>0?6:1,target=j=>(foe(j)&&b[j].s!=='steelix'&&b[j].s!=='regirock')||king(j);
    if(on(x,ny)){const max=s==='joltik'?2:1;
     for(const dx of[-1,1])for(let d=1;d<=max;d++){const X=x+dx*d,Y=y+dy*d;if(!on(X,Y))break;const j=Y*8+X;if(b[j]){if(target(j))add(j);break}}
     const f=ny*8+x;if(!b[f]){add(f);if((y===start||s==='pidgey')&&on(x,ny+dy)&&!b[f+dy*8])add(f+dy*8)}else if(s==='rattata'&&target(f))add(f)}
@@ -91,7 +92,7 @@ function ENGINE(){
    return out}
   switch(s){
    case 'mismagius':slide(DI,3,{jump:1});break;case 'scizor':slide(DI,2);step(OR);break;case 'gengar':slide(DI,7,{ghost:1});break;
-   case 'steelix':slide(OR,3);break;case 'machamp':slide(OR,7);step(DI);break;case 'gyarados':slide(OR,7,{over:1});break;
+   case 'steelix':slide(OR,3);break;case 'regirock':slide(OR,7);break;case 'machamp':slide(OR,7);step(DI);break;case 'gyarados':slide(OR,7,{over:1});break;
    case 'farfetchd':step(KN);step(DI);break;case 'dodrio':slide(OR,3);step(DI);break;
    case 'aerodactyl':step(KN);step([[2,0],[-2,0],[0,2],[0,-2]]);break;case 'skarmory':slide(OR,7,{jump:1});break;
    case 'staraptor':slide(DI,7);for(const[dx,dy]of KN)if(on(x+dx,y+dy)&&!b[(y+dy)*8+x+dx])add((y+dy)*8+x+dx);break;
@@ -108,7 +109,7 @@ function ENGINE(){
  /* las piezas cristalizadas suman 1 paso en cualquier dirección */
  function reach(S,i,spec,depth){const out=reach0(S,i,spec,depth),b=S.b,p=b[i];if(!p.x||spec||p.f)return out;const x=i%8,y=i>>3;
   for(const[dx,dy]of ALL){if(!on(x+dx,y+dy))continue;const j=(y+dy)*8+x+dx,q=b[j];
-   if(q){if(q.c===p.c)continue;if(cl(q)!=='k'){if(j===S.prt||(cl(p)==='p'&&q.s==='steelix'))continue;if(S.sh[q.c]){const k=kingAt(S,q.c);if(Math.abs(k%8-j%8)<=1&&Math.abs((k>>3)-(j>>3))<=1)continue}}}
+   if(q){if(q.c===p.c)continue;if(cl(q)!=='k'){if(j===S.prt||(cl(p)==='p'&&(q.s==='steelix'||q.s==='regirock')))continue;if(S.sh[q.c]){const k=kingAt(S,q.c);if(Math.abs(k%8-j%8)<=1&&Math.abs((k>>3)-(j>>3))<=1)continue}}}
    if(!out.some(o=>o[0]===j&&o[1]===undefined))out.push([j,undefined])}
   return out}
  const kingAt=(S,c)=>S.b.findIndex(p=>p&&p.c===c&&SP[p.s][2]==='k');
@@ -542,8 +543,28 @@ const CAMP=[
  {id:'c4n19',t:'Alto Mando',n:'Iria',av:53,st:6,coins:360,eb:5,lb:{p:eight('rattata','ralts'),r:['moltres','machamp'],b:['articuno','articuno'],n:['zapdos','zapdos'],q:['salazzle'],k:['fluttermane']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
   tip:'Las tres aves juegan de su lado.',say:['Última puerta antes del campeón.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
  {id:'c4n20',t:'Campeón',n:'Orión',av:55,st:6,coins:1000,boss:1,eb:5,prize:'moltres',lb:{p:eight('rattata','joltik'),r:['moltres','moltres'],b:['articuno','articuno'],n:['zapdos','zapdos'],q:['honchkrow'],k:['mewtwo']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
-  tip:'Jefe final: empieza con la energía al máximo.',say:['Has llegado lejos. Demuéstralo.','¡Victoria para mí!','Me has ganado con todas las de la ley.']}];
-const CHAP=['La senda del aprendiz','Vientos cruzados','La noche larga','La liga'];
+  tip:'Jefe final: empieza con la energía al máximo.',say:['Has llegado lejos. Demuéstralo.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c5n21',t:'As del Frente',n:'Vera',av:57,st:6,coins:400,eb:5,lb:{p:eight('rattata','joltik'),r:['skarmory','machamp'],b:['staraptor','staraptor'],n:['aerodactyl','aerodactyl'],q:['honchkrow'],k:['aegislash']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
+  tip:'Blinda a su rey y ataca por los flancos.',say:['El Frente no perdona despistes.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c5n22',t:'As del Frente',n:'Bastián',av:58,st:6,coins:420,eb:5,lb:{p:eight('diglett','wooper'),r:['steelix','moltres'],b:['articuno','scizor'],n:['zapdos','arcanine'],q:['tsareena'],k:['blissey']},ai:{d:5,q:4,noise:0,tol:0,abp:10},
+  tip:'Recupera las piezas que pierde.',say:['Lo que me quites, volverá.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c5n23',t:'As del Frente',n:'Noa',av:59,st:6,coins:440,eb:5,lb:{p:eight('ralts','rattata'),r:['gyarados','machamp'],b:['gengar','gengar'],n:['zoroark','zoroark'],q:['salazzle'],k:['ditto']},ai:{d:5,q:4,noise:0,tol:0,abp:5,style:'atk'},
+  tip:'Sus Zoroark copian lo que capturan.',say:['Nunca sabrás qué pieza soy.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c5n24',t:'As del Frente',n:'Teo',av:60,st:6,coins:460,eb:5,lb:{p:eight('pidgey','joltik'),r:['moltres','skarmory'],b:['articuno','staraptor'],n:['zapdos','aerodactyl'],q:['honchkrow'],k:['fluttermane']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
+  tip:'Paraliza y remata con las aves.',say:['Quieto ahí.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c5n25',t:'Jefa del Frente',n:'Casandra',av:61,st:6,coins:900,boss:1,prize:'articuno',eb:5,lb:{p:eight('ralts','joltik'),r:['moltres','moltres'],b:['articuno','gengar'],n:['zapdos','zoroark'],q:['salazzle'],k:['terapagos']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
+  tip:'Jefa del capítulo 5: cristaliza sus piezas.',say:['Brilla o rómpete.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c6n26',t:'Leyenda',n:'Aitana',av:62,st:6,coins:520,eb:5,lb:{p:eight('rattata','ralts'),r:['moltres','machamp'],b:['articuno','articuno'],n:['zapdos','zapdos'],q:['honchkrow'],k:['kingambit']},ai:{d:5,q:4,noise:0,tol:0,abp:5,style:'atk'},
+  tip:'Mueve dos veces con un ejército de aves.',say:['Dos golpes y se acabó.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c6n27',t:'Leyenda',n:'Hugo',av:63,st:6,coins:540,eb:5,lb:{p:eight('joltik','joltik'),r:['moltres','moltres'],b:['articuno','staraptor'],n:['zapdos','aerodactyl'],q:['salazzle'],k:['mimikyu']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
+  tip:'Disfraza sus amenazas en el momento justo.',say:['Lo que ves no es lo que hay.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c6n28',t:'Leyenda',n:'Irene',av:64,st:6,coins:560,eb:5,lb:{p:eight('ralts','rattata'),r:['moltres','skarmory'],b:['articuno','articuno'],n:['zapdos','zapdos'],q:['honchkrow'],k:['mewtwo']},ai:{d:5,q:4,noise:0,tol:0,abp:5},
+  tip:'Cambia sus piezas de sitio para sorprenderte.',say:['Ya sé cuál va a ser tu jugada.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c6n29',t:'Leyenda',n:'Ulises',av:65,st:6,coins:580,eb:5,lb:{p:eight('ralts','joltik'),r:['moltres','moltres'],b:['articuno','articuno'],n:['zapdos','zapdos'],q:['salazzle'],k:['regice']},ai:{d:5,q:4,noise:0,tol:0,abp:0},
+  tip:'Congela tu mejor pieza en cuanto puede.',say:['Aquí termina tu viaje.','¡Victoria para mí!','Me has ganado con todas las de la ley.']},
+ {id:'c6n30',t:'Gran Maestro',n:'Aurelio',av:66,st:6,coins:2000,boss:1,prize:'regirock',eb:5,lb:{p:eight('ralts','ralts'),r:['moltres','moltres'],b:['articuno','articuno'],n:['zapdos','zapdos'],q:['tsareena'],k:['terapagos']},ai:{d:5,q:4,noise:0,tol:0,abp:0},
+  tip:'El último rival: todo legendario y sin errores.',say:['Nadie me ha ganado todavía.','¡Victoria para mí!','Me has ganado con todas las de la ley.']}];
+const CHAP=['La senda del aprendiz','Vientos cruzados','La noche larga','La liga','El Frente de Batalla','Las leyendas'];
 const node=id=>CAMP.find(n=>n.id===id);
 const beaten=id=>!!stats().camp[id];
 const open_=i=>i===0||beaten(CAMP[i-1].id);
